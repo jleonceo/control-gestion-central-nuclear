@@ -1,4 +1,4 @@
-/// Segunda vía de las medidas: las 66 cifras de informes/indicadores.json que dejó scripts/06_indicadores.py, leídas tal cual. La tabla comprobaciones_indicadores las compara con las medidas de Power BI.
+/// Segunda vía de las medidas: las 70 cifras de informes/indicadores.json que dejó scripts/06_indicadores.py, leídas tal cual. La tabla comprobaciones_indicadores las compara con las medidas de Power BI.
 table control_indicadores
 	lineageTag: cbd472dc-acec-4a3d-a475-f9561347a719
 
