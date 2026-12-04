@@ -3,7 +3,7 @@
   "version_metodo": "27/11/2026",
   "script": "scripts/06_indicadores.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T12:49:50",
+  "fecha_ejecucion": "2026-12-04T21:12:08",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6",
@@ -49,7 +49,7 @@
     },
     {
       "ruta": "data/processed/hechos_extracto.parquet",
-      "sha256": "a3a38057795f53ab866f7ddd7fec77b748d72318b92c9e9f76482c1efcf5c9fd",
+      "sha256": "6641e3f7472a8ed57630a2e80f5119743e50742b07c6749cb7810d890e7d894b",
       "filas": 911,
       "columnas": 18
     },
@@ -82,7 +82,7 @@
   "resultado": {
     "estado": "OK",
     "riesgo": "bajo",
-    "resumen": "Seis preguntas y la cifra que mide valor calculadas por dos vías que coinciden: 24 meses cerrados, 16 combinaciones sobre el umbral y 68,18 € de cada 100 que dependen de la gestión.",
+    "resumen": "Seis preguntas y la cifra que mide valor calculadas por dos vías que coinciden: 24 meses cerrados, 16 combinaciones sobre el umbral y el 46,0 % de la desviación sin signo que depende de la gestión.",
     "artefactos": [
       "informes/indicadores.json",
       "informes/indicadores.md"
@@ -126,10 +126,10 @@
         },
         {
           "nombre": "total_extracto",
-          "valor": 980311169.17,
+          "valor": 975891010.7,
           "unidad": "EUR",
           "filas": 911,
-          "segunda_via": 980311169.17,
+          "segunda_via": 975891010.7,
           "coinciden": true,
           "vias": "suma en céntimos de data/processed/ · Decimal sobre los CSV de SAP de data/raw/"
         },
@@ -145,7 +145,7 @@
       ],
       "referencia": {
         "que_es": "la suma de cada fichero de SAP",
-        "valor": 980311169.17,
+        "valor": 975891010.7,
         "filas": 24
       },
       "comprobaciones": {
@@ -180,9 +180,9 @@
             "mes": "2024-01",
             "fichero": "extracto_202401.csv",
             "apuntes": 40,
-            "suma": 39506017.85,
+            "suma": 37990209.87,
             "apuntes_sap": 40,
-            "suma_sap": 39506017.85,
+            "suma_sap": 37990209.87,
             "c1_extracto_cuadra_con_sap": true,
             "c2_devengos_del_mes": true,
             "c3_gasto_con_objeto": true,
@@ -198,9 +198,9 @@
             "mes": "2024-02",
             "fichero": "extracto_202402.csv",
             "apuntes": 33,
-            "suma": 38861668.86,
+            "suma": 37497629.32,
             "apuntes_sap": 33,
-            "suma_sap": 38861668.86,
+            "suma_sap": 37497629.32,
             "c1_extracto_cuadra_con_sap": true,
             "c2_devengos_del_mes": true,
             "c3_gasto_con_objeto": true,
@@ -234,9 +234,9 @@
             "mes": "2024-04",
             "fichero": "extracto_202404.csv",
             "apuntes": 45,
-            "suma": 38089826.2,
+            "suma": 37713661.16,
             "apuntes_sap": 45,
-            "suma_sap": 38089826.2,
+            "suma_sap": 37713661.16,
             "c1_extracto_cuadra_con_sap": true,
             "c2_devengos_del_mes": true,
             "c3_gasto_con_objeto": true,
@@ -252,9 +252,9 @@
             "mes": "2024-05",
             "fichero": "extracto_202405.csv",
             "apuntes": 36,
-            "suma": 39102481.9,
+            "suma": 38553793.45,
             "apuntes_sap": 36,
-            "suma_sap": 39102481.9,
+            "suma_sap": 38553793.45,
             "c1_extracto_cuadra_con_sap": true,
             "c2_devengos_del_mes": true,
             "c3_gasto_con_objeto": true,
@@ -270,9 +270,9 @@
             "mes": "2024-06",
             "fichero": "extracto_202406.csv",
             "apuntes": 39,
-            "suma": 39017147.15,
+            "suma": 38401689.69,
             "apuntes_sap": 39,
-            "suma_sap": 39017147.15,
+            "suma_sap": 38401689.69,
             "c1_extracto_cuadra_con_sap": true,
             "c2_devengos_del_mes": true,
             "c3_gasto_con_objeto": true,
@@ -4638,10 +4638,10 @@
       "cifras": [
         {
           "nombre": "coste_mwh_2024",
-          "valor": 61.97913443339861,
+          "valor": 61.35715795109042,
           "unidad": "EUR/MWh",
           "filas": 386,
-          "segunda_via": 61.97913443339861,
+          "segunda_via": 61.35715795109042,
           "coinciden": true,
           "vias": "suma de los meses · numpy sobre los apuntes del año"
         },
@@ -4674,10 +4674,10 @@
         },
         {
           "nombre": "tributos_mwh_2024",
-          "valor": 26.071183492131464,
+          "valor": 25.449207009823276,
           "unidad": "EUR/MWh",
           "filas": 57,
-          "segunda_via": 26.071183492131457,
+          "segunda_via": 25.449207009823272,
           "coinciden": true,
           "vias": "groupby de pandas · numpy sobre los apuntes"
         },
@@ -4746,28 +4746,28 @@
         },
         {
           "nombre": "subida_por_producir",
-          "valor": 1.035569425514403,
+          "valor": 1.0251772211966852,
           "unidad": "EUR/MWh",
           "filas": 24,
-          "segunda_via": 1.0355694255144194,
+          "segunda_via": 1.0251772211966967,
           "coinciden": true,
           "vias": "gasto del primer año entre los MWh de cada año · subida menos la parte de gastar, con numpy"
         },
         {
           "nombre": "subida_por_gastar",
-          "valor": 2.414970893484891,
+          "valor": 3.047339580110805,
           "unidad": "EUR/MWh",
           "filas": 24,
-          "segunda_via": 2.4149708934848824,
+          "segunda_via": 3.0473395801107968,
           "coinciden": true,
           "vias": "diferencia de gasto entre los MWh del último año · lo mismo con numpy sobre los apuntes"
         },
         {
           "nombre": "subida_coste_mwh",
-          "valor": 3.450540318999302,
+          "valor": 4.0725168013074935,
           "unidad": "EUR/MWh",
           "filas": 24,
-          "segunda_via": 3.450540318999302,
+          "segunda_via": 4.072516801307486,
           "coinciden": true,
           "vias": "coste de un año menos el otro · suma de los componentes"
         },
@@ -4782,10 +4782,10 @@
         },
         {
           "nombre": "subida_parte_resto",
-          "valor": 2.4132876881716374,
+          "valor": 3.035264170479829,
           "unidad": "EUR/MWh",
           "filas": 24,
-          "segunda_via": 2.4132876881716374,
+          "segunda_via": 3.035264170479822,
           "coinciden": true,
           "vias": "subida menos Enresa · componentes menos Enresa"
         },
@@ -4801,7 +4801,7 @@
       ],
       "referencia": {
         "que_es": "el mismo componente en el otro año; el cambio de tarifa de Enresa del 01/07/2024",
-        "valor": 61.97913443339861,
+        "valor": 61.35715795109042,
         "filas": 24
       },
       "comprobaciones": {
@@ -4840,29 +4840,29 @@
         "meses": [
           {
             "mes": "2024-01",
-            "gasto": 37006017.85,
+            "gasto": 35490209.870000005,
             "mwh": 658588.8,
             "dias_parada": 0,
-            "coste_mwh": 56.18986816963787,
+            "coste_mwh": 53.88826817279614,
             "componentes": {
               "amortizacion": 11.757041039871918,
               "combustible": 6.1,
               "operacion_mantenimiento": 13.586621242268317,
-              "tributos": 24.746205887497627
+              "tributos": 22.444605890655897
             },
             "nota": null
           },
           {
             "mes": "2024-02",
-            "gasto": 36361668.86,
+            "gasto": 34997629.31999999,
             "mwh": 637327.2,
             "dias_parada": 0,
-            "coste_mwh": 57.05337675843743,
+            "coste_mwh": 54.9131267581236,
             "componentes": {
               "amortizacion": 12.149262655038104,
               "combustible": 6.1000000000000005,
               "operacion_mantenimiento": 14.194029001115911,
-              "tributos": 24.61008510228341
+              "tributos": 22.4698351019696
             },
             "nota": null
           },
@@ -4882,43 +4882,43 @@
           },
           {
             "mes": "2024-04",
-            "gasto": 33629826.2,
+            "gasto": 33253661.16,
             "mwh": 497572.8,
             "dias_parada": 7,
-            "coste_mwh": 67.58775037542246,
+            "coste_mwh": 66.83175036899124,
             "componentes": {
               "amortizacion": 14.486992315496346,
               "combustible": 6.1000000000000005,
               "operacion_mantenimiento": 22.02390397947798,
-              "tributos": 24.976854080448124
+              "tributos": 24.22085407401691
             },
             "nota": "mes con parada: no se compara con un mes sin ella"
           },
           {
             "mes": "2024-05",
-            "gasto": 36602481.9,
+            "gasto": 36053793.45,
             "mwh": 673692.0,
             "dias_parada": 0,
-            "coste_mwh": 54.33118086603373,
+            "coste_mwh": 53.516730865143124,
             "componentes": {
               "amortizacion": 11.57716647963758,
               "combustible": 6.1000000000000005,
               "operacion_mantenimiento": 13.378591106915328,
-              "tributos": 23.27542327948083
+              "tributos": 22.460973278590217
             },
             "nota": null
           },
           {
             "mes": "2024-06",
-            "gasto": 36517147.150000006,
+            "gasto": 35901689.69,
             "mwh": 661320.0,
             "dias_parada": 0,
-            "coste_mwh": 55.21857368596142,
+            "coste_mwh": 54.287923682937155,
             "componentes": {
               "amortizacion": 11.793752555495072,
               "combustible": 6.1,
               "operacion_mantenimiento": 13.482313101070588,
-              "tributos": 23.842508029395756
+              "tributos": 22.911858026371497
             },
             "nota": null
           },
@@ -5177,17 +5177,17 @@
         ],
         "por_anio": {
           "2024": {
-            "gasto": 440462949.68,
+            "gasto": 436042791.21,
             "mwh": 7106632.8,
-            "coste_mwh": 61.97913443339861,
+            "coste_mwh": 61.35715795109042,
             "componentes": {
               "amortizacion": 13.13811764693963,
               "combustible": 6.1,
               "operacion_mantenimiento": 16.66983329432752,
-              "tributos": 26.071183492131464
+              "tributos": 25.449207009823276
             },
             "enresa_mwh": 9.219147367512784,
-            "media_de_los_meses": 58.04814761372315,
+            "media_de_los_meses": 57.41697034031392,
             "meses_sin_coste": [
               "2024-03"
             ],
@@ -5236,7 +5236,7 @@
             11,
             12
           ],
-          "2024": 61.97913443339861,
+          "2024": 61.35715795109042,
           "2025": 65.42967475239791
         }
       },
@@ -5416,7 +5416,7 @@
       "sin_conclusion": [],
       "limites": [
         "el precio de la energía de 2026 es el de la plantilla, porque no hay otra previsión (R10); si la empresa da otra, cambia el impuesto del 7 %",
-        "el tipo del impuesto del 7 % en la segunda mitad de 2026 no está en las fuentes: se usa el 7 %",
+        "el impuesto del 7 % es el que fijaba la ley a 31/12/2025, la fecha del caso; el Real Decreto-ley 18/2026, de 29 de junio, lo cambió después y no se usa",
         "la tabla de favorable y desfavorable de las reglas (§6) no tiene fila para un presupuesto frente a otro: la diferencia con la plantilla se dice por encima o por debajo"
       ],
       "detalle": {
@@ -5870,28 +5870,28 @@
       "cifras": [
         {
           "nombre": "pct_gestion",
-          "valor": 68.17581768607123,
-          "unidad": "EUR de cada 100",
+          "valor": 45.997954150227535,
+          "unidad": "porcentaje",
           "filas": 156,
-          "segunda_via": 68.17581768607121,
+          "segunda_via": 45.997954150227535,
           "coinciden": true,
           "vias": "pandas por nivel · numpy fila a fila"
         },
         {
           "nombre": "depende",
-          "valor": 12782375.960000003,
+          "valor": 5082375.960000001,
           "unidad": "EUR",
           "filas": 156,
-          "segunda_via": 12782375.96,
+          "segunda_via": 5082375.960000001,
           "coinciden": true,
           "vias": "pandas por nivel · numpy fila a fila"
         },
         {
           "nombre": "total_sin_signo",
-          "valor": 18749134.801519994,
+          "valor": 11049134.801519994,
           "unidad": "EUR",
           "filas": 156,
-          "segunda_via": 18749134.801519994,
+          "segunda_via": 11049134.801519994,
           "coinciden": true,
           "vias": "pandas por nivel · numpy fila a fila"
         },
@@ -5915,17 +5915,17 @@
         },
         {
           "nombre": "pct_gestion_rango",
-          "valor": 65.93645405322012,
-          "unidad": "EUR de cada 100",
+          "valor": 39.21736819355508,
+          "unidad": "porcentaje",
           "filas": 156,
-          "segunda_via": 65.9364540532201,
+          "segunda_via": 39.21736819355508,
           "coinciden": true,
           "vias": "pandas por nivel con el umbral de la tabla · numpy fila a fila con el umbral rehecho"
         }
       ],
       "referencia": {
         "que_es": "la misma cifra con el signo quitado por año, que deja a un mes favorable tapar uno desfavorable (caso en rojo del planteamiento)",
-        "valor": 94.53732828159357,
+        "valor": 85.81876129324661,
         "filas": 156
       },
       "comprobaciones": {
@@ -5962,7 +5962,9 @@
           "fijos_depende": 4232903.5600000005,
           "fijos_no_depende": 0.0,
           "recarga_eficiencia": 3850000.0,
-          "recarga_coste_por_dia": 630000.0
+          "recarga_coste_por_dia": 630000.0,
+          "recarga_eficiencia_con_signo": 3850000.0,
+          "volumen_dias_de_mas_con_signo": -4069472.4
         },
         "no_depende_sin_volumen": 766688.686560001,
         "fijos_bajo_el_umbral": 1232582.5,
@@ -5975,9 +5977,11 @@
             "fijos_depende": 3290838.560000001,
             "fijos_no_depende": 0.0,
             "recarga_eficiencia": 3850000.0,
-            "recarga_coste_por_dia": 630000.0
+            "recarga_coste_por_dia": 630000.0,
+            "recarga_eficiencia_con_signo": 3850000.0,
+            "volumen_dias_de_mas_con_signo": -4069472.4
           },
-          "pct_gestion": 94.53732828159357
+          "pct_gestion": 85.81876129324661
         },
         "excluidas_de_los_fijos": "el mantenimiento en parada y la amortización de la revisión de la recarga del año: van con la recarga (R6)",
         "meses_de_la_revision_con_la_recarga": [
@@ -10230,17 +10234,17 @@
     {
       "nombre": "tarifas presupuestadas",
       "valor": "Enresa 10,2564; ecotasa 6,65; combustible 6,1 €/MWh; impuesto del 7 % por el precio presupuestado del mes",
-      "origen": "R3"
+      "origen": "R3; data/parametros/tarifas.csv"
     },
     {
       "nombre": "actividad presupuestada",
       "valor": "1.000 MW; factor 0,90; parada del 15/09 al 19/10/2025",
-      "origen": "R3 y §5"
+      "origen": "R3 y §5; data/parametros/paradas_presupuestadas.csv"
     },
     {
       "nombre": "parada real de 2025",
       "valor": "del 15/09 al 26/10/2025",
-      "origen": "reglas de negocio §5"
+      "origen": "los días de parada de la operación de cada mes"
     },
     {
       "nombre": "coeficiente fiscal",
@@ -10259,8 +10263,8 @@
     },
     {
       "nombre": "impuesto sobre el combustible gastado",
-      "valor": "3.250.421,05 € al mes",
-      "origen": "CN-06 2.3"
+      "valor": "el del último mes del extracto, que reparte en 18 meses el ciclo de la última recarga",
+      "origen": "CN-06 2.3; versión 1.1"
     },
     {
       "nombre": "fecha de cierre por escenario",
@@ -10302,11 +10306,11 @@
     "la recarga de 2024 no se parte en días y coste por día: los datos no traen sus días presupuestados",
     "septiembre y octubre de 2025 producen poco por la recarga: su coste por MWh sale alto y no se compara con un mes sin parada",
     "el precio de la energía de 2026 es el de la plantilla, porque no hay otra previsión (R10); si la empresa da otra, cambia el impuesto del 7 %",
-    "el tipo del impuesto del 7 % en la segunda mitad de 2026 no está en las fuentes: se usa el 7 %",
+    "el impuesto del 7 % es el que fijaba la ley a 31/12/2025, la fecha del caso; el Real Decreto-ley 18/2026, de 29 de junio, lo cambió después y no se usa",
     "la tabla de favorable y desfavorable de las reglas (§6) no tiene fila para un presupuesto frente a otro: la diferencia con la plantilla se dice por encima o por debajo",
     "puede subir sin que nada mejore: si la central produce lo presupuestado, toda la desviación pasa a ser de gestión; por eso va con la desviación de volumen al lado (ficha, apartado 6)",
     "el reparto del gasto entre centros y el de la recarga, mitad gasto y mitad revisión, son supuestos sin fuente (reglas de negocio §13)",
     "las cifras del JSON van sin redondear; el informe las redondea la mitad hacia arriba"
   ],
-  "segundos": 1.417
+  "segundos": 1.487
 }

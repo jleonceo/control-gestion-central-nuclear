@@ -1,6 +1,6 @@
 # Modelado de datos · comprobación del diseño
 
-Generado por `scripts/03_modelado_datos.py` el 2026-12-04T12:49:44 a partir de `informes/modelado-datos.json`. Fecha de los datos: 2025-12-31. El diseño está en `docs/modelo/modelo-datos.md`.
+Generado por `scripts/03_modelado_datos.py` el 2026-12-04T21:12:01 a partir de `informes/modelado-datos.json`. Fecha de los datos: 2025-12-31. El diseño está en `docs/modelo/modelo-datos.md`.
 
 ## Resumen
 
@@ -72,7 +72,7 @@ En el extracto, la pareja documento y posición tiene 0 filas repetidas.
 | Id | Qué sale | De qué cálculo | Registros | Importe (€) | ¿Recuperable? |
 |---|---|---|---:|---:|---|
 | EX-01 | los meses posteriores a la fecha de referencia, que no tienen real, con sus filas del presupuesto de gasto | ejecución y desviaciones (preguntas 3 y 6) | 468 filas del presupuesto de gasto pasado a filas, de los meses sin real | 1.288.406.676,42 | sí, cuando llegue el real de esos meses |
-| EX-02 | los apuntes a centros de 2024 | desviaciones de gasto (pregunta 3) | 386 apuntes a centros | 440.462.949,68 | no: no hay presupuesto de gasto de 2024 |
+| EX-02 | los apuntes a centros de 2024 | desviaciones de gasto (pregunta 3) | 386 apuntes a centros | 436.042.791,21 | no: no hay presupuesto de gasto de 2024 |
 | EX-03 | los meses sin MWh | coste por MWh del mes (pregunta 5) | 29 apuntes a centros del mes | 29.589.598,39 | no: el mes no produjo |
 | EX-04 | los apuntes que no van a un centro: cargos y liquidaciones de proyectos y activaciones | gasto del mes, desviaciones y coste por MWh (preguntas 3, 5 y 6) | 110 apuntes | 82.505.000,00 | no hace falta: se cuentan en su pregunta |
 | EX-05 | los pares de activo y mes cerrado sin apunte de amortización | amortización de cada activo (preguntas 2 y 6) | 88 pares de activo y mes | sin dato | no hace falta: ese mes no le toca amortizar (R9) |

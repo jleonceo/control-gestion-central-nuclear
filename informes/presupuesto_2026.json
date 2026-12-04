@@ -1,7 +1,7 @@
 {
   "script": "scripts/07_presupuesto_excel.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T12:52:16",
+  "fecha_ejecucion": "2026-12-04T21:12:36",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6",
@@ -16,7 +16,7 @@
     },
     {
       "ruta": "data/processed/hechos_extracto.parquet",
-      "sha256": "a3a38057795f53ab866f7ddd7fec77b748d72318b92c9e9f76482c1efcf5c9fd",
+      "sha256": "6641e3f7472a8ed57630a2e80f5119743e50742b07c6749cb7810d890e7d894b",
       "filas": 911
     },
     {
@@ -36,7 +36,7 @@
     },
     {
       "ruta": "informes/indicadores.json",
-      "sha256": "eb3274b96583175dba29533fbb750120e8eff7ea188849699a001d639bc90d00",
+      "sha256": "a0e920ba67dca36bc25ac14a48b223f6b43738e455437705b632e804a1798da7",
       "filas": 468
     }
   ],
@@ -120,5 +120,5 @@
       "INVPRE"
     ]
   },
-  "segundos": 3.171
+  "segundos": 6.005
 }

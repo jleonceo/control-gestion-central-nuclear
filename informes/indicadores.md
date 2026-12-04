@@ -1,8 +1,8 @@
 # Indicadores · Central Nuclear Meridiana
 
-Datos al 31/12/2025. Generado por `scripts/06_indicadores.py` el 2026-12-04T12:49:50. Estado: OK.
+Datos al 31/12/2025. Generado por `scripts/06_indicadores.py` el 2026-12-04T21:12:08. Estado: OK.
 
-Seis preguntas y la cifra que mide valor calculadas por dos vías que coinciden: 24 meses cerrados, 16 combinaciones sobre el umbral y 68,18 € de cada 100 que dependen de la gestión.
+Seis preguntas y la cifra que mide valor calculadas por dos vías que coinciden: 24 meses cerrados, 16 combinaciones sobre el umbral y el 46,0 % de la desviación sin signo que depende de la gestión.
 
 ## Las preguntas y su planteamiento
 
@@ -20,7 +20,7 @@ Cada pregunta se calcula con una regla aprobada, sobre las filas que fija su pla
 
 ## Pregunta 1 · El cierre de cada mes
 
-24 de los 24 meses pasan las seis comprobaciones del cierre y quedan cerrados. Los 911 apuntes de los extractos suman 980.311.169,17 €, lo mismo que los ficheros de SAP.
+24 de los 24 meses pasan las seis comprobaciones del cierre y quedan cerrados. Los 911 apuntes de los extractos suman 975.891.010,70 €, lo mismo que los ficheros de SAP.
 
 | Comprobación del cierre | Meses que pasan | Meses que fallan | Meses en que no aplica |
 |---|---:|---:|---:|
@@ -92,17 +92,17 @@ Como referencia, la recarga de 2024 costó 21.280.000,00 € frente a 20.900.000
 
 ## Pregunta 5 · El coste del MWh
 
-El MWh costó 61,98 € en 2024 y 65,43 € en 2025, con el gasto y los MWh de todo el año. De la subida de 3,45 €/MWh, 1,04 € vienen de Enresa. El resto, 2,41 €, viene de las demás partidas.
+El MWh costó 61,36 € en 2024 y 65,43 € en 2025, con el gasto y los MWh de todo el año. De la subida de 4,07 €/MWh, 1,04 € vienen de Enresa. El resto, 3,04 €, viene de las demás partidas.
 
-La misma subida, partida por su causa en el orden de R4: 2,41 € vienen de gastar más y 1,04 € de producir menos. Producir menos sube el coste por MWh aunque el gasto no cambie. La parte de producir se mide con el gasto de 2024; la de gastar, con los MWh de 2025 (reglas, apartado 6). Las dos formas de partir la subida dan cifras casi iguales por casualidad: Enresa no es lo de producir menos (1,037 € frente a 1,036 €).
+La misma subida, partida por su causa en el orden de R4: 3,05 € vienen de gastar más y 1,03 € de producir menos. Producir menos sube el coste por MWh aunque el gasto no cambie. La parte de producir se mide con el gasto de 2024; la de gastar, con los MWh de 2025 (reglas, apartado 6).
 
 | Componente | 2024 (€/MWh) | 2025 (€/MWh) |
 |---|---:|---:|
 | Combustible | 6,10 | 6,10 |
-| Tributos | 26,07 | 27,23 |
+| Tributos | 25,45 | 27,23 |
 | Operación y mantenimiento | 16,67 | 17,83 |
 | Amortización | 13,14 | 14,27 |
-| Total | 61,98 | 65,43 |
+| Total | 61,36 | 65,43 |
 | De los tributos, Enresa | 9,22 | 10,26 |
 
 La prestación a Enresa costó 7,90 €/MWh hasta junio de 2024 y 10,26 €/MWh desde julio, por el cambio de tarifa del 01/07/2024.
@@ -111,12 +111,12 @@ Cada mes, con sus días de parada:
 
 | Mes | Días de parada | Coste por MWh |
 |---|---:|---:|
-| enero de 2024 | 0 | 56,19 € |
-| febrero de 2024 | 0 | 57,05 € |
+| enero de 2024 | 0 | 53,89 € |
+| febrero de 2024 | 0 | 54,91 € |
 | marzo de 2024 | 31 | sin MWh |
-| abril de 2024 | 7 | 67,59 € |
-| mayo de 2024 | 0 | 54,33 € |
-| junio de 2024 | 0 | 55,22 € |
+| abril de 2024 | 7 | 66,83 € |
+| mayo de 2024 | 0 | 53,52 € |
+| junio de 2024 | 0 | 54,29 € |
 | julio de 2024 | 0 | 58,21 € |
 | agosto de 2024 | 0 | 56,61 € |
 | septiembre de 2024 | 0 | 58,44 € |
@@ -172,27 +172,26 @@ Lo variable se reparte por las horas de cada mes: sí. La operación y el manten
 
 ## La cifra que mide valor
 
-De cada 100 € de desviación de 2025, 68,18 € dependen de la gestión de la central. Al lado va la desviación de volumen que no depende de la gestión: 5.200.070,15 € sin signo, que viene de producir distinto.
+El 46,0 % de la desviación de 2025, sumada sin signo, depende de la gestión de la central. Al lado va la desviación de volumen que no depende de la gestión: 5.200.070,15 € sin signo, que viene de producir distinto.
 
 La cifra suma las desviaciones sin signo: mide cuánto se movió el gasto, no cuánto se pasó. La desviación neta del gasto de 2025 frente al presupuesto es de 1.887.201,39 €, desfavorable (pregunta 3).
 
-Su rango: sin las desviaciones de los fijos que no pasan el umbral, que nadie tiene que explicar, dependen de la gestión 65,94 € de cada 100. Esas desviaciones suman 1.232.582,50 € sin signo y salen de lo que depende y del total (R5).
+Su rango: sin las desviaciones de los fijos que no pasan el umbral, que nadie tiene que explicar, depende de la gestión el 39,2 %. Esas desviaciones suman 1.232.582,50 € sin signo y salen de lo que depende y del total (R5).
 
-La parte del volumen que viene de los días de parada de más de la recarga, 4.069.472,40 € sin signo, sí depende de la gestión. El Organismo Internacional de Energía Atómica cuenta la energía perdida por alargar una parada programada como pérdida bajo el control de la dirección de la planta (R5).
+Los días de parada de más de la recarga cuentan una sola vez, en neto (R5): su coste de 3.850.000,00 € se compensa con los 4.069.472,40 € que no se gastaron al no producir esos días, porque tienen la misma causa. El Organismo Internacional de Energía Atómica cuenta la energía perdida por alargar una parada programada como pérdida bajo el control de la dirección de la planta.
 
 | Tipo de desviación, sin signo | ¿Depende de la gestión? | Euros |
 |---|---|---:|
 | Precio del combustible consumido | sí | 0,00 € |
 | Gasto de los fijos y escalonados, salvo la tasa del CSN y el impuesto sobre el combustible gastado | sí | 4.232.903,56 € |
-| Recarga, por los días de más | sí | 3.850.000,00 € |
+| Días de más de la recarga, en neto: su coste menos el gasto que no se hizo al no producir | sí | 219.472,40 € |
 | Recarga, por el coste por día | sí | 630.000,00 € |
-| Volumen de las cuatro variables por los días de más de la recarga | sí | 4.069.472,40 € |
 | Volumen de las cuatro variables, el resto | no | 5.200.070,15 € |
 | Precio de Enresa, ecotasa e impuesto del 7 % | no | 766.688,69 € |
 | Tasa del CSN e impuesto sobre el combustible gastado | no | 0,00 € |
-| Total | | 18.749.134,80 € |
+| Total | | 11.049.134,80 € |
 
-Cada desviación se toma sin signo por clase, centro y mes. El mantenimiento en parada y la amortización de la revisión de noviembre y diciembre van con la recarga: no se cuentan otra vez como fijos. Con el signo quitado por año saldrían 94,54 € de cada 100, porque un mes favorable taparía uno desfavorable de la misma partida.
+Cada desviación se toma sin signo por clase, centro y mes. El mantenimiento en parada y la amortización de la revisión de noviembre y diciembre van con la recarga: no se cuentan otra vez como fijos. Con el signo quitado por año saldría el 85,8 %, porque un mes favorable taparía uno desfavorable de la misma partida.
 
 ## Lo que no saca conclusión
 
@@ -216,13 +215,13 @@ Cada desviación se toma sin signo por clase, centro y mes. El mantenimiento en 
 
 - fecha de referencia: 31/12/2025 (reglas de negocio §5: el último extracto de data/raw/, contrastado con el corte del manifiesto).
 - umbral de explicación: 5 % del flexible y 100.000 € a la vez, sin signo (R1).
-- tarifas presupuestadas: Enresa 10,2564; ecotasa 6,65; combustible 6,1 €/MWh; impuesto del 7 % por el precio presupuestado del mes (R3).
-- actividad presupuestada: 1.000 MW; factor 0,90; parada del 15/09 al 19/10/2025 (R3 y §5).
-- parada real de 2025: del 15/09 al 26/10/2025 (reglas de negocio §5).
+- tarifas presupuestadas: Enresa 10,2564; ecotasa 6,65; combustible 6,1 €/MWh; impuesto del 7 % por el precio presupuestado del mes (R3; data/parametros/tarifas.csv).
+- actividad presupuestada: 1.000 MW; factor 0,90; parada del 15/09 al 19/10/2025 (R3 y §5; data/parametros/paradas_presupuestadas.csv).
+- parada real de 2025: del 15/09 al 26/10/2025 (los días de parada de la operación de cada mes).
 - coeficiente fiscal: 3 % por los meses en servicio entre 12 (R9).
 - operación y mantenimiento de 2026: real de cada mes de 2025 por 1,02 (R10).
 - tasa del CSN de 2026: 5.299.683,90 € en dozavas partes (CN-06 2.3).
-- impuesto sobre el combustible gastado: 3.250.421,05 € al mes (CN-06 2.3).
+- impuesto sobre el combustible gastado: el del último mes del extracto, que reparte en 18 meses el ciclo de la última recarga (CN-06 2.3; versión 1.1).
 - fecha de cierre por escenario: base 31/12/2029; prórrogas 31/12/2034 (reglas de negocio §5 y R10).
 - nivel en que se quita el signo: clase_coste, centro_coste, mes (R5).
 - mínimo de casos por grupo: no se usa (planteamientos: no hay grupos).
@@ -244,7 +243,7 @@ No existe docs/fuentes/proteccion-datos.json: los datos no pasaron por la protec
 - la recarga de 2024 no se parte en días y coste por día: los datos no traen sus días presupuestados
 - septiembre y octubre de 2025 producen poco por la recarga: su coste por MWh sale alto y no se compara con un mes sin parada
 - el precio de la energía de 2026 es el de la plantilla, porque no hay otra previsión (R10); si la empresa da otra, cambia el impuesto del 7 %
-- el tipo del impuesto del 7 % en la segunda mitad de 2026 no está en las fuentes: se usa el 7 %
+- el impuesto del 7 % es el que fijaba la ley a 31/12/2025, la fecha del caso; el Real Decreto-ley 18/2026, de 29 de junio, lo cambió después y no se usa
 - la tabla de favorable y desfavorable de las reglas (§6) no tiene fila para un presupuesto frente a otro: la diferencia con la plantilla se dice por encima o por debajo
 - puede subir sin que nada mejore: si la central produce lo presupuestado, toda la desviación pasa a ser de gestión; por eso va con la desviación de volumen al lado (ficha, apartado 6)
 - el reparto del gasto entre centros y el de la recarga, mitad gasto y mitad revisión, son supuestos sin fuente (reglas de negocio §13)

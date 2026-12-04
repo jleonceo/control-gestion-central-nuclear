@@ -3,7 +3,7 @@
   "version_metodo": "20/11/2026",
   "script": "scripts/02_calidad_datos.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T12:49:42",
+  "fecha_ejecucion": "2026-12-04T21:11:59",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6",
@@ -47,14 +47,14 @@
     },
     {
       "ruta": "data/raw/extracto_202401.csv",
-      "sha256": "40f3bad8e829bad984b5bba9faf080842d729a37e574b0fb285b1733f588212d",
+      "sha256": "bb33e5195af00c913f3412dd10d7277a0897d367968e451613dddf58840a9096",
       "filas": 40,
       "columnas": 17,
       "bytes": 4955
     },
     {
       "ruta": "data/raw/extracto_202402.csv",
-      "sha256": "fce48cb62bed2b486537ce3d78a1540dd5923b209c9d28bfaf041c9e3a52abbb",
+      "sha256": "ff0ad01f7750368bde45d70492296aa23b84eb6cd7ab2875ed30cfd5505a288a",
       "filas": 33,
       "columnas": 17,
       "bytes": 4119
@@ -68,21 +68,21 @@
     },
     {
       "ruta": "data/raw/extracto_202404.csv",
-      "sha256": "71ecaf5c42d65acbd913f482f13e330ce837427904733d176eb91820bf47e645",
+      "sha256": "0faf1be95b715d387ac55cb75fe8a5eacf1ca339be92cfe8640c46a2e0e8c2a5",
       "filas": 45,
       "columnas": 17,
       "bytes": 5648
     },
     {
       "ruta": "data/raw/extracto_202405.csv",
-      "sha256": "19161ebdba13cf3af67748e3ad93b61dfc4cdf91b799b2a43446af56a3857026",
+      "sha256": "6c479eacd70e5279d08405526ecbb9b46aaa32a692425f746fcd5be2023d94b0",
       "filas": 36,
       "columnas": 17,
       "bytes": 4512
     },
     {
       "ruta": "data/raw/extracto_202406.csv",
-      "sha256": "565b7dc0516da7e125856fdcb712596c1ebad6d7070e9cf651b2d3160b4b594c",
+      "sha256": "c5099ae65f80c5f72d8fe177bc9aabf50594edc594f84c87f84755a3bdf7b764",
       "filas": 39,
       "columnas": 17,
       "bytes": 4885
@@ -445,12 +445,12 @@
         "filas_manifiesto": 40,
         "columnas": 17,
         "columnas_manifiesto": 17,
-        "sha256": "40f3bad8e829bad984b5bba9faf080842d729a37e574b0fb285b1733f588212d",
-        "sha256_manifiesto": "40f3bad8e829bad984b5bba9faf080842d729a37e574b0fb285b1733f588212d",
-        "suma_importe": 39506017.85,
-        "suma_importe_csv": 39506017.85,
+        "sha256": "bb33e5195af00c913f3412dd10d7277a0897d367968e451613dddf58840a9096",
+        "sha256_manifiesto": "bb33e5195af00c913f3412dd10d7277a0897d367968e451613dddf58840a9096",
+        "suma_importe": 37990209.87,
+        "suma_importe_csv": 37990209.87,
         "filas_diccionario": 40,
-        "suma_importe_diccionario": 39506017.85,
+        "suma_importe_diccionario": 37990209.87,
         "cuadra": true
       },
       {
@@ -461,12 +461,12 @@
         "filas_manifiesto": 33,
         "columnas": 17,
         "columnas_manifiesto": 17,
-        "sha256": "fce48cb62bed2b486537ce3d78a1540dd5923b209c9d28bfaf041c9e3a52abbb",
-        "sha256_manifiesto": "fce48cb62bed2b486537ce3d78a1540dd5923b209c9d28bfaf041c9e3a52abbb",
-        "suma_importe": 38861668.86,
-        "suma_importe_csv": 38861668.86,
+        "sha256": "ff0ad01f7750368bde45d70492296aa23b84eb6cd7ab2875ed30cfd5505a288a",
+        "sha256_manifiesto": "ff0ad01f7750368bde45d70492296aa23b84eb6cd7ab2875ed30cfd5505a288a",
+        "suma_importe": 37497629.32,
+        "suma_importe_csv": 37497629.32,
         "filas_diccionario": 33,
-        "suma_importe_diccionario": 38861668.86,
+        "suma_importe_diccionario": 37497629.32,
         "cuadra": true
       },
       {
@@ -493,12 +493,12 @@
         "filas_manifiesto": 45,
         "columnas": 17,
         "columnas_manifiesto": 17,
-        "sha256": "71ecaf5c42d65acbd913f482f13e330ce837427904733d176eb91820bf47e645",
-        "sha256_manifiesto": "71ecaf5c42d65acbd913f482f13e330ce837427904733d176eb91820bf47e645",
-        "suma_importe": 38089826.2,
-        "suma_importe_csv": 38089826.2,
+        "sha256": "0faf1be95b715d387ac55cb75fe8a5eacf1ca339be92cfe8640c46a2e0e8c2a5",
+        "sha256_manifiesto": "0faf1be95b715d387ac55cb75fe8a5eacf1ca339be92cfe8640c46a2e0e8c2a5",
+        "suma_importe": 37713661.16,
+        "suma_importe_csv": 37713661.16,
         "filas_diccionario": 45,
-        "suma_importe_diccionario": 38089826.2,
+        "suma_importe_diccionario": 37713661.16,
         "cuadra": true
       },
       {
@@ -509,12 +509,12 @@
         "filas_manifiesto": 36,
         "columnas": 17,
         "columnas_manifiesto": 17,
-        "sha256": "19161ebdba13cf3af67748e3ad93b61dfc4cdf91b799b2a43446af56a3857026",
-        "sha256_manifiesto": "19161ebdba13cf3af67748e3ad93b61dfc4cdf91b799b2a43446af56a3857026",
-        "suma_importe": 39102481.9,
-        "suma_importe_csv": 39102481.9,
+        "sha256": "6c479eacd70e5279d08405526ecbb9b46aaa32a692425f746fcd5be2023d94b0",
+        "sha256_manifiesto": "6c479eacd70e5279d08405526ecbb9b46aaa32a692425f746fcd5be2023d94b0",
+        "suma_importe": 38553793.45,
+        "suma_importe_csv": 38553793.45,
         "filas_diccionario": 36,
-        "suma_importe_diccionario": 39102481.9,
+        "suma_importe_diccionario": 38553793.45,
         "cuadra": true
       },
       {
@@ -525,12 +525,12 @@
         "filas_manifiesto": 39,
         "columnas": 17,
         "columnas_manifiesto": 17,
-        "sha256": "565b7dc0516da7e125856fdcb712596c1ebad6d7070e9cf651b2d3160b4b594c",
-        "sha256_manifiesto": "565b7dc0516da7e125856fdcb712596c1ebad6d7070e9cf651b2d3160b4b594c",
-        "suma_importe": 39017147.15,
-        "suma_importe_csv": 39017147.15,
+        "sha256": "c5099ae65f80c5f72d8fe177bc9aabf50594edc594f84c87f84755a3bdf7b764",
+        "sha256_manifiesto": "c5099ae65f80c5f72d8fe177bc9aabf50594edc594f84c87f84755a3bdf7b764",
+        "suma_importe": 38401689.69,
+        "suma_importe_csv": 38401689.69,
         "filas_diccionario": 39,
-        "suma_importe_diccionario": 39017147.15,
+        "suma_importe_diccionario": 38401689.69,
         "cuadra": true
       },
       {
@@ -909,8 +909,8 @@
     "total_extracto": {
       "ficheros": 24,
       "filas": 911,
-      "suma_importe": 980311169.17,
-      "suma_exacta": "980311169.17"
+      "suma_importe": 975891010.7,
+      "suma_exacta": "975891010.70"
     },
     "presupuestos": [
       {
@@ -13775,32 +13775,20 @@
       "columna": "importe",
       "grupo": "clase CL03",
       "n": 23,
-      "q1": 2318143.1399999997,
-      "q3": 2803909.8,
-      "lim_inf": 1589493.1499999994,
-      "lim_sup": 3532559.79,
-      "mediana": 2642217.76,
-      "mad": 200685.2799999998,
-      "iqr": 3,
-      "z_robusto": 3,
-      "los_dos": 3,
+      "q1": 1746218.86,
+      "q3": 2793524.83,
+      "lim_inf": 175259.90500000003,
+      "lim_sup": 4364483.785,
+      "mediana": 2492532.71,
+      "mad": 381780.70999999996,
+      "iqr": 0,
+      "z_robusto": 1,
+      "los_dos": 0,
       "limite_iqr": 1.5,
       "limite_z": 3.5,
       "dispersion_cero": false,
       "nota": "",
       "marcados": [
-        {
-          "id_apunte": "152",
-          "fichero": "extracto_202404",
-          "importe": "1504660.15",
-          "origen": "devengo"
-        },
-        {
-          "id_apunte": "771",
-          "fichero": "extracto_202509",
-          "importe": "1095815.07",
-          "origen": "devengo"
-        },
         {
           "id_apunte": "822",
           "fichero": "extracto_202510",
@@ -13808,7 +13796,7 @@
           "origen": "devengo"
         }
       ],
-      "explicacion": "los meses marcados son meses con parada o junio de 2025: las partidas variables siguen a los MWh del mes (reglas de negocio §4)"
+      "explicacion": ""
     },
     {
       "tabla": "extracto",
@@ -16515,7 +16503,7 @@
   "controles": {
     "apuntes": 911,
     "ficheros_extracto": 24,
-    "suma_extracto": "980311169.17",
+    "suma_extracto": "975891010.70",
     "apuntes_fecha_fuera_de_su_fichero": 0,
     "presupuestos": {
       "presupuesto_gasto_2025": {
@@ -16613,5 +16601,5 @@
     }
   },
   "huellas_iguales": true,
-  "segundos": 1.16
+  "segundos": 1.22
 }

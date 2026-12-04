@@ -1,6 +1,6 @@
 {
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T12:50:02",
+  "fecha_ejecucion": "2026-12-04T21:12:52",
   "paginas": [
     {
       "nombre": "El gasto",
@@ -9,11 +9,13 @@
       "graficos": 1,
       "medidas": [
         "Color de la desviación",
+        "Color del paso del puente",
         "Desviación €",
         "Ejecución del presupuesto",
         "Gasto real con presupuesto €",
         "Gasto real €",
-        "Presupuesto €"
+        "Presupuesto €",
+        "Puente del presupuesto al real €"
       ]
     },
     {
@@ -23,6 +25,7 @@
       "graficos": 1,
       "medidas": [
         "A quién se pide",
+        "Color de la desviación frente al flexible",
         "Color del umbral",
         "Combinaciones revisadas",
         "Desviación frente al flexible €",
@@ -48,7 +51,7 @@
     },
     {
       "nombre": "La recarga",
-      "visuales": 11,
+      "visuales": 12,
       "tarjetas": 4,
       "graficos": 1,
       "medidas": [
@@ -57,6 +60,11 @@
         "Desviación de la recarga €",
         "Días de parada",
         "Días de parada de la recarga",
+        "P4 Coste por día €",
+        "P4 Días presupuestados",
+        "P4 Días reales",
+        "P4 Eficiencia €",
+        "P4 Energía no producida MWh",
         "Presupuesto de la recarga €"
       ]
     }

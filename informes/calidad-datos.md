@@ -3,7 +3,7 @@
 ## Fuente analizada
 
 - Doce tablas de `data/raw/` en 35 ficheros CSV; el extracto son 24 ficheros leídos como una sola tabla, con el nombre de su fichero en la columna `fichero`.
-- Fecha de ejecución: 2026-12-04T12:49:42. Fecha de los datos: 2025-12-31.
+- Fecha de ejecución: 2026-12-04T21:11:59. Fecha de los datos: 2025-12-31.
 - Python 3.13.15 y pandas 3.0.6.
 - Se partió del diccionario del origen: sí, con las mismas huellas que los ficheros.
 - Plan aprobado por la persona responsable del proyecto el 2026-12-01.
@@ -14,12 +14,12 @@
   - `data/raw/centros_coste.csv`: 3 filas, 7 columnas, 330 bytes, `7282abbd8c8beaed98342a746e6c6bfabecc8673a882e46e27346c6999010c05`
   - `data/raw/clases_coste.csv`: 17 filas, 5 columnas, 948 bytes, `4b5617f115fcc073e4c58ea5199e5e75cb4acf578aadb157c62e01f2f9d48fc3`
   - `data/raw/elementos_pep.csv`: 7 filas, 5 columnas, 482 bytes, `2da03fcb731b69123dec8223d0f545236f07d201f32bd5d108733fdab7c4c347`
-  - `data/raw/extracto_202401.csv`: 40 filas, 17 columnas, 4.955 bytes, `40f3bad8e829bad984b5bba9faf080842d729a37e574b0fb285b1733f588212d`
-  - `data/raw/extracto_202402.csv`: 33 filas, 17 columnas, 4.119 bytes, `fce48cb62bed2b486537ce3d78a1540dd5923b209c9d28bfaf041c9e3a52abbb`
+  - `data/raw/extracto_202401.csv`: 40 filas, 17 columnas, 4.955 bytes, `bb33e5195af00c913f3412dd10d7277a0897d367968e451613dddf58840a9096`
+  - `data/raw/extracto_202402.csv`: 33 filas, 17 columnas, 4.119 bytes, `ff0ad01f7750368bde45d70492296aa23b84eb6cd7ab2875ed30cfd5505a288a`
   - `data/raw/extracto_202403.csv`: 45 filas, 17 columnas, 5.793 bytes, `3822f840c0c0a61570db3d2b81c3ab275ee52aa4f83903afbb1895973269af81`
-  - `data/raw/extracto_202404.csv`: 45 filas, 17 columnas, 5.648 bytes, `71ecaf5c42d65acbd913f482f13e330ce837427904733d176eb91820bf47e645`
-  - `data/raw/extracto_202405.csv`: 36 filas, 17 columnas, 4.512 bytes, `19161ebdba13cf3af67748e3ad93b61dfc4cdf91b799b2a43446af56a3857026`
-  - `data/raw/extracto_202406.csv`: 39 filas, 17 columnas, 4.885 bytes, `565b7dc0516da7e125856fdcb712596c1ebad6d7070e9cf651b2d3160b4b594c`
+  - `data/raw/extracto_202404.csv`: 45 filas, 17 columnas, 5.648 bytes, `0faf1be95b715d387ac55cb75fe8a5eacf1ca339be92cfe8640c46a2e0e8c2a5`
+  - `data/raw/extracto_202405.csv`: 36 filas, 17 columnas, 4.512 bytes, `6c479eacd70e5279d08405526ecbb9b46aaa32a692425f746fcd5be2023d94b0`
+  - `data/raw/extracto_202406.csv`: 39 filas, 17 columnas, 4.885 bytes, `c5099ae65f80c5f72d8fe177bc9aabf50594edc594f84c87f84755a3bdf7b764`
   - `data/raw/extracto_202407.csv`: 40 filas, 17 columnas, 5.003 bytes, `e39e4351e29f5d14e9b9c61322cf0a12e1fa098a629f7526713d047e7173d69e`
   - `data/raw/extracto_202408.csv`: 32 filas, 17 columnas, 4.033 bytes, `3b048dca503a8ef5cacebabaa032cd9d50d7335e3d6da5167797254be8f3a9e8`
   - `data/raw/extracto_202409.csv`: 34 filas, 17 columnas, 4.274 bytes, `93ee12338011c21d20149983abc6651ea28a89e00d628c992983786123cb3cd2`
@@ -45,7 +45,7 @@
   - `data/raw/presupuesto_proyectos.csv`: 4 filas, 14 columnas, 557 bytes, `08d94a70ae9313fe4bef0457c70175f56a2a699ef1389a6c6154aaa24a75357a`
   - `data/raw/proyectos.csv`: 5 filas, 7 columnas, 451 bytes, `d03f30c9abec4447f9c324c42e07c217cca0ed99abae83d69c66fb2a541fb694`
 
-**Cuadre de la carga.** Todo lo que llegó se leyó: 911 apuntes en 24 ficheros con 980.311.169,17 €, iguales por la lectura con pandas y por la del módulo csv, con las filas y las huellas del manifiesto.
+**Cuadre de la carga.** Todo lo que llegó se leyó: 911 apuntes en 24 ficheros con 975.891.010,70 €, iguales por la lectura con pandas y por la del módulo csv, con las filas y las huellas del manifiesto.
 - `presupuesto_gasto_2025`: de 13 a 156 filas al pasar los meses a filas; 455.456.018,10 € antes y 455.456.018,10 € después.
 - `presupuesto_gasto_2026`: de 39 a 468 filas al pasar los meses a filas; 1.288.406.676,42 € antes y 1.288.406.676,42 € después.
 - `presupuesto_proyectos`: de 4 a 48 filas al pasar los meses a filas; 79.250.000,00 € antes y 79.250.000,00 € después.
@@ -201,7 +201,7 @@ Atípicos de las 52 magnitudes, por rango intercuartílico (1,5) y por z robusto
 - `extracto.importe` (toda la columna, 911 valores): rango intercuartílico 78, z robusto 297, los dos 78. Explicación: la columna mezcla clases que no se comparan (plan §3); se mide también clase a clase.
 - `extracto.importe` (clase CL01, 23 valores): rango intercuartílico 1, z robusto 3, los dos 1. Explicación: los meses marcados son meses con parada o junio de 2025: las partidas variables siguen a los MWh del mes (reglas de negocio §4).
 - `extracto.importe` (clase CL02, 23 valores): rango intercuartílico 4, z robusto 3, los dos 3. Explicación: los meses marcados son meses con parada o junio de 2025: las partidas variables siguen a los MWh del mes (reglas de negocio §4).
-- `extracto.importe` (clase CL03, 23 valores): rango intercuartílico 3, z robusto 3, los dos 3. Explicación: los meses marcados son meses con parada o junio de 2025: las partidas variables siguen a los MWh del mes (reglas de negocio §4).
+- `extracto.importe` (clase CL03, 23 valores): rango intercuartílico 0, z robusto 1, los dos 0.
 - `extracto.importe` (clase CL04, 23 valores): rango intercuartílico 4, z robusto 3, los dos 3. Explicación: los meses marcados son meses con parada o junio de 2025: las partidas variables siguen a los MWh del mes (reglas de negocio §4).
 - `extracto.importe` (clase CL07, 24 valores): rango intercuartílico 3, z robusto 2, los dos 2. Ninguna regla del caso lo explica: va a problemas.
 - `extracto.importe` (clase CL08, 273 valores): rango intercuartílico 3, z robusto 0, los dos 0.

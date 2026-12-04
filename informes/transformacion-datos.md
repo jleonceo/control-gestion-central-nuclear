@@ -7,7 +7,7 @@
 - Entrada: los 35 ficheros CSV de data/raw/, leídos como texto en UTF-8, sin la carpeta excel/. Sus huellas son las de informes/calidad-datos.json: sí.
 - Salida: 10 tablas en Parquet en data/processed/.
 - Contexto: reglas de transformación 1.0, diseño del modelo aprobado (informes/modelado-datos.json), reglas de negocio 1.4 y diagnóstico de calidad.
-- Ejecución: 2026-12-04T13:29:14, Python 3.13.15 y pandas 3.0.6.
+- Ejecución: 2026-12-04T21:12:02, Python 3.13.15 y pandas 3.0.6.
 - Fecha de los datos: 2025-12-31.
 
 ## Objetivo
@@ -76,7 +76,7 @@ Ninguna exclusión quita filas de estas tablas; cada pregunta las aparta en su c
 | Clase | Qué sale | Registros | Importe | En el diseño | ¿Igual? | ¿Se puede recuperar? |
 |---|---|---:|---:|---|---|---|
 | EX-01 | los meses posteriores a la fecha de referencia, que no tienen real, con sus filas del presupuesto de gasto | 468 | 1.288.406.676,42 € | 468 y 1.288.406.676,42 € | sí | sí, cuando llegue el real de esos meses |
-| EX-02 | los apuntes a centros de 2024 | 386 | 440.462.949,68 € | 386 y 440.462.949,68 € | sí | no: no hay presupuesto de gasto de 2024 |
+| EX-02 | los apuntes a centros de 2024 | 386 | 436.042.791,21 € | 386 y 436.042.791,21 € | sí | no: no hay presupuesto de gasto de 2024 |
 | EX-03 | los meses sin MWh | 29 | 29.589.598,39 € | 29 y 29.589.598,39 € | sí | no: el mes no produjo |
 | EX-04 | los apuntes que no van a un centro: cargos y liquidaciones de proyectos y activaciones | 110 | 82.505.000,00 € | 110 y 82.505.000,00 € | sí | no hace falta: se cuentan en su pregunta |
 | EX-05 | los pares de activo y mes cerrado sin apunte de amortización | 88 | sin importe | 88 y sin importe | sí | no hace falta: ese mes no le toca amortizar (R9) |
@@ -84,12 +84,12 @@ Ninguna exclusión quita filas de estas tablas; cada pregunta las aparta en su c
 
 ## Cifras de control
 
-- Extracto: 24 ficheros, 911 apuntes y 980.311.169,17 €.
-- Apuntes a centros: 801 y 897.806.169,17 €.
+- Extracto: 24 ficheros, 911 apuntes y 975.891.010,70 €.
+- Apuntes a centros: 801 y 893.386.010,70 €.
 - Componente amortizacion: 82 apuntes y 193.097.222,26 €.
 - Componente combustible: 23 apuntes y 85.988.508,48 €.
 - Componente operacion_mantenimiento: 579 apuntes y 243.114.997,62 €.
-- Componente tributos: 117 apuntes y 375.605.440,81 €.
+- Componente tributos: 117 apuntes y 371.185.282,34 €.
 - Presupuesto de gasto de 2025: 156 filas y 455.456.018,10 €.
 - Presupuesto de gasto de 2026: 468 filas y 1.288.406.676,42 €.
 - Escenario base de 2025: 455.456.018,10 €.

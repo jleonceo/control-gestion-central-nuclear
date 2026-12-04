@@ -1,6 +1,6 @@
 ---
 titulo: "Las medidas de Power BI del caso: la segunda vía de las seis preguntas y de la cifra que mide valor"
-estado: hecho y cuadrado el 02/12/2026; puesto al día ese día con las cascadas de las reglas 1.8 y 1.9; las 70 cifras y las 468 celdas del presupuesto de 2026, iguales a Python; el 03/12/2026, las 27 medidas del cuadro de mando, con sus 19 comprobaciones cuadradas
+estado: hecho y cuadrado el 02/12/2026; puesto al día ese día con las cascadas de las reglas 1.8 y 1.9; las 70 cifras y las 468 celdas del presupuesto de 2026, iguales a Python; el 03/12/2026, las 27 medidas del cuadro de mando, con sus 19 comprobaciones cuadradas; el 04/12/2026, la versión 1.1: nombres sin año, parámetros leídos de data/parametros/, la cifra que mide valor neta, el puente y 101 medidas, con 22 comprobaciones del cuadro
 fecha_documento: 2026-12-02
 dueno: persona responsable del proyecto (decide) · equipo de análisis de datos (redacta y mantiene)
 ---
@@ -19,15 +19,18 @@ Están en la tabla `_Medidas`, que no tiene datos, en una carpeta por pregunta:
   total del extracto.
 - **P2 Proyectos y amortización,** 7: los elementos por mes, los que quedan con saldo, los pares de activo y año, los que
   tienen la contable distinta de la tabla fiscal y los tres ajustes fiscales.
-- **P3 Desviaciones de 2025,** 10: combinaciones, real, presupuesto, las que pasan el umbral con a quién van, la
+- **P3 Desviaciones del último año,** 10: combinaciones, real, presupuesto, las que pasan el umbral con a quién van, la
   desviación de precio y la de volumen.
-- **P4 Recarga de 2025,** 11: coste, presupuesto, días, coste por día, sus dos partes y la energía no producida.
-- **P5 Coste por MWh,** 18: el coste y sus componentes en 2024 y en 2025, la subida y los meses con coste. Desde las
+- **P4 Recarga del último año,** 11: coste, presupuesto, días, coste por día, sus dos partes y la energía no producida.
+  Los días presupuestados salen de `data/parametros/paradas_presupuestadas.csv`.
+- **P5 Coste por MWh,** 18: el coste y sus componentes del primer y del último año, la subida y los meses con coste. Desde las
   reglas 1.9, la subida se parte también en producir distinto y gastar distinto, en el orden de R4.
-- **P6 Presupuesto de 2026,** 15: el factor de carga, los MWh, los totales de cada escenario con su plantilla y su
+- **P6 Presupuesto del año siguiente,** 15: el factor de carga, los MWh, los totales de cada escenario con su plantilla y su
   diferencia, el mantenimiento ordinario y el cuadre celda a celda.
-- **VALOR Cifra que mide valor,** 6: de cada 100 € de desviación, los que dependen de la gestión; lo que depende, el
-  total sin signo, las dos partes del volumen y el rango. Desde las reglas 1.8, el volumen de los días de parada de más
+- **VALOR Cifra que mide valor,** 6: el porcentaje de la desviación que depende de la gestión (46,0 %); lo que depende,
+  el total sin signo, las dos partes del volumen y el rango (39,2 %). Desde la versión 1.1 lo que depende es neto: la
+  eficiencia de la recarga y el volumen de sus días de más se suman con su signo antes de tomar el valor absoluto,
+  porque son el mismo hecho y se compensan. Desde las reglas 1.8, el volumen de los días de parada de más
   de la recarga depende de la gestión y el resto, no. Desde las 1.9, el rango quita de lo que depende y del total los
   fijos que no pasan el umbral.
 
@@ -94,16 +97,16 @@ Una comprobación que siempre dice «cuadra» no demuestra nada. Por eso se romp
 ## Límites
 
 - **Las constantes de las reglas van escritas en las fórmulas,** igual que en Python:
-  - las fechas de las paradas de 2025;
-  - las tarifas de Enresa, la ecotasa y el combustible;
   - el 7 %, el 0,90 y los 1.000 MW;
   - la tasa del CSN y el impuesto mensual del combustible gastado;
   - las fechas de cierre de cada escenario.
 
   Si cambia una regla, hay que cambiarla en los dos sitios. Los años no van escritos: salen de los meses cerrados del
-  Calendario.
-- **Las medidas de la pregunta 5 llevan el año en el nombre,** como las cifras del JSON. Calculan el primer y el último
-  año con meses cerrados; si llegan otros años, el nombre deja de decir la verdad.
+  Calendario. Desde el 04/12/2026 la parada presupuestada y las tarifas de Enresa, la ecotasa y el combustible se leen
+  de `data/parametros/`, los mismos ficheros que usa Python; si falta una, lo dice la fila «Parámetros del último año
+  cerrado» de `comprobaciones_cuadro`.
+- **Tres comprobaciones del cuadro filtran el proyecto de la recarga de 2025** por su código. Con otra recarga hay que
+  cambiarlo.
 - **La fiscal prorrateada vale mientras ningún activo llegue a 2024 con la contable acumulada por debajo de la
   fiscal.** Hoy ninguno lo hace: lo comprueba la columna `sin_holgura`. Si uno lo hiciera, el techo acumulado podría
   mandar y la medida sale en blanco, que la tabla de comprobaciones marca como «falta».
@@ -126,6 +129,13 @@ quitan y dan siempre la cifra del caso entero.
   MWh del mes y el acumulado del año.
 - **La recarga,** 5: su coste, su presupuesto y su desviación; los días de parada de los meses de la recarga; el color
   de su desviación.
+- **Lo que añadió la versión 1.1,** 3: el puente del presupuesto al real, que parte la desviación en cuatro
+  pasos (producir distinto, el precio de las partidas que siguen a los MWh, la recarga y los gastos fijos), con el color
+  de cada paso, y el color de la desviación frente al flexible. Los cuatro pasos suman la desviación de la página 1.
+
+Los colores siguen una regla: naranja si la desviación es desfavorable, verde si es favorable; la serie, en azul, y el
+presupuesto, en gris. «A quién se pide» da el responsable del centro de cada desviación que pasa el umbral; las de la
+recarga van al proyecto.
 
 Las medidas del flexible y del umbral leen la tabla `desviaciones_ultimo_anio`, que no tiene relaciones con el resto
 del modelo. Los filtros de la página le llegan con `TREATAS`, que aplica los valores elegidos en la partida, el centro
@@ -139,8 +149,9 @@ ese criterio a todos los meses. Lo decidió la revisión de la página 3, aproba
 
 La tabla `comprobaciones_cuadro` pone cada medida de una tarjeta, con el filtro de la cifra que da el informe final,
 al lado de una medida ya cuadrada con Python o de la misma cifra calculada por otro camino. Los MWh presupuestados, por
-ejemplo, se rehacen día a día con la regla R3, sin la parada presupuestada. Las 19 filas dicen «cuadra». Las 70 de
-`comprobaciones_indicadores` siguen cuadrando.
+ejemplo, se rehacen día a día con la regla R3, sin la parada presupuestada. Desde la versión 1.1 son 22
+filas: los parámetros del último año, el puente frente a la desviación y las desviaciones sin responsable, que tienen
+que ser cero. Las 22 dicen «cuadra» y las 70 de `comprobaciones_indicadores` siguen cuadrando.
 
 El script `scripts/10_cuadro_de_mando.py` escribe las cuatro páginas y se para antes de escribir si encuentra alguno de
 estos fallos:
@@ -174,3 +185,4 @@ escribir el código que los arregla.
 - Las medidas: `powerbi/control_gestion_central_nuclear.SemanticModel/definition/tables/_Medidas.tmdl`.
 - Las páginas del cuadro de mando: las escribe `scripts/10_cuadro_de_mando.py` en `powerbi/control_gestion_central_nuclear.Report/`.
 - Las tablas de trabajo y de control: los ficheros con su nombre en la misma carpeta.
+- Cada medida, con su fórmula, su regla y su cifra de Python: `docs/modelo/diccionario-medidas.md`.

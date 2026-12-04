@@ -1,7 +1,7 @@
 {
   "script": "scripts/11_cuadro_de_mando_html.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T12:50:03",
+  "fecha_ejecucion": "2026-12-04T21:12:52",
   "artefactos": [
     "informes/cuadro_de_mando.html",
     "informes/cuadro_de_mando_desviaciones.csv"
@@ -98,10 +98,18 @@
     },
     {
       "cifra": "coste por MWh de 2024",
-      "cuadro": 61.97913443339861,
+      "cuadro": 61.35715795109042,
       "referencia": "P5 coste_mwh_2024",
-      "valor_referencia": 61.97913443339861,
+      "valor_referencia": 61.35715795109042,
       "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "puente del presupuesto al real",
+      "cuadro": 1887201.3899999978,
+      "referencia": "P3 real menos presupuesto",
+      "valor_referencia": 1887201.3899999857,
+      "diferencia": 1.210719347000122e-08,
       "coincide": true
     },
     {
@@ -143,8 +151,8 @@
     "motivo": "no aplica: el caso no tiene clientes; cada cifra suma apuntes de la central"
   },
   "huella_data": {
-    "antes": "e6ab0ab67b9dcf9135c9bb310862257e07c660646729096b8b71943b60ecf82b",
-    "despues": "e6ab0ab67b9dcf9135c9bb310862257e07c660646729096b8b71943b60ecf82b",
+    "antes": "0172c8c56d188a25f147e794837247494d65e42f4c9467cabb0fdf7845af169e",
+    "despues": "0172c8c56d188a25f147e794837247494d65e42f4c9467cabb0fdf7845af169e",
     "igual": true
   }
 }

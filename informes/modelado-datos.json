@@ -3,7 +3,7 @@
   "version_metodo": "20/11/2026",
   "script": "scripts/03_modelado_datos.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T12:49:44",
+  "fecha_ejecucion": "2026-12-04T21:12:01",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6",
@@ -42,13 +42,13 @@
     },
     {
       "ruta": "data/raw/extracto_202401.csv",
-      "sha256": "40f3bad8e829bad984b5bba9faf080842d729a37e574b0fb285b1733f588212d",
+      "sha256": "bb33e5195af00c913f3412dd10d7277a0897d367968e451613dddf58840a9096",
       "filas": 40,
       "columnas": 17
     },
     {
       "ruta": "data/raw/extracto_202402.csv",
-      "sha256": "fce48cb62bed2b486537ce3d78a1540dd5923b209c9d28bfaf041c9e3a52abbb",
+      "sha256": "ff0ad01f7750368bde45d70492296aa23b84eb6cd7ab2875ed30cfd5505a288a",
       "filas": 33,
       "columnas": 17
     },
@@ -60,19 +60,19 @@
     },
     {
       "ruta": "data/raw/extracto_202404.csv",
-      "sha256": "71ecaf5c42d65acbd913f482f13e330ce837427904733d176eb91820bf47e645",
+      "sha256": "0faf1be95b715d387ac55cb75fe8a5eacf1ca339be92cfe8640c46a2e0e8c2a5",
       "filas": 45,
       "columnas": 17
     },
     {
       "ruta": "data/raw/extracto_202405.csv",
-      "sha256": "19161ebdba13cf3af67748e3ad93b61dfc4cdf91b799b2a43446af56a3857026",
+      "sha256": "6c479eacd70e5279d08405526ecbb9b46aaa32a692425f746fcd5be2023d94b0",
       "filas": 36,
       "columnas": 17
     },
     {
       "ruta": "data/raw/extracto_202406.csv",
-      "sha256": "565b7dc0516da7e125856fdcb712596c1ebad6d7070e9cf651b2d3160b4b594c",
+      "sha256": "c5099ae65f80c5f72d8fe177bc9aabf50594edc594f84c87f84755a3bdf7b764",
       "filas": 39,
       "columnas": 17
     },
@@ -1458,7 +1458,7 @@
     "extracto": {
       "ficheros": 24,
       "filas": 911,
-      "suma_importe": "980311169.17"
+      "suma_importe": "975891010.70"
     }
   },
   "exclusiones": [
@@ -1484,7 +1484,7 @@
       "recuperable": "no: no hay presupuesto de gasto de 2024",
       "meses": 12,
       "registros": 386,
-      "importe": "440462949.68",
+      "importe": "436042791.21",
       "unidad": "apuntes a centros"
     },
     {

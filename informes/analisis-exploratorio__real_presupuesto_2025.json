@@ -3,7 +3,7 @@
   "version_metodo": "24/11/2026",
   "script": "scripts/05_analisis_exploratorio.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T12:49:46",
+  "fecha_ejecucion": "2026-12-04T21:12:03",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6",
@@ -14,8 +14,8 @@
   "entradas": [
     {
       "ruta": "data/processed/hechos_extracto.parquet",
-      "sha256": "a3a38057795f53ab866f7ddd7fec77b748d72318b92c9e9f76482c1efcf5c9fd",
-      "bytes": 36889,
+      "sha256": "6641e3f7472a8ed57630a2e80f5119743e50742b07c6749cb7810d890e7d894b",
+      "bytes": 36892,
       "filas": 911,
       "columnas": 18
     },
@@ -120,7 +120,7 @@
         "que": "apuntes de 2024 a centros",
         "regla": "reglas de negocio §7: 2024 no tiene presupuesto de gasto",
         "apuntes": 386,
-        "importe": 440462949.68
+        "importe": 436042791.21
       }
     ],
     "dos_objetos": 0,
@@ -4661,5 +4661,5 @@
     "todo es descriptivo, sin inferencia"
   ],
   "siguiente_paso": "con_esto_basta",
-  "segundos": 0.283
+  "segundos": 0.155
 }

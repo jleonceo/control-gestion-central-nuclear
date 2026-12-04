@@ -3,7 +3,7 @@
   "version_metodo": "20/11/2026",
   "script": "scripts/04_transformacion_datos.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T13:29:14",
+  "fecha_ejecucion": "2026-12-04T21:12:02",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6",
@@ -43,13 +43,13 @@
     },
     {
       "ruta": "data/raw/extracto_202401.csv",
-      "sha256": "40f3bad8e829bad984b5bba9faf080842d729a37e574b0fb285b1733f588212d",
+      "sha256": "bb33e5195af00c913f3412dd10d7277a0897d367968e451613dddf58840a9096",
       "filas": 40,
       "columnas": 17
     },
     {
       "ruta": "data/raw/extracto_202402.csv",
-      "sha256": "fce48cb62bed2b486537ce3d78a1540dd5923b209c9d28bfaf041c9e3a52abbb",
+      "sha256": "ff0ad01f7750368bde45d70492296aa23b84eb6cd7ab2875ed30cfd5505a288a",
       "filas": 33,
       "columnas": 17
     },
@@ -61,19 +61,19 @@
     },
     {
       "ruta": "data/raw/extracto_202404.csv",
-      "sha256": "71ecaf5c42d65acbd913f482f13e330ce837427904733d176eb91820bf47e645",
+      "sha256": "0faf1be95b715d387ac55cb75fe8a5eacf1ca339be92cfe8640c46a2e0e8c2a5",
       "filas": 45,
       "columnas": 17
     },
     {
       "ruta": "data/raw/extracto_202405.csv",
-      "sha256": "19161ebdba13cf3af67748e3ad93b61dfc4cdf91b799b2a43446af56a3857026",
+      "sha256": "6c479eacd70e5279d08405526ecbb9b46aaa32a692425f746fcd5be2023d94b0",
       "filas": 36,
       "columnas": 17
     },
     {
       "ruta": "data/raw/extracto_202406.csv",
-      "sha256": "565b7dc0516da7e125856fdcb712596c1ebad6d7070e9cf651b2d3160b4b594c",
+      "sha256": "c5099ae65f80c5f72d8fe177bc9aabf50594edc594f84c87f84755a3bdf7b764",
       "filas": 39,
       "columnas": 17
     },
@@ -291,7 +291,7 @@
     {
       "tabla": "hechos_extracto",
       "ruta": "data/processed/hechos_extracto.parquet",
-      "sha256": "a3a38057795f53ab866f7ddd7fec77b748d72318b92c9e9f76482c1efcf5c9fd",
+      "sha256": "6641e3f7472a8ed57630a2e80f5119743e50742b07c6749cb7810d890e7d894b",
       "filas": 911,
       "columnas": 18,
       "que_es_una_fila": "un apunte del extracto de SAP",
@@ -985,8 +985,8 @@
       "sumas_control": [
         {
           "magnitud": "importe",
-          "antes": 980311169.17,
-          "despues": 980311169.17,
+          "antes": 975891010.7,
+          "despues": 975891010.7,
           "coincide": true
         }
       ],
@@ -1135,10 +1135,10 @@
       "recuperable": "no: no hay presupuesto de gasto de 2024",
       "unidad": "apuntes a centros",
       "registros": 386,
-      "importe": "440462949.68",
+      "importe": "436042791.21",
       "meses": 12,
       "registros_modelado": 386,
-      "importe_modelado": "440462949.68",
+      "importe_modelado": "436042791.21",
       "coincide": true
     },
     {
@@ -1258,16 +1258,16 @@
     "los importes se guardan en euros como número decimal; sus sumas se hacen en céntimos enteros"
   ],
   "segundos": {
-    "lectura": 0.151,
-    "tipos": 0.046,
-    "dimensiones": 0.029,
-    "presupuestos": 0.036,
+    "lectura": 0.136,
+    "tipos": 0.044,
+    "dimensiones": 0.03,
+    "presupuestos": 0.05,
     "extracto": 0.018,
     "operacion_fiscal_calendario": 0.005,
-    "cifras_y_validaciones": 0.049,
-    "guardar": 0.024,
+    "cifras_y_validaciones": 0.041,
+    "guardar": 0.025,
     "registro": 0.001,
-    "total": 0.359
+    "total": 0.351
   },
   "tipos_diccionario": {
     "iguales": true,
@@ -1339,7 +1339,7 @@
     "hechos_extracto": {
       "ficheros": 24,
       "filas": 911,
-      "importe": "980311169.17",
+      "importe": "975891010.70",
       "vacios": {
         "centro_coste": 110,
         "elemento_pep": 829,
@@ -1354,7 +1354,7 @@
     },
     "apuntes_a_centros": {
       "apuntes": 801,
-      "importe": "897806169.17"
+      "importe": "893386010.70"
     },
     "componente_mwh": {
       "amortizacion": {
@@ -1371,7 +1371,7 @@
       },
       "tributos": {
         "apuntes": 117,
-        "importe": "375605440.81"
+        "importe": "371185282.34"
       }
     },
     "hechos_presupuesto_gasto": {
@@ -1922,8 +1922,8 @@
       "tipo": "decimal2",
       "vacias_antes": 0,
       "decimales": 2,
-      "suma_texto": "980311169.17",
-      "suma_guardada": "980311169.17",
+      "suma_texto": "975891010.70",
+      "suma_guardada": "975891010.70",
       "suma_igual": true,
       "nulos_despues": 0
     },

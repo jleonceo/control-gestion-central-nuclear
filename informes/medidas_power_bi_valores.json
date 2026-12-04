@@ -1,0 +1,32 @@
+{
+  "fecha": "2026-12-04",
+  "origen": "tabla comprobaciones_indicadores del modelo abierto en Power BI Desktop, tras «Aplicar cambios externos» y «Actualizar ahora»; leída por consulta DAX sin escribir nada. Estado: 70 de 70 «cuadra»; comprobaciones_cuadro 22 de 22; comprobaciones 42 de 42",
+  "valores": {
+    "P1 Meses": 24, "P1 Meses cerrados": 24, "P1 Total del extracto €": 975891010.7, "P1 Apuntes del extracto": 911,
+    "P2 Elementos por mes": 168, "P2 Elementos y meses con saldo": 0, "P2 Pares de activo y año": 11, "P2 Pares con contable distinta": 0,
+    "P2 Ajuste de la tabla €": 30662455.54, "P2 Ajuste con prorrateo €": 31361843.04, "P2 Subida del ajuste con prorrateo €": 699387.5000000001,
+    "P3 Combinaciones": 156, "P3 Real €": 457343219.49, "P3 Presupuesto €": 455456018.1, "P3 Pasan el umbral": 16, "P3 Pasan con la recarga": 3,
+    "P3 Pasan al centro": 13, "P3 Precio impuesto del 7 % €": 297383.0938999992, "P3 Precio Enresa y ecotasa €": -0.011599996476434171,
+    "P3 Precio combustible €": 1.0477378964424133e-09, "P3 Volumen €": -3682684.152300007,
+    "P4 Coste real del proyecto €": 23730000, "P4 Presupuesto del proyecto €": 19250000, "P4 Días reales": 42, "P4 Días presupuestados": 35,
+    "P4 Coste por día presupuestado €": 550000, "P4 Coste por día real €": 565000, "P4 Eficiencia €": 3850000, "P4 Coste por día €": 630000,
+    "P4 Desviación de la recarga €": 4480000, "P4 Energía no producida MWh": 151200, "P4 Valor de la energía no producida €": 8130024.000000001,
+    "P5 Coste por MWh del primer año": 61.357157951090414, "P5 Amortización por MWh del primer año": 13.138117646939628,
+    "P5 Combustible por MWh del primer año": 6.099999999999999, "P5 Operación y mantenimiento por MWh del primer año": 16.669833294327518,
+    "P5 Tributos por MWh del primer año": 25.449207009823272, "P5 Enresa por MWh del primer año": 9.219147367512782,
+    "P5 Coste por MWh del último año": 65.42967475239791, "P5 Amortización por MWh del último año": 14.267763981570976,
+    "P5 Combustible por MWh del último año": 6.1, "P5 Operación y mantenimiento por MWh del último año": 17.8328176651725,
+    "P5 Tributos por MWh del último año": 27.22909310565443, "P5 Enresa por MWh del último año": 10.256399998340449,
+    "P5 Subida del coste por MWh": 4.072516801307501, "P5 Subida, parte de Enresa": 1.0372526308276662, "P5 Subida, el resto": 3.0352641704798344,
+    "P5 Meses con coste por MWh": 23, "P5 Subida por producir distinto": 1.0251772211966923, "P5 Subida por gastar distinto": 3.047339580110805,
+    "P6 Factor de carga": 0.9022322580645161, "P6 MWh del año": 7903554.58064516, "P6 MWh de la plantilla": 7884000,
+    "P6 Total base €": 480226508.4366862, "P6 Plantilla base €": 476860296.6999998, "P6 Diferencia base €": 3366211.7366864085,
+    "P6 Total prórroga €": 424670952.88113075, "P6 Plantilla prórroga €": 421304741.13999975, "P6 Diferencia prórroga €": 3366211.7411310077,
+    "P6 Total prórroga sin impuesto €": 393530804.91979903, "P6 Plantilla prórroga sin impuesto €": 390241638.57999974,
+    "P6 Diferencia prórroga sin impuesto €": 3289166.339799285, "P6 Mantenimiento ordinario base €": 38760327.4812,
+    "P6 Mantenimiento ordinario plantilla €": 35700000,
+    "VALOR Porcentaje que depende de la gestión": 45.99795415056057, "VALOR Depende de la gestión €": 5082375.96,
+    "VALOR Total sin signo €": 11049134.801439995, "VALOR Volumen sin signo €": 5200070.1549799945,
+    "VALOR Volumen de los días de más €": 4069472.3999999994, "VALOR Rango sin los fijos bajo el umbral": 39.21736819387466
+  }
+}
