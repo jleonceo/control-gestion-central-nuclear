@@ -1,0 +1,113 @@
+{
+  "fuente": "controles del diccionario del origen, leyendo los CSV tal cual: filas, columnas y huella SHA-256; la huella de cada fichero del extracto, en data/raw/manifest.json",
+  "fecha_datos": "2025-12-31",
+  "tablas": {
+    "jerarquia_centros": {"filas": 6, "columnas": 4, "sha256": "151ad482262b4369e13ab7f84af4667a16adaa943bf471741df2ea94cc1fff17"},
+    "centros_coste": {"filas": 3, "columnas": 7, "sha256": "7282abbd8c8beaed98342a746e6c6bfabecc8673a882e46e27346c6999010c05"},
+    "clases_coste": {"filas": 17, "columnas": 5, "sha256": "4b5617f115fcc073e4c58ea5199e5e75cb4acf578aadb157c62e01f2f9d48fc3"},
+    "proyectos": {"filas": 5, "columnas": 7, "sha256": "d03f30c9abec4447f9c324c42e07c217cca0ed99abae83d69c66fb2a541fb694"},
+    "elementos_pep": {"filas": 7, "columnas": 5, "sha256": "2da03fcb731b69123dec8223d0f545236f07d201f32bd5d108733fdab7c4c347"},
+    "activos_fijos": {"filas": 7, "columnas": 8, "sha256": "399765c914f750829e42f6421f870824d5bb2cf4d55d8743bcfbb96a17d7f787"},
+    "amortizacion_fiscal": {"filas": 11, "columnas": 6, "sha256": "9a19156f1b9ca7e5dc77dfe7e00a0eea340a0cb02190baee5ad559c7e29dac8b"},
+    "operacion_mensual": {"filas": 24, "columnas": 7, "sha256": "dd1d8002349442def8e29984c8f6eee2012f1ceafdb8149ee9b82a5cdea0ebc9"},
+    "presupuesto_gasto_2025": {"filas": 13, "columnas": 15, "sha256": "8aaec344122a5d73abe74ce97326d381614baa6744d4fa66ba96256344d4b1f0"},
+    "presupuesto_gasto_2026": {"filas": 39, "columnas": 15, "sha256": "2479692899f55c46d26433327c6fb283d8fe9047fb66a32032ad6fd54a014769"},
+    "presupuesto_proyectos": {"filas": 4, "columnas": 14, "sha256": "08d94a70ae9313fe4bef0457c70175f56a2a699ef1389a6c6154aaa24a75357a"}
+  },
+  "extracto": {"filas": 911, "ficheros": 24, "columnas": 17, "suma_importe": "980311169.17"},
+  "filas_total": 1047,
+  "calidad": {
+    "origen": "controles de la calidad de los datos (01/12/2026), leyendo los CSV de data/raw/ tal cual sobre las tablas enteras; las del plan de calidad aprobado el 01/12/2026 y las reglas de negocio 1.4, apartado 5, con las ocho comprobaciones básicas aparte",
+    "apuntes": 911,
+    "ficheros_extracto": 24,
+    "suma_extracto": "980311169.17",
+    "apuntes_fecha_fuera_de_su_fichero": 0,
+    "presupuestos": {
+      "presupuesto_gasto_2025": {"filas_antes": 13, "filas_despues": 156, "suma": "455456018.10"},
+      "presupuesto_gasto_2026": {"filas_antes": 39, "filas_despues": 468, "suma": "1288406676.42"},
+      "presupuesto_proyectos": {"filas_antes": 4, "filas_despues": 48, "suma": "79250000.00"}
+    },
+    "apuntes_por_origen": {"factura": 625, "devengo": 140, "amortizacion": 80, "liquidacion": 36, "activacion": 28, "baja": 2},
+    "celdas_vacias_total": 2578,
+    "celdas_vacias_extracto": {"centro_coste": 110, "elemento_pep": 829, "proyecto": 829, "activo": 801},
+    "apuntes_con_centro_y_elemento": 0,
+    "apuntes_sin_objeto": 28,
+    "apuntes_sin_objeto_que_no_son_activacion_cl30": 0,
+    "importes_negativos": 32,
+    "negativos_que_no_son_liquidacion_cl20": 0,
+    "importes_cero": 0,
+    "apuntes_en_fin_de_semana": 257,
+    "apuntes_de_cierre": 284,
+    "apuntes_de_cierre_fuera_del_ultimo_dia": 0,
+    "documentos": 810,
+    "documentos_con_posiciones_no_seguidas": 0,
+    "apuntes_a_proyecto": 82,
+    "apuntes_a_proyecto_fuera_de_fechas": 0,
+    "saldos_elemento_mes": 32,
+    "saldos_elemento_mes_distintos_de_cero": 0,
+    "mantenimiento_en_parada": 4,
+    "mantenimiento_en_parada_sin_su_liquidacion": 0,
+    "meses_con_partida": {"CL01": 23, "CL02": 23, "CL03": 23, "CL04": 23, "CL05": 24, "CL06": 24, "CL12": 24},
+    "tarifa_enresa": {"hasta_jun_2024": ["7.9002"], "desde_jul_2024": ["10.2564"]},
+    "dias_parada": {"2024": 38, "2025": 42},
+    "pares_amortizacion": 11,
+    "pares_amortizacion_con_diferencia": 0,
+    "filas_fiscal_maxima_distinta_del_3_por_ciento": 0,
+    "activaciones_distintas_del_coste": 0,
+    "inv2024_activaciones_2024": 12,
+    "inv2024_amortizaciones_2025": 12,
+    "inv2025_activaciones_2025": 12,
+    "comprobaciones_basicas_filas_en_contra": {"CB-01": 0, "CB-02": 0, "CB-03": 0, "CB-04": 0, "CB-05": 0, "CB-06": 0,
+                                               "CB-07": 0, "CB-08": 0},
+    "reglas_aprobadas_filas_en_contra": {"RA-01": 0, "RA-02": 0, "RA-03": 0, "RA-04": 0, "RA-05": 0}
+  },
+  "modelado": {
+    "origen": "controles del diseño del modelo de datos (01/12/2026), leyendo los CSV de data/raw/ tal cual; medidas con scripts/03_modelado_datos.py (pandas) y rehechas antes de escribirlas con el módulo csv y Decimal sobre los mismos CSV; las filas de cada tabla y su total, medidas al diseñar el modelo",
+    "filas": {"jerarquia_centros": 6, "centros_coste": 3, "clases_coste": 17, "proyectos": 5, "elementos_pep": 7,
+              "activos_fijos": 7, "amortizacion_fiscal": 11, "operacion_mensual": 24, "presupuesto_gasto_2025": 13,
+              "presupuesto_gasto_2026": 39, "presupuesto_proyectos": 4, "extracto": 911},
+    "filas_total": 1047,
+    "documento_posicion_repetidas": 0,
+    "extracto_fechas": ["2024-01-02", "2025-12-31"],
+    "escenarios": {"presupuesto_gasto_2025": ["base"], "presupuesto_gasto_2026": ["base", "prorroga", "prorroga_sin_ivpee"]},
+    "paso_a_filas": {
+      "presupuesto_gasto_2025": {"filas": 156, "suma": "455456018.10"},
+      "presupuesto_gasto_2026": {"filas": 468, "suma": "1288406676.42"},
+      "presupuesto_proyectos": {"filas": 48, "suma": "79250000.00"}
+    },
+    "calendario_dias": 1096,
+    "exclusiones": {"EX-01": 468, "EX-02": 386, "EX-03_meses": ["2024-03"], "EX-04": 110, "EX-05": 88},
+    "codigo_proyecto_y_activo": {"codigos": ["INV2024", "INV2025"], "apuntes_como_activo": 36, "apuntes_como_proyecto": 48},
+    "mantenimiento_en_parada": {"apuntes": 4, "importe": "22505000.00"}
+  },
+  "transformacion": {
+    "origen": "controles de la transformación, medidos el 01/12/2026 y recogidos en docs/negocio/reglas-transformacion.md §1 a §5; el año de cada proyecto, de modelado-datos.json (dimensiones); las exclusiones no van aquí: se comparan con informes/modelado-datos.json",
+    "dimensiones": {
+      "dim_clase_coste": {"filas": 17, "componente_vacio": ["CL10", "CL15", "CL20", "CL30"]},
+      "dim_centro_coste": {"filas": 3, "arbol": {"OPER": ["EXPL", "MERIDIANA"], "MANT": ["EXPL", "MERIDIANA"], "ESTR": ["ESTRN", "MERIDIANA"]}},
+      "dim_elemento_pep": {"filas": 7, "sin_proyecto": 0},
+      "dim_activo": {"filas": 7, "coste": "2792130000.00"}
+    },
+    "hechos_extracto": {
+      "ficheros": 24, "filas": 911, "importe": "980311169.17",
+      "vacios": {"centro_coste": 110, "elemento_pep": 829, "activo": 801},
+      "elemento_pep_liquidado": {"4900000101": "REC2024-MANT", "4900000141": "REC2024-MANT", "4900000699": "REC2025-MANT", "4900000739": "REC2025-MANT"}
+    },
+    "apuntes_a_centros": {"apuntes": 801, "importe": "897806169.17"},
+    "componente_mwh": {
+      "amortizacion": {"apuntes": 82, "importe": "193097222.26"},
+      "combustible": {"apuntes": 23, "importe": "85988508.48"},
+      "operacion_mantenimiento": {"apuntes": 579, "importe": "243114997.62"},
+      "tributos": {"apuntes": 117, "importe": "375605440.81"}
+    },
+    "hechos_presupuesto_gasto": {
+      "filas": 624,
+      "por_anio": {"2025": {"filas": 156, "importe": "455456018.10"}, "2026": {"filas": 468, "importe": "1288406676.42"}},
+      "escenarios_por_anio": {"2025": {"base": "455456018.10"}, "2026": {"base": "476860296.70", "prorroga": "421304741.14", "prorroga_sin_ivpee": "390241638.58"}}
+    },
+    "hechos_presupuesto_proyectos": {"filas": 48, "importe": "79250000.00", "anio_por_proyecto": {"INV2025": 2025, "INV2026": 2026, "REC2025": 2025}},
+    "hechos_operacion": {"filas": 24, "mwh_brutos": "14096476.800", "valor_energia": "802908041.23", "dias_parada": 80},
+    "hechos_amortizacion_fiscal": {"filas": 11, "contable": "190845555.54", "fiscal": "160183100.00", "ajuste": "30662455.54"},
+    "calendario": {"dias": 1096, "meses": 36, "dias_meses_cerrados": 731, "desde": "2024-01-01", "hasta": "2026-12-31"}
+  }
+}
