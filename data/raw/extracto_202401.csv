@@ -27,7 +27,7 @@ id_apunte,sociedad,area_costes,ejercicio,periodo,documento,posicion,fecha_contab
 26,MER1,MER0,2024,1,4900000026,1,2024-01-30,CL09,ESTR,,,,Servicios y seguros 01/2024 factura 12,237788.68,EUR,factura
 27,MER1,MER0,2024,1,4900000027,1,2024-01-31,CL01,ESTR,,,,Prestación a Enresa 01/2024,5202983.24,EUR,devengo
 28,MER1,MER0,2024,1,4900000028,1,2024-01-31,CL02,ESTR,,,,Ecotasa 01/2024,4379615.52,EUR,devengo
-29,MER1,MER0,2024,1,4900000029,1,2024-01-31,CL03,ESTR,,,,Impuesto sobre el valor de la producción 01/2024,3031615.96,EUR,devengo
+29,MER1,MER0,2024,1,4900000029,1,2024-01-31,CL03,ESTR,,,,Impuesto sobre el valor de la producción 01/2024,1515807.98,EUR,devengo
 30,MER1,MER0,2024,1,4900000030,1,2024-01-31,CL04,OPER,,,,Combustible consumido 01/2024,4017391.68,EUR,devengo
 31,MER1,MER0,2024,1,4900000031,1,2024-01-31,CL05,ESTR,,,,Impuesto sobre el combustible gastado 01/2024,3250421.05,EUR,devengo
 32,MER1,MER0,2024,1,4900000032,1,2024-01-31,CL06,ESTR,,,,Tasa del CSN 01/2024,432938.27,EUR,devengo

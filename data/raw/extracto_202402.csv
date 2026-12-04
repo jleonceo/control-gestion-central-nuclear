@@ -23,7 +23,7 @@ id_apunte,sociedad,area_costes,ejercicio,periodo,documento,posicion,fecha_contab
 62,MER1,MER0,2024,2,4900000059,1,2024-02-28,CL08,MANT,,,,Mantenimiento ordinario 02/2024 factura 8,386785.85,EUR,factura
 63,MER1,MER0,2024,2,4900000060,1,2024-02-29,CL01,ESTR,,,,Prestación a Enresa 02/2024,5035012.35,EUR,devengo
 64,MER1,MER0,2024,2,4900000061,1,2024-02-29,CL02,ESTR,,,,Ecotasa 02/2024,4238225.88,EUR,devengo
-65,MER1,MER0,2024,2,4900000062,1,2024-02-29,CL03,ESTR,,,,Impuesto sobre el valor de la producción 02/2024,2728079.08,EUR,devengo
+65,MER1,MER0,2024,2,4900000062,1,2024-02-29,CL03,ESTR,,,,Impuesto sobre el valor de la producción 02/2024,1364039.54,EUR,devengo
 66,MER1,MER0,2024,2,4900000063,1,2024-02-29,CL04,OPER,,,,Combustible consumido 02/2024,3887695.92,EUR,devengo
 67,MER1,MER0,2024,2,4900000064,1,2024-02-29,CL05,ESTR,,,,Impuesto sobre el combustible gastado 02/2024,3250421.05,EUR,devengo
 68,MER1,MER0,2024,2,4900000065,1,2024-02-29,CL06,ESTR,,,,Tasa del CSN 02/2024,432938.27,EUR,devengo
