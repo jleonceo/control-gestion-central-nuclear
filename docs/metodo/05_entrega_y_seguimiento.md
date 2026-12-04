@@ -13,7 +13,7 @@ fuente: `informes/informe_ejecutivo.html`; `informes/informe_final.html`; `infor
 Cinco entregables para el equipo directivo de la Central Nuclear Meridiana, los que pide el briefing:
 
 - el informe ejecutivo, `informes/informe_ejecutivo.html` y su PDF, de dos páginas y un anexo;
-- el informe final, `informes/informe_final.html`, de once páginas y el anexo, con las cifras de sus gráficos en
+- el informe final, `informes/informe_final.html`, de once páginas y seis anexos (A a F), con las cifras de sus gráficos en
   `informes/informe_final_graficos.csv`;
 - el cuadro de mando, en Power BI (`powerbi/control_gestion_central_nuclear.pbip`, cuatro páginas) y en HTML
   (`informes/cuadro_de_mando.html`), para seguir el gasto, las desviaciones, la producción y la recarga de cada mes;
@@ -23,9 +23,9 @@ Cinco entregables para el equipo directivo de la Central Nuclear Meridiana, los 
 ## 2 · Interpretación
 
 El informe final abre con el dinero en juego: la recarga y el mantenimiento ordinario se pasaron de su presupuesto en
-2025 y piden cambiar el de 2026. Después va una página por resultado, los límites, las cuatro decisiones y el anexo.
+2025 y piden cambiar el de 2026. Después va una página por resultado, los límites, las cuatro decisiones y los anexos.
 La tabla que contesta las seis preguntas y la cifra que mide valor, una a una y en su orden, está en el anexo A: en el
-resumen no cabía en una página. El anexo lleva también los términos, el método, el origen de cada cifra y la
+resumen no cabía en una página. Los anexos llevan también los términos, el método, el origen de cada cifra y la
 comprobación por la segunda vía.
 
 ## 3 · Implantación

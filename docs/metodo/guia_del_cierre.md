@@ -99,7 +99,7 @@ Dos cierres se ensayaron en una copia del caso:
 - **El presupuesto de 2027 no se puede preparar todavía.** El script 07 tiene la tasa del CSN y el tipo del impuesto
   del 7 % de 2026; con el cierre de diciembre de 2026 para y dice cuál le falta. Hace falta además la plantilla de
   2027.
-- **Power BI no se ha ensayado con un cierre a mitad de año.** Tiene fijos los días de la recarga de 2025 y algunas
-  comprobaciones del cuadro de mando que miran diciembre de 2025. Con un cierre de noviembre, esas comprobaciones no
+- **Power BI no se ha ensayado con un cierre a mitad de año.** Lee los días de las paradas de `data/parametros/`. Pero tres
+  comprobaciones del cuadro de mando filtran la recarga de 2025 y otras miran diciembre de 2025. Con un cierre de noviembre, esas comprobaciones no
   tendrían con qué cuadrar. No se puede saber cuántas fallarían sin ensayarlo.
 - **Los textos de los informes son los de 2025.** Un informe de otro cierre necesita su texto aprobado.
