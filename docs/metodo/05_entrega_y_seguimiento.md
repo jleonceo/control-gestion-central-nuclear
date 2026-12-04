@@ -47,10 +47,10 @@ Cada mes, con el cierre, los indicadores de la ficha. Con datos a 31/12/2025:
 | Meses cerrados y cuadrados con SAP | 24 de 24 | Cada mes |
 | Ejecución del presupuesto | 100,4 % (457.343.219 € frente a 455.456.018 €) | Cada mes, con lo acumulado |
 | Desviaciones que pasan el umbral | 16 de 156; 13 se piden a su responsable | Cada mes |
-| Coste por MWh | 65,43 €, frente a 61,98 € en 2024 | Cada mes, acumulado del año |
+| Coste por MWh | 65,43 €, frente a 61,36 € en 2024 | Cada mes, acumulado del año |
 | Factor de carga | 90,2 % | Cada mes |
 | Días de parada de la recarga | 42 frente a 35 presupuestados | En cada recarga |
-| Lo que depende de la gestión | 68,18 € de cada 100 € de desviación | Al cerrar el año |
+| Lo que depende de la gestión | 46,0 % de la desviación, neta de lo que se compensa | Al cerrar el año |
 
 Lo que mira un año entero se calcula al cerrar diciembre o con los mismos meses de los dos años: la conciliación
 fiscal, la subida del coste por MWh y el presupuesto del año siguiente. La cifra de la gestión va siempre con la
@@ -64,6 +64,7 @@ Falta. A qué otro caso lleva este se decide al escalar.
 
 - Que el equipo directivo apruebe las decisiones y fije sus plazos: el briefing dice que no constan.
 - Para el cierre de 2026, el presupuesto de gasto de 2026 aprobado y las fechas de su parada.
-- Ensayar en Power BI un cierre que no sea el de diciembre: tiene fijas comprobaciones de diciembre de 2025.
+- Ensayar en Power BI un cierre que no sea el de diciembre. Desde el 04/12/2026 las fechas y las tarifas salen de los
+  datos, pero tres comprobaciones siguen filtrando el proyecto de la recarga de 2025.
 - Los tres puntos fiscales abiertos del ajuste con prorrateo y el tipo del impuesto del 7 % en la segunda mitad de
   2026.

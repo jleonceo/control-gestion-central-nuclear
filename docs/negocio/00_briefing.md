@@ -11,7 +11,7 @@ fuentes: la persona responsable, 01/12/2026 (alcance del caso, umbral y llegada 
 | De: | Dirección económico-financiera (supuesto) |
 |---|---|
 | Para: | Equipo de análisis de datos |
-| Fecha: | 01/12/2026 |
+| Fecha: | con el cierre de diciembre de 2025 |
 
 ## La empresa
 | Empresa | Central Nuclear Meridiana, explotada por una agrupación de sus eléctricas propietarias (supuesto) |

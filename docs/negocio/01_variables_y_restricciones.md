@@ -1,8 +1,8 @@
 ---
 codigo: CN-06
 titulo: "Variables y restricciones del caso: qué entra en el presupuesto de la central ficticia, con qué valor y de dónde sale; qué límites lo hacen coherente; qué se deja fuera y por qué"
-version: "1.6"
-fecha: 2026-12-01
+version: "1.7"
+fecha: 2026-12-04
 estado: horizonte aprobado por la persona responsable el 01/12/2026; lo que recogen las reglas de negocio (CN-09), aprobado con ellas el mismo día; el resto, pendiente de su revisión
 clasificacion: uso interno
 elabora: equipo de análisis de datos
@@ -75,9 +75,10 @@ la comparación con el presupuesto, porque el de 2025 ya lleva la tarifa nueva. 
 
 ### 2.3 Los gastos escalonados y los fijos
 
-- **Impuesto sobre el combustible gastado:** se sacan 60 elementos por recarga, de 445,26 kg cada uno; 26.716 kg a
-  2.190 €/kg dan 58.507.579 € por ciclo (Ley 15/2012, art. 17 bis). En el gasto se reparte entre los 18 meses del ciclo:
-  3.250.421 € al mes.
+- **Impuesto sobre el combustible gastado:** se sacan 60 elementos por recarga. Cada uno pesa 445,263 kg: 211,5 t
+  de uranio entre 475 elementos (Foro Nuclear). Los 26.715,79 kg de una recarga a 2.190 €/kg dan 58.507.578,95 € por
+  ciclo (Ley 15/2012, art. 17 bis). En el gasto se reparte entre los 18 meses del ciclo: 3.250.421,05 € al mes. El
+  peso se usa sin redondear: con 445,26 kg el ciclo saldría 414,95 € más bajo.
 - **Parada de recarga:** días de parada por 550.000 € al día en el presupuesto. Es un supuesto del orden de la recarga
   de Vandellòs II, 24,7 M€ en 46 días, unos 543.478 € al día. El coste por día real sale distinto en cada recarga. Va a
   un proyecto por recarga (CN-07) y se reparte así, como supuesto sin fuente:
@@ -163,8 +164,9 @@ Cada punto viene de las propuestas recopiladas o de una partida documentada que 
 - **Seguros como partida propia.** No hay primas en las fuentes. Quedan dentro de la operación y el mantenimiento.
 - **Las cuotas reales del CSN de 2023 a 2026.** No se han encontrado. Se usa la de 2022 con el coeficiente 1,01 de cada
   año como supuesto.
-- **El impuesto del 7 % «en torno al 5 %» en la segunda mitad de 2026.** El decreto es de junio de 2026, posterior al
-  presupuesto; su tipo exacto no se ha leído en el BOE.
+- **Un tipo del impuesto del 7 % distinto en 2026.** El caso se sitúa en el cierre de diciembre de 2025, cuando la ley
+  fijaba el 7 % también para 2026. El Real Decreto-ley 18/2026, de 29 de junio, cambió después el tipo de 2026 a 2028:
+  es posterior al caso y no se usa.
 - **La caja.** El caso trabaja con el gasto de cada mes. Los plazos de pago (Enresa en tres meses, el combustible
   gastado a cuenta en junio y en diciembre) quedan fuera.
 - **La energía neta.** Todo va en bruto, que es la base de Enresa. El consumo propio de la central no tiene fuente.
@@ -289,8 +291,8 @@ mensual de esta central, de las variables de los apartados 2.1 a 2.3 para el pre
 
 - La central es ficticia. Sus valores marcados como supuesto son del orden de las centrales españolas; no describen
   ninguna.
-- Las cifras de la norma son las leídas en CN-03. Las de 2023 a 2026 del CSN, el tipo del impuesto del 7 % en la
-  segunda mitad de 2026 y los metros cúbicos de residuos no están en las fuentes.
+- Las cifras de la norma son las leídas en CN-03. Las de 2023 a 2026 del CSN y los metros cúbicos de residuos no están
+  en las fuentes.
 - El reparto del gasto fijo entre los tres centros de coste es un supuesto, sin fuente.
 - El reparto de la recarga, mitad mantenimiento y mitad revisión activada, es un supuesto. La norma y las cuentas de EDF
   activan las revisiones periódicas; ninguna fuente da el reparto (CN-07).
@@ -324,3 +326,4 @@ mensual de esta central, de las variables de los apartados 2.1 a 2.3 para el pre
 | 1.4 | 01/12/2026 | umbral fijado a petición de la persona responsable: 5 % y 100.000 € a la vez, sin signo, con la parada explicada siempre |
 | 1.5 | 01/12/2026 | estructura de CN-07 aprobada por la persona responsable: tres centros con su árbol, un proyecto por recarga y uno de inversión al año; la recarga, mitad gasto y mitad revisión activada en 18 meses; un apunte, un objeto; dos comprobaciones nuevas en el cierre |
 | 1.6 | 01/12/2026 | cascada de las reglas de negocio 1.1, criterios aprobados por la persona responsable: las paradas reales se fechan hasta su último día parado (07/04/2024 y 26/10/2025; antes, el primer día de marcha, que daba un día de más al contar); la operación y el mantenimiento de 2026 suben sobre el real de 2025, no sobre el presupuesto, porque el mantenimiento ordinario se pasó de su presupuesto los doce meses de 2025 |
+| 1.7 | 04/12/2026 | apartado 2.3: el peso de cada elemento sin redondear (445,263 kg, 211,5 t entre 475 elementos) y los kilos de la recarga (26.715,79 kg). Con el peso redondeado que se escribía, 445,26 kg y 26.716 kg, la multiplicación no daba el importe del ciclo. Las cifras del impuesto no cambian. Cascada aprobada por la persona responsable |

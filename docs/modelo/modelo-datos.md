@@ -1,6 +1,6 @@
 ---
 titulo: "Modelo de datos del caso: qué tablas entran en Power BI, cómo se relacionan y qué hace Power Query antes de cargarlas"
-estado: aprobado por la persona responsable el 01/12/2026, con «Anular dinamización de otras columnas» para el paso a filas (D10); construido en Power BI ese día (apartado 11); sin la relación inactiva R06 desde el 04/12/2026, por decisión de la persona responsable (apartado 11.6); con el mes cerrado que sigue a la fecha de referencia del último extracto desde el mismo día (apartado 11.7); los tres parámetros de carpeta dependen de `CarpetaDatos` en la copia publicada (apartado 11.4)
+estado: aprobado por la persona responsable el 01/12/2026, con «Anular dinamización de otras columnas» para el paso a filas (D10); construido en Power BI ese día (apartado 11); sin la relación inactiva R06 desde el 04/12/2026, por decisión de la persona responsable (apartado 11.6); con el mes cerrado que sigue a la fecha de referencia del último extracto desde el mismo día (apartado 11.7); con los parámetros leídos de data/parametros/, el puente y los nombres sin año desde la versión 1.1, el mismo día (apartado 11.8); las cuatro carpetas que lee el modelo dependen de `CarpetaDatos` en la copia publicada (apartado 11.4)
 fecha_documento: 2026-12-01
 dueno: persona responsable del proyecto (decide) · equipo de análisis de datos (mantiene)
 ---
@@ -410,7 +410,7 @@ guardado y se repite igual cada vez que se actualizan los datos. Trabaja en este
 ficheros cuyo nombre empieza por `extracto_` en la carpeta `data/raw`, sin sus subcarpetas, porque `excel/` guarda una
 copia de cada tabla. Se combinan en una sola tabla y se guarda el nombre de cada fichero en la columna fichero. El mes
 que llegue después entra con los mismos pasos. Cada fichero se lee como UTF-8, para que los textos con acento no se
-estropeen. Control: 24 ficheros, 911 apuntes y 980.311.169,17 €; la suma de cada fichero es la del diagnóstico de
+estropeen. Control: 24 ficheros, 911 apuntes y 975.891.010,70 €; la suma de cada fichero es la del diagnóstico de
 calidad.
 
 **2. Poner el tipo de cada columna**, el del diccionario: texto, número entero, número decimal o fecha. Los ficheros
@@ -684,7 +684,7 @@ carpeta: hay un solo origen y el aviso no sale.
 
 - Abierto de nuevo desde sus ficheros y actualizado el 01/12/2026: 12 tablas, 14 relaciones y las 26 comprobaciones a
   cero. El 02/12/2026, con los controles nuevos: 13 tablas y las 42 comprobaciones a cero.
-- Las cifras de Power BI, iguales a las de Python al céntimo: 911 apuntes y 980.311.169,17 €; 624 filas de presupuesto
+- Las cifras de Power BI, iguales a las de Python al céntimo: 911 apuntes y 975.891.010,70 €; 624 filas de presupuesto
   de gasto, con los tres escenarios de 2026; 48 filas de proyectos y 79.250.000,00 €; 14.096.476,8 MWh; 1.096 días,
   731 de ellos de meses cerrados.
 - Las relaciones filtran como dice el diseño. Rehecho desde los ficheros de origen con Python, sin Power BI:
@@ -717,8 +717,9 @@ explicadas en `informes/medidas_power_bi.md`; aquí solo se dice qué tablas ent
 | `comprobaciones_indicadores` | calculada: cada medida frente a su cifra de Python, con su tolerancia y su estado | el cuadre: 70 filas, todas «cuadra» |
 
 La consulta `RutaInformes` da la carpeta de `informes/`, como `RutaRaw` y `RutaProcesada` dan las suyas. En la copia
-publicada las tres salen de un solo parámetro, `CarpetaDatos`, la carpeta del repositorio en el equipo de quien abre
-el modelo; es el único valor que hay que cambiar. Las cuatro tablas calculadas no tienen relaciones: las medidas las leen enteras.
+publicada estas tres consultas y `RutaParametros` (apartado 11.8) salen de un solo parámetro, `CarpetaDatos`, la carpeta
+del repositorio en el equipo de quien abre el modelo; es el único valor que hay que cambiar. Las cuatro tablas
+calculadas no tienen relaciones: las medidas las leen enteras.
 
 **El proyecto en disco no guarda los datos.** Al abrir `control_gestion_central_nuclear.pbip` el 02/12/2026, `control_python_grupos`
 llegó vacía y 8 de las 42 comprobaciones del ETL salían «NO CUADRA», porque no tenían con qué comparar. Al actualizar
@@ -761,3 +762,25 @@ Calendario la sigue. El diseño del modelo no cambia: ni tablas, ni columnas, ni
 Con los datos de hoy el Calendario sale igual, con 731 días de meses cerrados. Las diez tablas de `data/processed/`
 conservan su huella. En una copia del caso con la entrega de noviembre de 2025, el cierre cuenta 23 meses. Lo comprueba `tests/probar_cierre_simulado.py`. Cómo se hace el cierre de un mes lo
 dice `../metodo/guia_del_cierre.md`.
+
+### 11.8 Lo que añadió la versión 1.1: parámetros, puente y nombres sin año (04/12/2026)
+
+Hasta la versión 1.1 las fechas de la parada presupuestada y las tarifas del último año cerrado estaban escritas en las
+fórmulas del modelo. Desde ese día las lee de `data/parametros/`, los mismos ficheros que usa Python. El modelo cargado
+desde sus ficheros da 25 tablas, 101 medidas y 13 relaciones.
+
+| Pieza | Qué cambia | Para qué |
+|---|---|---|
+| `RutaParametros` | consulta nueva con la carpeta `data/parametros/`, que sale de `CarpetaDatos` como las otras tres | que el modelo lea los parámetros de donde los lee Python |
+| `parametros_paradas` | Power Query: la parada presupuestada de cada año, con su primer y último día | los días presupuestados de la recarga y los MWh presupuestados |
+| `parametros_tarifas` | Power Query: la tarifa de cada partida que sigue a los MWh, con la fecha desde la que vale | el flexible del último año y el presupuesto del siguiente |
+| `pasos_puente` | calculada: los cuatro pasos del puente del presupuesto al real, con su orden | el gráfico del puente de la página 1 |
+| `_Medidas` | tres medidas más: el puente y los colores de la desviación frente al flexible y de cada paso del puente | la página 1 y el color de las tarjetas |
+| `comprobaciones_cuadro` | tres filas más: los parámetros del último año, el puente frente a la desviación y «A quién se pide» sin responsable | el cuadre del cuadro de mando: 22 filas, todas «cuadra» |
+
+Los nombres de las medidas y de sus carpetas ya no llevan el año: «del primer año» y «del último año» en lugar de 2024 y
+2025. La cifra que mide valor pasa a «VALOR Porcentaje que depende de la gestión», en tanto por ciento. Si falta un
+parámetro, el modelo no para la actualización: la fila «Parámetros del último año cerrado» de `comprobaciones_cuadro`
+sale «NO CUADRA». Tres filas siguen filtrando el proyecto de la recarga de 2025. No entra ninguna relación nueva: las
+tablas de parámetros y del puente se leen enteras desde las medidas. Cada medida se explica en
+`diccionario-medidas.md`, en esta carpeta.

@@ -1,12 +1,12 @@
 # Diccionario de datos del origen · Central Nuclear Meridiana
 
-Generado por `scripts/01_diccionario_datos.py` el 2026-12-04T12:49:41 a partir de `diccionario-datos-origen.json`, que dice lo mismo. Las cifras se recalculan en cada ejecución.
+Generado por `scripts/01_diccionario_datos.py` el 2026-12-04T21:11:58 a partir de `diccionario-datos-origen.json`, que dice lo mismo. Las cifras se recalculan en cada ejecución.
 
 **Estado: AVISO** (riesgo bajo). 12 tablas y 111 columnas descritas; 1 contradicciones con el diccionario de la organización; 0 columnas de decisión de negocio y 2 que no se pueden saber. No existe proteccion-datos.json: los datos no pasaron por la protección.
 
 ## 1. Cabecera
 
-- Fecha de comprobación: 2026-12-04T12:49:41; fecha de los datos: 2025-12-31.
+- Fecha de comprobación: 2026-12-04T21:11:58; fecha de los datos: 2025-12-31.
 - Fuente: 35 ficheros CSV de `data/raw/`, 1.047 filas en total.
 - Python 3.13.15 y pandas 3.0.6; método diccionario-datos, versión 20/11/2026.
 - Diccionario de la organización: `data/raw/diccionario.md`.
@@ -308,12 +308,12 @@ Los ficheros que forman la tabla, con su cuadre frente al manifiesto:
 
 | Fichero | Filas | Filas del manifiesto | Suma de importes (€) | Huella igual al manifiesto |
 |---|---:|---:|---:|---|
-| extracto_202401 | 40 | 40 | 39.506.017,85 | sí |
-| extracto_202402 | 33 | 33 | 38.861.668,86 | sí |
+| extracto_202401 | 40 | 40 | 37.990.209,87 | sí |
+| extracto_202402 | 33 | 33 | 37.497.629,32 | sí |
 | extracto_202403 | 45 | 45 | 40.769.598,39 | sí |
-| extracto_202404 | 45 | 45 | 38.089.826,20 | sí |
-| extracto_202405 | 36 | 36 | 39.102.481,90 | sí |
-| extracto_202406 | 39 | 39 | 39.017.147,15 | sí |
+| extracto_202404 | 45 | 45 | 37.713.661,16 | sí |
+| extracto_202405 | 36 | 36 | 38.553.793,45 | sí |
+| extracto_202406 | 39 | 39 | 38.401.689,69 | sí |
 | extracto_202407 | 40 | 40 | 40.993.180,59 | sí |
 | extracto_202408 | 32 | 32 | 41.441.978,62 | sí |
 | extracto_202409 | 34 | 34 | 40.480.249,79 | sí |
@@ -333,7 +333,7 @@ Los ficheros que forman la tabla, con su cuadre frente al manifiesto:
 | extracto_202511 | 42 | 42 | 41.913.136,41 | sí |
 | extracto_202512 | 35 | 35 | 42.946.096,11 | sí |
 
-Suma de importes de los 24 ficheros: 980.311.169,17 €.
+Suma de importes de los 24 ficheros: 975.891.010,70 €.
 
 Claves hacia otras tablas, declaradas por la organización y comprobadas después en calidad-datos: `clase_coste` → `clases_coste.clase_coste`; `centro_coste` → `centros_coste.centro_coste`; `elemento_pep` → `elementos_pep.elemento_pep`; `proyecto` → `proyectos.proyecto`; `activo` → `activos_fijos.activo`.
 
@@ -387,7 +387,7 @@ Mandan los datos. Ninguna se corrige aquí, ni en los datos ni en el documento.
 
 ## 6. Columnas que no llegan al análisis
 
-Hay otro código en `scripts/`: 02_calidad_datos.py, 03_modelado_datos.py, 04_transformacion_datos.py, 05_analisis_exploratorio.py, 06_indicadores.py, 07_presupuesto_excel.py, 08_informe_ejecutivo.py, 09_informe_final.py, 10_cuadro_de_mando.py, 11_cuadro_de_mando_html.py, entorno_del_caso.py, fecha_cierre.py.
+Hay otro código en `scripts/`: 02_calidad_datos.py, 03_modelado_datos.py, 04_transformacion_datos.py, 05_analisis_exploratorio.py, 06_indicadores.py, 07_presupuesto_excel.py, 08_informe_ejecutivo.py, 09_informe_final.py, 10_cuadro_de_mando.py, 11_cuadro_de_mando_html.py, 12_diccionario_medidas.py, entorno_del_caso.py, fecha_cierre.py.
 
 ## 7. Filtros de negocio
 

@@ -40,7 +40,7 @@ porque no hay modelo (`../fuentes/02_datos_necesarios.md`).
 - Tabla: el extracto de los 24 meses, un apunte por fila, con su clase y los MWh del mes.
 - Método: las seis comprobaciones del cierre (reglas, R8).
 - Lo que exige y lo medido: los 24 meses, con su suma por fichero y un objeto en cada apunte de gasto. Están los 24; el
-  total cuadra por dos vías, 980.311.169,17 € (2v); ningún apunte de gasto va sin objeto.
+  total cuadra por dos vías, 975.891.010,70 € (2v); ningún apunte de gasto va sin objeto.
 - Veredicto: **se contesta.**
 
 **2. ¿Están liquidados los proyectos y es correcta la amortización?**
@@ -83,7 +83,7 @@ amortización?**
 - Tabla: el gasto de cada clase y mes con los MWh brutos del mes.
 - Método: el coste por MWh y sus cuatro componentes (reglas, apartado 6).
 - Lo que exige y lo medido: el gasto y los MWh de cada mes. Hay MWh en 23 de los 24 meses; marzo de 2024 está entero
-  en parada y entra en el acumulado del año. El MWh costó 61,98 € en 2024 y 65,43 € en 2025 (2v). La subida se parte
+  en parada y entra en el acumulado del año. El MWh costó 61,36 € en 2024 y 65,43 € en 2025 (2v). La subida se parte
   en lo que viene de producir distinto y lo que viene de gastar distinto, en el orden de R4 (reglas, apartado 6).
 - Veredicto: **se contesta**, sin cifra mensual en marzo de 2024.
 
@@ -173,7 +173,7 @@ producir distinto.** Lo que depende de la gestión es la desviación frente al f
 al precio de mercado. También dependen la de la recarga y la de los fijos, salvo la tasa del CSN y el impuesto sobre el
 combustible gastado: su tarifa la fija la norma (reglas, R5; decidido por la persona responsable el 02/12/2026). Lo que no depende es la diferencia entre el flexible y el estático, salvo la parte que viene de los días de parada de más de la recarga: esa energía se perdió por alargar una parada programada, que el OIEA cuenta bajo el control de la dirección de la planta (reglas, R5; decidido por la persona responsable el 02/12/2026). Aprobada por la persona responsable el 01/12/2026 como
 buena práctica. Cada desviación se toma sin signo por clase de coste, centro y mes, el
-nivel en que se explica, para que un mes favorable no tape uno desfavorable (reglas, R5; decidido por la persona responsable el 01/12/2026).
+nivel en que se explica, para que un mes favorable no tape uno desfavorable (reglas, R5; decidido por la persona responsable el 01/12/2026). La eficiencia de la recarga y el volumen de sus días de más tienen la misma causa: se suman con su signo y la suma entra sin signo, para no contar dos veces los mismos días (reglas, R5; decidido por la persona responsable el 04/12/2026).
 
 La desviación se separa en cuatro tipos, todos frente al presupuesto flexible:
 

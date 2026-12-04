@@ -31,11 +31,11 @@ calcula con todos sus decimales (reglas, apartado 6).
 
 | # | Qué decide | Filas | Medida (regla) | Contra qué se compara | Cifra que se espera | Caso que tiene que salir en rojo |
 |---:|---|---|---|---|---|---|
-| 1 | si cada mes se da por cerrado | el extracto de los 24 meses, la operación y los maestros | las seis comprobaciones del cierre (R8) | la suma de cada fichero de SAP | 24 de 24 meses cerrados; el extracto suma 980.311.169,17 € | un mes al que le falta un apunte y sale cerrado; un mes sin la dozava del CSN |
+| 1 | si cada mes se da por cerrado | el extracto de los 24 meses, la operación y los maestros | las seis comprobaciones del cierre (R8) | la suma de cada fichero de SAP | 24 de 24 meses cerrados; el extracto suma 975.891.010,70 € | un mes al que le falta un apunte y sale cerrado; un mes sin la dozava del CSN |
 | 2 | si los proyectos quedan liquidados; el ajuste fiscal | los elementos de proyecto de cada mes; los siete activos en 2024 y 2025 | R8, comprobaciones 4 a 6; amortización contable y fiscal con el prorrateo por meses (R9) | la tabla fiscal que llega, 11 pares de activo y año | 0 de 168 elementos y meses con saldo; el ajuste con prorrateo sube 699.387,50 € sobre el de la tabla | una revisión con dos meses en servicio que toma el 3 % del año entero; una revisión anterior que no se da de baja el mes de la recarga |
 | 3 | qué desviación se explica y a quién | las 156 combinaciones de clase, centro y mes de 2025 | umbral frente al flexible (R1); presupuesto flexible (R3); los cuatro tipos (R4); lo que va con la recarga (R6) | el umbral; volumen más precio da la total en cada variable | 16 pasan el umbral: 13 se piden al centro y 3 van con la recarga; el precio del impuesto del 7 %, 297.383,09 € | el umbral aplicado frente al estático; el mantenimiento en parada de octubre pedido al centro |
 | 4 | cuánto se desvió la recarga de 2025 y por qué | el proyecto de la recarga por elemento y mes; los días de la operación | eficiencia y coste por día (R6); la energía que no se produjo, aparte (R7) | el presupuesto del proyecto, 19.250.000 € para 35 días | 4.480.000 €: 3.850.000 € por siete días de más y 630.000 € por el coste por día; al lado, 151.200 MWh no producidos, que valen 8.130.024 € al precio de octubre | los días contados hasta el primer día de marcha, que da 43; la energía que no se produjo sumada a la desviación de gasto |
-| 5 | cuánto cuesta el MWh y qué lo mueve | el gasto de los tres centros por clase y mes; los MWh de los 23 meses que los tienen | coste por MWh y sus cuatro componentes (reglas, apartado 6) | el mismo componente en el otro año; el cambio de tarifa de Enresa del 01/07/2024 | 61,98 € en 2024 y 65,43 € en 2025; marzo de 2024 sin cifra mensual | marzo de 2024 con un coste por MWh de cero o infinito; el coste del año como media de los doce meses |
+| 5 | cuánto cuesta el MWh y qué lo mueve | el gasto de los tres centros por clase y mes; los MWh de los 23 meses que los tienen | coste por MWh y sus cuatro componentes (reglas, apartado 6) | el mismo componente en el otro año; el cambio de tarifa de Enresa del 01/07/2024 | 61,36 € en 2024 y 65,43 € en 2025; marzo de 2024 sin cifra mensual | marzo de 2024 con un coste por MWh de cero o infinito; el coste del año como media de los doce meses |
 | 6 | cuánto presupuestar en 2026 por partida, mes y escenario | el real de 2024 y 2025 por clase y mes; la operación; los activos; el precio de la energía de la plantilla | R10 (abajo) | el presupuesto de 2026 que llega, por clase, mes y escenario | por encima de la plantilla en el mantenimiento ordinario, que la plantilla deja un 6,1 % por debajo del real de 2025; un 0,25 % más de MWh que la plantilla | el año repartido entre doce; la operación y el mantenimiento sobre el presupuesto de 2025; una fórmula que cambia de un escenario a otro |
 
 ### Lo que añade cada pregunta
@@ -80,7 +80,7 @@ llega, por clase y mes.
 De cada 100 € de desviación de 2025, cuántos dependen de la gestión de la central (ficha, apartado 6; R5). Cada
 desviación se toma sin signo por clase, centro y mes; después se suman los meses cerrados de 2025 por tipo. Dependen de la gestión
 tres: la de precio de las tarifas que no fija la norma; la de los fijos, salvo la tasa del CSN y el impuesto sobre el
-combustible gastado; la de la recarga en sus dos partes y el volumen de sus días de parada de más. La amortización de la revisión de noviembre y diciembre entra con la
+combustible gastado; la de la recarga en sus dos partes, con la eficiencia y el volumen de sus días de parada de más sumados en neto, porque tienen la misma causa. La amortización de la revisión de noviembre y diciembre entra con la
 recarga y no otra vez con los fijos. Va siempre con la desviación de volumen al lado. Va también con la desviación neta
 del año y con su rango: la misma cifra sin los fijos que no pasan el umbral, quitados de lo que depende y del total.
 Caso en rojo: el rango que quita esos fijos solo de lo que depende y deja el total entero.
@@ -92,8 +92,8 @@ rehace aquí. Caso en rojo: el signo quitado por año en lugar de por mes, que d
 
 - La amortización fiscal acumulada antes de 2024 pasa del 3 % anual. Tampoco está resuelto cómo se deduce lo que queda
   de una revisión al darla de baja. Las dos cosas afectan solo al ajuste fiscal de la pregunta 2.
-- El tipo del impuesto del 7 % en la segunda mitad de 2026 no está en las fuentes. La pregunta 6 usa el 7 % y el precio
-  de la plantilla. Si la empresa da otro, cambia esa partida.
+- La pregunta 6 usa el 7 %, el tipo que fijaba la ley a 31/12/2025, y el precio de la plantilla. El Real Decreto-ley
+  18/2026, de 29 de junio, cambió después el tipo de 2026 a 2028: es posterior al caso y no se usa.
 - El reparto del gasto entre centros y el de la recarga, mitad gasto y mitad revisión, son supuestos sin fuente.
 - Las medidas de Power BI por mes que pidió la auditoría del cierre del ETL se hacen con la segunda vía.
 - Cambio del 02/12/2026 (reglas 1.7): el ajuste con prorrateo de la pregunta 2 pasa de 648.725,00 € a 699.387,50 €.
@@ -101,6 +101,10 @@ rehace aquí. Caso en rojo: el signo quitado por año en lugar de por mes, que d
 - Cambio del 02/12/2026 (reglas 1.8): el volumen de los días de parada de más de la recarga pasa a depender de la
   gestión, con la definición del OIEA. La cifra que mide valor pasa de 46,47 € a 68,18 € de cada 100. Lo vio el
   auditor del análisis.
+- Cambio del 04/12/2026 (reglas 1.11): la eficiencia de la recarga y el volumen de sus días de más se suman en neto;
+  antes se contaban dos veces los mismos días. La cifra que mide valor pasa de 68,18 € a 46,00 € de cada 100. El impuesto
+  del 7 % de enero a junio de 2024 va sobre la base reducida del Real Decreto-ley 8/2023: el total del extracto baja
+  4.420.158,47 € y el MWh de 2024 pasa de 61,98 € a 61,36 €. Lo vieron las revisiones externas del 04/12/2026.
 - Cambio del 02/12/2026 (reglas 1.9): la subida del coste por MWh se parte en producir y gastar distinto. La cifra que
   mide valor va con su rango y con la desviación neta. Lo pidió el auditor del análisis.
 - Cambio del 04/12/2026 (reglas 1.10): la fecha de referencia sale del último extracto, así que el cierre se repite

@@ -3,7 +3,7 @@ codigo: CN-09
 titulo: "Reglas de negocio de la Central Nuclear Meridiana para el cierre, el control del presupuesto y el presupuesto siguiente: qué es cada objeto de coste, cada importe y cada fecha; las decisiones que se toman antes de mirar los datos"
 version: "1.10"
 fecha: 2026-12-04
-estado: vigente (v1.10, con la fecha de referencia del último extracto y lo de un año entero al cerrar diciembre); aprobado por la persona responsable el 01/12/2026; la 1.1, con los cuatro criterios del paso 1; la 1.2, con las doce reglas de los datos; la 1.3, con la regla 13 de los datos; la 1.4, sin las ocho comprobaciones básicas; la 1.5, con las dos decisiones de la auditoría del cierre del ETL; la 1.6, con el prorrateo fiscal; la 1.7, con la cifra del prorrateo corregida; la 1.8, con el volumen de los días de más de la recarga; la 1.9, con el reparto de la subida del coste por MWh y el rango de la cifra que mide valor
+estado: vigente (v1.11, con el impuesto del 7 % de 2024 y los días de más en neto; la v1.10, con la fecha de referencia del último extracto y lo de un año entero al cerrar diciembre); aprobado por la persona responsable el 01/12/2026; la 1.1, con los cuatro criterios del paso 1; la 1.2, con las doce reglas de los datos; la 1.3, con la regla 13 de los datos; la 1.4, sin las ocho comprobaciones básicas; la 1.5, con las dos decisiones de la auditoría del cierre del ETL; la 1.6, con el prorrateo fiscal; la 1.7, con la cifra del prorrateo corregida; la 1.8, con el volumen de los días de más de la recarga; la 1.9, con el reparto de la subida del coste por MWh y el rango de la cifra que mide valor; la 1.11, con el impuesto del 7 % de 2024 y los días de más de la recarga en neto
 clasificacion: uso interno
 elabora: equipo de análisis de datos
 revisa: control de gestión
@@ -207,6 +207,10 @@ un abono.
 | real | la suma de los apuntes del mes a los centros | lo cargado a los proyectos, que aún no es gasto |
 | valor de la energía | MWh brutos del mes por el precio medio de mercado del mes | un ingreso de la central, que no vende |
 
+**El impuesto del 7 % en 2024.** Su base es el valor de la energía, salvo en el primer semestre de 2024: el Real
+Decreto-ley 8/2023 la reduce a la mitad de enero a marzo y en una cuarta parte de abril a junio. En esos meses el
+impuesto es el 3,5 % y el 5,25 % del valor de la energía. Desde julio de 2024 se aplica entero.
+
 ### Las métricas
 
 - **Desviación** = real − presupuesto, en euros y en porcentaje del presupuesto. Positiva es gastar de más.
@@ -308,8 +312,8 @@ por clase de coste, centro y mes cerrado, que es el nivel en que se explica (R1)
 datos, el signo quitado por año daba más de lo que dependía de la gestión que el quitado por mes. La desviación de la recarga va por
 proyecto, en sus dos partes de R6.
 - **depende de la gestión:** la de precio de las tarifas que no cambian por norma; la de los fijos, salvo la tasa del
-  CSN y el impuesto sobre el combustible gastado; la de la recarga (eficiencia y coste por día); la de volumen de los
-  días de parada de más de la recarga, en las cuatro partidas variables;
+  CSN y el impuesto sobre el combustible gastado; la de la recarga, con los días de más en neto (ver abajo) y el coste
+  por día;
 - **no depende:** la de volumen, salvo la de los días de más de la recarga; la de precio del impuesto del 7 %, que sigue al precio de mercado de la energía
   (aprobado por la persona responsable el 01/12/2026); la de la tasa del CSN y la del impuesto sobre el combustible gastado, cuya tarifa
   fija la norma (decidido por la persona responsable el 02/12/2026).
@@ -317,11 +321,16 @@ proyecto, en sus dos partes de R6.
 **El volumen de los días de más de la recarga** es la parte de la desviación de volumen de cada partida variable que
 viene de los días de parada por encima de los presupuestados. Por partida y mes: los días de más × 24 horas × 1.000 MW ×
 0,90, por la tarifa presupuestada; en el impuesto del 7 %, por el 7 % y el precio presupuestado del mes. El resto del
-volumen del mes sigue sin depender de la gestión. Cada parte se toma sin signo por separado. La regla sigue al Organismo
+volumen del mes sigue sin depender de la gestión. La regla sigue al Organismo
 Internacional de Energía Atómica (OIEA), que en su sistema de información de reactores (PRIS) cuenta la energía perdida
 por alargar una parada programada como pérdida no planificada, por causas bajo el control de la dirección de la planta.
 Si una ampliación viniera de una causa externa a la central, como la red o el regulador, quedaría fuera; los datos no
 dicen la causa de los 7 días de 2025 (apartado 13).
+
+**Los días de más, en neto.** La eficiencia de la recarga y el volumen de sus días de más tienen la misma causa: los días
+de parada por encima de los presupuestados. La eficiencia es desfavorable, porque los trabajos duran más; el volumen es
+favorable, porque sin producir no se pagan Enresa, la ecotasa, el impuesto del 7 % ni el combustible. Se suman con su
+signo por recarga y la suma entra sin signo. Tomadas por separado, un mismo hecho contaría dos veces.
 
 Va siempre con la desviación de volumen al lado: si la central produce lo presupuestado, toda la desviación pasa a ser de
 gestión sin que nada mejore (ficha, apartado 6).
@@ -538,3 +547,4 @@ La documentación técnica que se genere durante el proyecto se mantiene separad
 | 1.8 | 02/12/2026 | R5: el volumen de los días de parada de más de la recarga pasa a depender de la gestión, en las cuatro partidas variables; antes todo el volumen quedaba fuera. R11: ese volumen va al proyecto de la recarga. Sigue la definición del OIEA (PRIS): la energía perdida por alargar una parada programada es pérdida no planificada, bajo el control de la dirección de la planta. Lo señaló el auditor del análisis. R5 deja de citar las cifras provisionales 66,8 y 47,2. Apartado 13, punto 10 | la definición del sector, con la tabla de la cascada aprobada por la persona responsable | R5, R11 y apartado 13; la ficha, los planteamientos, las fuentes leídas, el script 06 y su prueba, el modelo de Power BI, el borrador de hallazgos y el registro de transformaciones, por la cascada |
 | 1.9 | 02/12/2026 | apartado 6: la subida del coste por MWh se parte en producir distinto y gastar distinto, en el orden de R4 (primero el volumen con el gasto anterior, después el gasto con los MWh nuevos); antes no se decía y el otro orden daba otro reparto. R5: la cifra va con su rango (sin los fijos que no pasan el umbral) y con la desviación neta; antes solo con el volumen. Lo pidió el auditor del análisis | persona responsable | apartado 6 y R5; la ficha, los planteamientos, el script 06 y su prueba, el modelo de Power BI y el borrador de hallazgos, por la cascada |
 | 1.10 | 04/12/2026 | apartado 5: la fecha de referencia sale del último extracto que ha llegado y un mes está cerrado si es el de esa fecha o anterior; antes los dos fijaban el 31/12/2025, y el cierre no se podía repetir con otro mes. Lo de un año entero (presupuesto del año siguiente, conciliación fiscal y subida del coste por MWh) se calcula al cerrar diciembre o con los mismos meses de los dos años. R5 suma los meses cerrados de 2025, antes «los doce». Apartado 13, punto 11 | persona responsable; lo de un año entero sale de la práctica (CP-003) | apartados 5, 7 (R5 y población), 12 y 13; las reglas de transformación, los planteamientos, los scripts 01 a 04 y 06 y sus pruebas, la guía del cierre y el registro de transformaciones, por la cascada |
+| 1.11 | 04/12/2026 | apartado 6: el impuesto del 7 % de enero a junio de 2024 va sobre la base reducida del Real Decreto-ley 8/2023 (la mitad hasta marzo, una cuarta parte de abril a junio); antes, sobre el valor entero, y los datos de 2024 lo llevaban así: la entrega del 04/12/2026 los corrige. R5: la eficiencia de la recarga y el volumen de sus días de más se suman con su signo por recarga y entran sin signo; antes cada uno sin signo por separado, que contaba dos veces los mismos días. Lo señalaron las revisiones externas del 04/12/2026 | persona responsable, con la tabla de la cascada | apartado 6 y R5; la ficha, las variables, los gastos, las fuentes leídas, los planteamientos, los textos de los informes, la memoria, la entrega, el glosario, el modelo de datos, las reglas de transformación, el script 06 y su prueba, las cifras de referencia, el modelo de Power BI, las medidas y el registro de transformaciones, por la cascada |

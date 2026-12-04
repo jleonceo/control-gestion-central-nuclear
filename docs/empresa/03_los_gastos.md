@@ -109,9 +109,11 @@ La ley tiene tres impuestos que tocan a una central. Las cifras son del texto co
 **Impuesto sobre el valor de la producción de la energía eléctrica.**
 
 - Base: lo que corresponde percibir al productor por la energía medida en barras de central, por instalación (art. 6).
-- Tipo: Iberdrola lo da en el 7 % y dice que en 2025 se aplicó entero. El artículo 8 vigente fija el 3,5 % para 2027 y el
-  0 % desde el 01/01/2028. Según El Periódico de la Energía, el decreto ley de junio de 2026 lo deja «en torno al 5 %» el
-  resto de 2026. El programa del PP propone eliminarlo «de inmediato».
+- Tipo: el 7 %. En 2024 la base se redujo a la mitad de enero a marzo y en una cuarta parte de abril a junio (Real
+  Decreto-ley 8/2023): el impuesto fue el 3,5 % y el 5,25 % del valor de la energía. Desde julio de 2024 se aplica entero,
+  y Iberdrola dice que en 2025 se aplicó así. A 31/12/2025, la fecha del caso, la ley fijaba el 7 % también para 2026.
+- Después del caso: el Real Decreto-ley 18/2026, de 29 de junio, cambia el tipo de 2026 a 2028, y el artículo 8 vigente
+  fija el 3,5 % para 2027 y el 0 % desde el 01/01/2028. El caso no lo usa.
 - Periodo: el año natural. Pagos fraccionados entre el 1 y el 20 de mayo, septiembre, noviembre y febrero, por los
   tres, seis, nueve y doce meses (art. 10).
 

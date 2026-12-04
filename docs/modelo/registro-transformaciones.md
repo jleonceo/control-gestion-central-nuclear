@@ -11,7 +11,7 @@ Fecha: 2026-12-01. Transformación T-01 del informe; regla: reglas de transforma
 1. **Tabla y columna.** dim_clase_coste.componente_mwh (nueva); dim_centro_coste.nodo (antes nodo_padre), nombre_nodo, raiz y nombre_raiz (nuevas); dim_elemento_pep.nombre_elemento (antes nombre), nombre_proyecto, tipo_proyecto, estado, fecha_liberacion, fecha_fin y presupuesto_vida_proyecto (del proyecto); dim_activo, solo con sus tipos.
 2. **Cómo estaba.** Cinco maestros de SAP en CSV, leídos como texto: clases_coste, centros_coste, jerarquia_centros, elementos_pep con proyectos aparte y activos_fijos.
 3. **Finalidad.** Dejar las cuatro dimensiones del modelo con las mismas columnas que tendrán en Power BI. El árbol de centros y el proyecto van dentro de su dimensión; componente_mwh dice a cuál de los cuatro componentes del coste por MWh va cada clase.
-4. **Decisión.** Reglas de transformación §1, aprobadas por la persona responsable el 01/12/2026; diseño D1 y D2. El componente sale de un diccionario escrito una vez en el script (reglas de negocio §6 y §4; reglas de transformación §1); las clases CL10, CL15, CL20, CL30 quedan sin componente.
+4. **Decisión.** Reglas de transformación §1, aprobadas por la persona responsable el 01/12/2026; diseño D1 y D2. El componente sale de un diccionario escrito una vez en el script (reglas de negocio §6 («Coste por MWh») y §4; reglas de transformación §1); las clases CL10, CL15, CL20, CL30 quedan sin componente.
 5. **Qué se hizo.** Lo hace scripts/04_transformacion_datos.py con este código:
 
 ```python
@@ -205,3 +205,17 @@ Fecha: 2026-12-04. Cambia la transformación T-04 (ficha R-004); regla: reglas d
 8. **Cómo quedó.** data/processed/calendario.parquet, igual que antes con los datos de hoy.
 9. **Cómo deshacer.** Volver a escribir la fecha en los scripts desde git; data/raw/ no se tocó.
 
+
+## R-006 · El impuesto del 7 % de 2024 con la base reducida por la norma
+
+Fecha: 2026-12-04. Cambian los datos de entrada, no una transformación; regla: reglas de negocio 1.11, §6, «El impuesto del 7 % en 2024». Ficha escrita a mano: la huella de las reglas de transformación no cambia.
+
+1. **Tabla y columna.** data/raw/extracto_202401.csv, extracto_202402.csv, extracto_202404.csv, extracto_202405.csv y extracto_202406.csv, columna importe de los apuntes de la clase CL03; su copia en Excel y data/raw/manifest.json. De ahí, hechos_extracto.importe en data/processed/.
+2. **Cómo estaba.** El impuesto del 7 % se aplicaba sobre el valor entero de la energía los 24 meses: 4.420.158,47 € de más en los cinco meses con producción del primer semestre de 2024. Marzo de 2024 no tuvo producción.
+3. **Finalidad.** Que el gasto de 2024 siga la norma: el Real Decreto-ley 8/2023 reduce la base a la mitad de enero a marzo de 2024 y en una cuarta parte de abril a junio.
+4. **Decisión.** La persona responsable, el 04/12/2026, al aprobar los cambios de la versión 1.1. Lo señaló una revisión externa.
+5. **Qué se hizo.** Los datos se generaron de nuevo con la base reducida en esos seis meses, con su prueba en rojo antes. La entrega nueva sustituye a los cinco extractos y al manifiesto. Los ficheros anteriores quedan en la versión 1.0 del repositorio. Después se ejecutaron los scripts 01 a 06.
+6. **Quién y con qué permiso.** El equipo de análisis de datos, con el permiso de la persona responsable del 04/12/2026.
+7. **Comprobación.** Comparada fichero a fichero, la entrega nueva solo cambia las cinco filas del impuesto. El total del extracto, 975.891.010,70 €, se rehízo con el módulo csv y Decimal sobre data/raw/: 4.420.158,47 € menos que antes, la misma cifra calculada a mano desde el valor de la energía de cada mes. De las 70 cifras de los indicadores cambian siete por esta entrega: el total del extracto y las del coste del MWh de 2024 y su subida.
+8. **Cómo quedó.** data/processed/hechos_extracto.parquet y los informes de cada paso, regenerados.
+9. **Cómo deshacer.** Devolver a data/raw/ los ficheros de la versión 1.0 del repositorio y ejecutar los scripts 01 a 06.

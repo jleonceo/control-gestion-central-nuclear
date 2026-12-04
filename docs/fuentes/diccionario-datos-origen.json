@@ -3,7 +3,7 @@
   "version_metodo": "20/11/2026",
   "script": "scripts/01_diccionario_datos.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T12:49:41",
+  "fecha_ejecucion": "2026-12-04T21:11:58",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6"
@@ -77,13 +77,13 @@
     },
     {
       "ruta": "data/raw/extracto_202401.csv",
-      "sha256": "40f3bad8e829bad984b5bba9faf080842d729a37e574b0fb285b1733f588212d",
+      "sha256": "bb33e5195af00c913f3412dd10d7277a0897d367968e451613dddf58840a9096",
       "filas": 40,
       "columnas": 17
     },
     {
       "ruta": "data/raw/extracto_202402.csv",
-      "sha256": "fce48cb62bed2b486537ce3d78a1540dd5923b209c9d28bfaf041c9e3a52abbb",
+      "sha256": "ff0ad01f7750368bde45d70492296aa23b84eb6cd7ab2875ed30cfd5505a288a",
       "filas": 33,
       "columnas": 17
     },
@@ -95,19 +95,19 @@
     },
     {
       "ruta": "data/raw/extracto_202404.csv",
-      "sha256": "71ecaf5c42d65acbd913f482f13e330ce837427904733d176eb91820bf47e645",
+      "sha256": "0faf1be95b715d387ac55cb75fe8a5eacf1ca339be92cfe8640c46a2e0e8c2a5",
       "filas": 45,
       "columnas": 17
     },
     {
       "ruta": "data/raw/extracto_202405.csv",
-      "sha256": "19161ebdba13cf3af67748e3ad93b61dfc4cdf91b799b2a43446af56a3857026",
+      "sha256": "6c479eacd70e5279d08405526ecbb9b46aaa32a692425f746fcd5be2023d94b0",
       "filas": 36,
       "columnas": 17
     },
     {
       "ruta": "data/raw/extracto_202406.csv",
-      "sha256": "565b7dc0516da7e125856fdcb712596c1ebad6d7070e9cf651b2d3160b4b594c",
+      "sha256": "c5099ae65f80c5f72d8fe177bc9aabf50594edc594f84c87f84755a3bdf7b764",
       "filas": 39,
       "columnas": 17
     },
@@ -268,11 +268,11 @@
   "fuentes_de_contexto": [
     {
       "ruta": "docs/negocio/reglas-negocio.md",
-      "sha256": "f22db6b34acc28318ca231596d2737055b25effcaa7c8dfacc7d17359346d73e"
+      "sha256": "38710019e95db1c577f355c2c405080fbdb89131d52cbb06049b4b2bd5a45ee5"
     },
     {
       "ruta": "docs/negocio/01_ficha_del_caso.md",
-      "sha256": "b48010322be3772f5091a7a8a15409a0d962ca369d156018b938e345bf37dbdb"
+      "sha256": "bca347c1aae5bbcc38ebfbf0393eb861a4cdcf043d4ccc97b32f90b34ab91eeb"
     },
     {
       "ruta": "data/raw/README.md",
@@ -284,7 +284,7 @@
     },
     {
       "ruta": "data/raw/manifest.json",
-      "sha256": "6497bceb59293fe1632ec6da5af9aa07deb500f4d4bc427fda3243295401179e"
+      "sha256": "77a0d89ed1f7865b19eace4fcd06542b155c5896434c89292107a1f3c04ca9d7"
     },
     {
       "ruta": "data/raw/schema.ini",
@@ -5050,18 +5050,18 @@
           {
             "fichero": "extracto_202401",
             "filas": 40,
-            "sha256": "40f3bad8e829bad984b5bba9faf080842d729a37e574b0fb285b1733f588212d",
-            "suma_importe": 39506017.85,
+            "sha256": "bb33e5195af00c913f3412dd10d7277a0897d367968e451613dddf58840a9096",
+            "suma_importe": 37990209.87,
             "filas_manifiesto": 40,
-            "sha256_manifiesto": "40f3bad8e829bad984b5bba9faf080842d729a37e574b0fb285b1733f588212d"
+            "sha256_manifiesto": "bb33e5195af00c913f3412dd10d7277a0897d367968e451613dddf58840a9096"
           },
           {
             "fichero": "extracto_202402",
             "filas": 33,
-            "sha256": "fce48cb62bed2b486537ce3d78a1540dd5923b209c9d28bfaf041c9e3a52abbb",
-            "suma_importe": 38861668.86,
+            "sha256": "ff0ad01f7750368bde45d70492296aa23b84eb6cd7ab2875ed30cfd5505a288a",
+            "suma_importe": 37497629.32,
             "filas_manifiesto": 33,
-            "sha256_manifiesto": "fce48cb62bed2b486537ce3d78a1540dd5923b209c9d28bfaf041c9e3a52abbb"
+            "sha256_manifiesto": "ff0ad01f7750368bde45d70492296aa23b84eb6cd7ab2875ed30cfd5505a288a"
           },
           {
             "fichero": "extracto_202403",
@@ -5074,26 +5074,26 @@
           {
             "fichero": "extracto_202404",
             "filas": 45,
-            "sha256": "71ecaf5c42d65acbd913f482f13e330ce837427904733d176eb91820bf47e645",
-            "suma_importe": 38089826.2,
+            "sha256": "0faf1be95b715d387ac55cb75fe8a5eacf1ca339be92cfe8640c46a2e0e8c2a5",
+            "suma_importe": 37713661.16,
             "filas_manifiesto": 45,
-            "sha256_manifiesto": "71ecaf5c42d65acbd913f482f13e330ce837427904733d176eb91820bf47e645"
+            "sha256_manifiesto": "0faf1be95b715d387ac55cb75fe8a5eacf1ca339be92cfe8640c46a2e0e8c2a5"
           },
           {
             "fichero": "extracto_202405",
             "filas": 36,
-            "sha256": "19161ebdba13cf3af67748e3ad93b61dfc4cdf91b799b2a43446af56a3857026",
-            "suma_importe": 39102481.9,
+            "sha256": "6c479eacd70e5279d08405526ecbb9b46aaa32a692425f746fcd5be2023d94b0",
+            "suma_importe": 38553793.45,
             "filas_manifiesto": 36,
-            "sha256_manifiesto": "19161ebdba13cf3af67748e3ad93b61dfc4cdf91b799b2a43446af56a3857026"
+            "sha256_manifiesto": "6c479eacd70e5279d08405526ecbb9b46aaa32a692425f746fcd5be2023d94b0"
           },
           {
             "fichero": "extracto_202406",
             "filas": 39,
-            "sha256": "565b7dc0516da7e125856fdcb712596c1ebad6d7070e9cf651b2d3160b4b594c",
-            "suma_importe": 39017147.15,
+            "sha256": "c5099ae65f80c5f72d8fe177bc9aabf50594edc594f84c87f84755a3bdf7b764",
+            "suma_importe": 38401689.69,
             "filas_manifiesto": 39,
-            "sha256_manifiesto": "565b7dc0516da7e125856fdcb712596c1ebad6d7070e9cf651b2d3160b4b594c"
+            "sha256_manifiesto": "c5099ae65f80c5f72d8fe177bc9aabf50594edc594f84c87f84755a3bdf7b764"
           },
           {
             "fichero": "extracto_202407",
@@ -5240,7 +5240,7 @@
             "sha256_manifiesto": "bb12a62dbfd6719d3fa79130426853db91b81bfcf82103df08b1d79831ee72a1"
           }
         ],
-        "suma_importe": 980311169.17
+        "suma_importe": 975891010.7
       },
       "que_es_una_fila": "Extracto de SAP de un mes: un apunte por fila. Los 24 ficheros van de enero de 2024 a diciembre de 2025.",
       "que_es_una_fila_procedencia": "declarado",
@@ -6397,6 +6397,7 @@
     "09_informe_final.py",
     "10_cuadro_de_mando.py",
     "11_cuadro_de_mando_html.py",
+    "12_diccionario_medidas.py",
     "entorno_del_caso.py",
     "fecha_cierre.py"
   ],
@@ -6495,5 +6496,5 @@
     "Un cero que no aparece no se pregunta: si llega en un extracto nuevo, su columna pasa a decisión de negocio.",
     "Una categoría rara que la documentación nombra no pasa a decisión de negocio; se lista igual."
   ],
-  "segundos": 0.52
+  "segundos": 0.47
 }

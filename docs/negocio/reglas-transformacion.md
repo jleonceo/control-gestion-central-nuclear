@@ -75,7 +75,7 @@ Nueva tabla, `hechos_extracto.parquet`. Granularidad: se mantiene. Junta los 24 
 - `elemento_pep_liquidado`: en cada apunte de mantenimiento en parada (CL11), el elemento de la liquidación (CL20) de su
   mismo documento (cruce 5, diseño D5; reglas de negocio §5, regla 5). Vacío en todos los demás apuntes.
 
-Comprobación: 24 ficheros, 911 apuntes y 980.311.169,17 €, sin ninguna fila de más ni de menos tras el cruce 5. Medido
+Comprobación: 24 ficheros, 911 apuntes y 975.891.010,70 €, sin ninguna fila de más ni de menos tras el cruce 5. Medido
 por el equipo de análisis el 01/12/2026:
 
 - vacíos: `centro_coste` 110, `elemento_pep` 829, `activo` 801; `proyecto` llegaba con 829 antes de quitarlo;
