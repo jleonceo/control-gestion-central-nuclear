@@ -48,8 +48,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#eb6834'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Color de la desviación frente al flexible"
                     }
                   }
                 }
@@ -81,7 +86,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Desviación frente al flexible (€)'"
+                  "Value": "'Desviación sin producir distinto (€)'"
                 }
               }
             },
@@ -211,7 +216,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Tarjeta: Desviación frente al flexible (€)'"
+                  "Value": "'Tarjeta: Desviación sin producir distinto (€)'"
                 }
               }
             }

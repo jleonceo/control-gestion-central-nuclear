@@ -85,3 +85,9 @@ expression RutaInformes = CarpetaDatos & "informes\"
 
 	annotation PBI_ResultType = Text
 
+/// Carpeta de los parámetros que leen Python y Power BI (data/parametros), dentro de CarpetaDatos: la parada presupuestada de cada año y las tarifas. Termina en barra.
+expression RutaParametros = CarpetaDatos & "data\parametros\"
+	lineageTag: 7392d1fe-fbab-4e69-9463-30e067085759
+
+	annotation PBI_ResultType = Text
+

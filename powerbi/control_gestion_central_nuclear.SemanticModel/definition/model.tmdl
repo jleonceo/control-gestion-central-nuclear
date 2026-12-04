@@ -11,7 +11,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
 
-annotation PBI_QueryOrder = ["dim_clase_coste","dim_centro_coste","dim_elemento_pep","dim_activo","hechos_extracto","hechos_presupuesto_gasto","hechos_presupuesto_proyectos","hechos_operacion","hechos_amortizacion_fiscal","Calendario","control_python","control_python_grupos","control_indicadores","control_presupuesto","RutaRaw","RutaProcesada","LeerCsv","extracto_origen","liquidaciones_cl11","jerarquia_centros","proyectos","NumeroDelMes","RutaInformes"]
+annotation PBI_QueryOrder = ["dim_clase_coste","dim_centro_coste","dim_elemento_pep","dim_activo","hechos_extracto","hechos_presupuesto_gasto","hechos_presupuesto_proyectos","hechos_operacion","hechos_amortizacion_fiscal","Calendario","control_python","control_python_grupos","control_indicadores","control_presupuesto","RutaRaw","RutaProcesada","LeerCsv","extracto_origen","liquidaciones_cl11","jerarquia_centros","proyectos","NumeroDelMes","RutaInformes","parametros_paradas","parametros_tarifas","RutaParametros"]
 
 ref table dim_clase_coste
 ref table dim_centro_coste
@@ -35,6 +35,9 @@ ref table presupuesto_siguiente_anio
 ref table comprobaciones_indicadores
 ref table control_presupuesto
 ref table comprobaciones_cuadro
+ref table pasos_puente
+ref table parametros_tarifas
+ref table parametros_paradas
 
 ref cultureInfo es-ES
 

@@ -83,6 +83,17 @@ table presupuesto_siguiente_anio
 				VAR CuotaRev = CONVERT(MAXX(FILTER(CuotasRev, hechos_extracto[fecha_contabilizacion] = PrimeraFecha), hechos_extracto[importe]), DOUBLE)
 				VAR PrimerActRev = MINX(ActRev, [a])
 				VAR FinRev = EOMONTH(LOOKUPVALUE(dim_activo[fecha_fin_amortizacion], dim_activo[activo], PrimerActRev), -1) + 1
+				// Las tarifas del año del presupuesto, vigentes el 1 de enero (data/parametros/tarifas.csv)
+				VAR ParTar = CALCULATETABLE(parametros_tarifas, REMOVEFILTERS())
+				VAR Tar010 = MAXX(TOPN(1, FILTER(ParTar, parametros_tarifas[clase_coste] = "CL01" && parametros_tarifas[desde] <= DATE(AnioP, 1, 1)), parametros_tarifas[desde], DESC), parametros_tarifas[eur_mwh])
+				VAR Tar01 = Tar010
+				VAR Tar020 = MAXX(TOPN(1, FILTER(ParTar, parametros_tarifas[clase_coste] = "CL02" && parametros_tarifas[desde] <= DATE(AnioP, 1, 1)), parametros_tarifas[desde], DESC), parametros_tarifas[eur_mwh])
+				VAR Tar02 = Tar020
+				VAR Tar040 = MAXX(TOPN(1, FILTER(ParTar, parametros_tarifas[clase_coste] = "CL04" && parametros_tarifas[desde] <= DATE(AnioP, 1, 1)), parametros_tarifas[desde], DESC), parametros_tarifas[eur_mwh])
+				VAR Tar04 = Tar040
+				// El impuesto sobre el combustible gastado: el del último mes del extracto, que reparte el ciclo de la última recarga
+				VAR FechaCL05 = MAXX(FILTER(Ext, hechos_extracto[clase_coste] = "CL05"), hechos_extracto[fecha_contabilizacion])
+				VAR CuotaCL05 = SUMX(FILTER(Ext, hechos_extracto[clase_coste] = "CL05" && [@m] = EOMONTH(FechaCL05, -1) + 1), hechos_extracto[importe]) * 1.0
 				VAR Escenarios = DISTINCT(SELECTCOLUMNS(Plantilla, "escenario", hechos_presupuesto_gasto[escenario]))
 				VAR Clases = DISTINCT(SELECTCOLUMNS(Plantilla, "clase_coste", hechos_presupuesto_gasto[clase_coste]))
 				VAR Meses = SELECTCOLUMNS(GENERATESERIES(1, 12, 1), "mes", DATE(AnioP, [Value], 1))
@@ -102,9 +113,9 @@ table presupuesto_siguiente_anio
 				VAR T3 =
 				    ADDCOLUMNS(T2, "importe",
 				        SWITCH([clase_coste],
-				            "CL01", 10.2564 * [mwh], "CL02", 6.65 * [mwh], "CL04", 6.1 * [mwh],
+				            "CL01", Tar01 * [mwh], "CL02", Tar02 * [mwh], "CL04", Tar04 * [mwh],
 				            "CL03", IF([escenario] = "prorroga_sin_ivpee", 0, 0.07 * [mwh] * [precio_energia]),
-				            "CL05", 3250421.05,
+				            "CL05", CuotaCL05,
 				            "CL06", 5299683.90 / 12,
 				            "CL07", [real_anio_anterior] * 1.02, "CL08", [real_anio_anterior] * 1.02, "CL09", [real_anio_anterior] * 1.02,
 				            "CL12", Pendiente / (YEAR([cierre]) - AnioP + 1) / 12,

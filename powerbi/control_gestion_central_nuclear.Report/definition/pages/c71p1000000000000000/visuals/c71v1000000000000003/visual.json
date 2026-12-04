@@ -10,7 +10,7 @@
     "tabOrder": 1000
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,16 +20,16 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Calendario"
+                      "Entity": "pasos_puente"
                     }
                   },
-                  "Property": "primer_dia_mes"
+                  "Property": "paso"
                 }
               },
-              "queryRef": "Calendario.primer_dia_mes",
-              "nativeQueryRef": "primer_dia_mes",
+              "queryRef": "pasos_puente.paso",
+              "nativeQueryRef": "paso",
               "active": true,
-              "displayName": "Mes"
+              "displayName": "Paso"
             }
           ]
         },
@@ -43,27 +43,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Gasto real €"
+                  "Property": "Puente del presupuesto al real €"
                 }
               },
-              "queryRef": "_Medidas.Gasto real €",
-              "nativeQueryRef": "Gasto real €",
-              "displayName": "Gasto real"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "Presupuesto €"
-                }
-              },
-              "queryRef": "_Medidas.Presupuesto €",
-              "nativeQueryRef": "Presupuesto €",
-              "displayName": "Presupuesto"
+              "queryRef": "_Medidas.Puente del presupuesto al real €",
+              "nativeQueryRef": "Puente del presupuesto al real €",
+              "displayName": "Importe"
             }
           ]
         }
@@ -75,10 +60,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Calendario"
+                    "Entity": "pasos_puente"
                   }
                 },
-                "Property": "primer_dia_mes"
+                "Property": "orden"
               }
             },
             "direction": "Ascending"
@@ -122,6 +107,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Categorical'"
+                }
+              }
+            },
+            "maxMarginFactor": {
+              "expr": {
+                "Literal": {
+                  "Value": "55L"
                 }
               }
             }
@@ -186,21 +178,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Top'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "16D"
+                  "Value": "false"
                 }
               }
             }
@@ -220,6 +198,44 @@
           }
         }
       ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0b0b0b'"
+                    }
+                  }
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "dataPoint": [
         {
           "properties": {
@@ -227,8 +243,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#2a78d6'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Color del paso del puente"
                     }
                   }
                 }
@@ -236,25 +257,13 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.Gasto real €"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#898781'"
-                    }
-                  }
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
                 }
               }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.Presupuesto €"
+            ]
           }
         }
       ]
@@ -326,7 +335,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Gráfico de columnas: gasto real y presupuesto de cada mes cerrado'"
+                  "Value": "'Gráfico de barras: la desviación partida en producir distinto de lo previsto, el precio de las partidas que siguen a los MWh, la recarga y los gastos fijos'"
                 }
               }
             }
@@ -346,7 +355,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Gasto real y presupuesto de cada mes'"
+                  "Value": "'Del presupuesto al real: qué explica la desviación'"
                 }
               }
             },
@@ -398,7 +407,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'En €. Azul: gasto real · gris: presupuesto'"
+                  "Value": "'En €. Suman la desviación. Naranja: sube el gasto · verde: lo baja'"
                 }
               }
             },

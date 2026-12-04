@@ -1,0 +1,48 @@
+/// La parada presupuestada de cada año, de data/parametros/paradas_presupuestadas.csv: el mismo fichero que lee Python. Un año sin fila o con la fila vacía para las tablas y medidas que la usan (ERROR en DAX), como para Python.
+table parametros_paradas
+	lineageTag: 577288b6-7ce4-483a-8925-c059c81d1cb0
+
+	column anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 2210f0a0-a13a-4c39-816e-745211090470
+		summarizeBy: none
+		sourceColumn: anio
+
+	column proyecto
+		dataType: string
+		lineageTag: 750863d3-1490-41fd-a0ab-6239267dc723
+		summarizeBy: none
+		sourceColumn: proyecto
+
+	column primer_dia
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 9cd42e8f-71d3-4188-b29c-8ea7a4a51f2f
+		summarizeBy: none
+		sourceColumn: primer_dia
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ultimo_dia
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 928e019d-e110-402f-9a0f-1ddd660c84e9
+		summarizeBy: none
+		sourceColumn: ultimo_dia
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition parametros_paradas = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(RutaParametros & "paradas_presupuestadas.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecera = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Cabecera, "", null, Replacer.ReplaceValue, {"proyecto", "primer_dia", "ultimo_dia"}),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"anio", Int64.Type}, {"proyecto", type text}, {"primer_dia", type date}, {"ultimo_dia", type date}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Presupuesto flexible: el presupuesto con el gasto variable ajustado a los MWh producidos. Una desviación se explica si pasa a la vez el 5 % del flexible y 100.000 €.",
+                    "value": "Presupuesto flexible: el presupuesto con el gasto variable ajustado a los MWh producidos, sin el efecto de producir distinto. Una desviación se explica si pasa a la vez el 5 % del flexible y 100.000 €.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "18px",

@@ -320,7 +320,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'En €. Desviación en naranja si es desfavorable'"
+                  "Value": "'En €. Desviación en naranja si es desfavorable y en verde si es favorable'"
                 }
               }
             },

@@ -292,6 +292,45 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4582.8203633026878,
+            "y": 501.16208609202067
+          },
+          "nodeIndex": "parametros_paradas",
+          "nodeLineageTag": "577288b6-7ce4-483a-8925-c059c81d1cb0",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4866.8203633026878,
+            "y": 501.16208609202067
+          },
+          "nodeIndex": "parametros_tarifas",
+          "nodeLineageTag": "1f02ca74-ec84-4967-a897-0bab1d6d4dbd",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5150.8203633026878,
+            "y": 525.16208609202067
+          },
+          "nodeIndex": "pasos_puente",
+          "nodeLineageTag": "60b9bb0c-2617-4168-8bae-00510060c647",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "Todas las tablas",

@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Coste: los trabajos de la recarga cargados a su proyecto. La recarga no lleva centro de coste: se filtra por proyecto. La recarga anterior no tiene presupuesto.",
+                    "value": "Coste: los trabajos de la recarga cargados a su proyecto, que no lleva centro de coste. La recarga anterior tiene presupuesto de proyecto, no repartido por meses: no se compara mes a mes.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "18px",

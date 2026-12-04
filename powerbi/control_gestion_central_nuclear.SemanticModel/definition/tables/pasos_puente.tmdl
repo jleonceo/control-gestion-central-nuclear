@@ -1,0 +1,26 @@
+/// Los cuatro pasos del puente del presupuesto al real de la página 1 del cuadro de mando, en su orden: suman la desviación. El presupuesto y el real van en las tarjetas de la página. La medida «Puente del presupuesto al real €» da el importe de cada paso.
+table pasos_puente
+	lineageTag: 60b9bb0c-2617-4168-8bae-00510060c647
+
+	column orden
+		formatString: 0
+		lineageTag: ce231cc9-a8d9-48b2-a40a-80acbd2de0af
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [orden]
+
+	column paso
+		lineageTag: 8777f2b0-fa3f-42d9-8cf6-83e7af1d5247
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [paso]
+		sortByColumn: orden
+
+	partition pasos_puente = calculated
+		mode: import
+		source =
+				DATATABLE("orden", INTEGER, "paso", STRING, {
+				{2, "Producir distinto de lo previsto"}, {3, "Precio de las partidas que siguen a los MWh"},
+				{4, "La recarga, la parte que va a gasto"}, {5, "Gastos fijos"}
+				})
+

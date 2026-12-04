@@ -1,0 +1,44 @@
+/// Las tarifas por MWh de cada partida variable desde su fecha, de data/parametros/tarifas.csv: el mismo fichero que lee Python. Vale la última con fecha igual o anterior al 1 de enero del año.
+table parametros_tarifas
+	lineageTag: 1f02ca74-ec84-4967-a897-0bab1d6d4dbd
+
+	column clase_coste
+		dataType: string
+		lineageTag: fd2158d5-f9c9-46d3-b89d-98737add3cbe
+		summarizeBy: none
+		sourceColumn: clase_coste
+
+	column nombre
+		dataType: string
+		lineageTag: 86d1023e-72f3-4dfd-b967-9ffa32d6d552
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column desde
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 9626e0ca-deab-431b-a71e-100d7efe79b1
+		summarizeBy: none
+		sourceColumn: desde
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column eur_mwh
+		dataType: double
+		formatString: 0.0000
+		lineageTag: d0503fd4-6cac-4966-badd-323525ed921a
+		summarizeBy: none
+		sourceColumn: eur_mwh
+
+	partition parametros_tarifas = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(RutaParametros & "tarifas.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecera = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecera, {{"clase_coste", type text}, {"nombre", type text}, {"desde", type date}, {"eur_mwh", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

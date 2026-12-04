@@ -6,7 +6,7 @@
     "y": 360,
     "z": 1000,
     "height": 704,
-    "width": 760,
+    "width": 700,
     "tabOrder": 1000
   },
   "visual": {
@@ -335,7 +335,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Gráfico de barras: desviación frente al flexible de cada partida, en naranja si alguna de sus desviaciones pasa el umbral'"
+                  "Value": "'Gráfico de barras: desviación frente al flexible de cada partida; en color, las que tienen alguna desviación que pasa el umbral'"
                 }
               }
             }
@@ -407,7 +407,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'En €. Naranja: la partida tiene alguna desviación que pasa el umbral'"
+                  "Value": "'En €. En color si pasa el umbral: naranja sube, verde baja'"
                 }
               }
             },

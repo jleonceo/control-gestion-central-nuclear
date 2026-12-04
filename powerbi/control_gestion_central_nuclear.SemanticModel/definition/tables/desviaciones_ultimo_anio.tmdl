@@ -103,9 +103,19 @@ table desviaciones_ultimo_anio
 				VAR Cerrados = CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS())
 				VAR Anio = YEAR(MAXX(Cerrados, Calendario[primer_dia_mes]))
 				VAR Meses = FILTER(Cerrados, YEAR(Calendario[primer_dia_mes]) = Anio)
-				// R3: la parada presupuestada de 2025, de su primer a su último día (reglas de negocio §5)
-				VAR ParadaIni = DATE(2025, 9, 15)
-				VAR ParadaFin = DATE(2025, 10, 19)
+				// R3: la parada presupuestada del año, de su primer a su último día, y las tarifas del 1 de enero (data/parametros)
+				VAR ParPar = CALCULATETABLE(parametros_paradas, REMOVEFILTERS())
+				VAR ParadaIni0 = MAXX(FILTER(ParPar, parametros_paradas[anio] = Anio), parametros_paradas[primer_dia])
+				VAR ParadaFin0 = MAXX(FILTER(ParPar, parametros_paradas[anio] = Anio), parametros_paradas[ultimo_dia])
+				VAR ParadaIni = ParadaIni0
+				VAR ParadaFin = ParadaFin0
+				VAR ParTar = CALCULATETABLE(parametros_tarifas, REMOVEFILTERS())
+				VAR Tar010 = MAXX(TOPN(1, FILTER(ParTar, parametros_tarifas[clase_coste] = "CL01" && parametros_tarifas[desde] <= DATE(Anio, 1, 1)), parametros_tarifas[desde], DESC), parametros_tarifas[eur_mwh])
+				VAR Tar01 = Tar010
+				VAR Tar020 = MAXX(TOPN(1, FILTER(ParTar, parametros_tarifas[clase_coste] = "CL02" && parametros_tarifas[desde] <= DATE(Anio, 1, 1)), parametros_tarifas[desde], DESC), parametros_tarifas[eur_mwh])
+				VAR Tar02 = Tar020
+				VAR Tar040 = MAXX(TOPN(1, FILTER(ParTar, parametros_tarifas[clase_coste] = "CL04" && parametros_tarifas[desde] <= DATE(Anio, 1, 1)), parametros_tarifas[desde], DESC), parametros_tarifas[eur_mwh])
+				VAR Tar04 = Tar040
 				VAR Centros = CALCULATETABLE(VALUES(dim_centro_coste[centro_coste]), REMOVEFILTERS())
 				VAR ExtTodo = ADDCOLUMNS(CALCULATETABLE(hechos_extracto, REMOVEFILTERS()), "@m", EOMONTH(hechos_extracto[fecha_contabilizacion], -1) + 1)
 				VAR Ext = FILTER(ExtTodo, NOT ISBLANK(hechos_extracto[centro_coste]) && [@m] IN Meses)
@@ -129,7 +139,7 @@ table desviaciones_ultimo_anio
 				VAR T2 =
 				    ADDCOLUMNS(T1, "flexible",
 				        SWITCH([clase_coste],
-				            "CL01", 10.2564 * [mwh_real], "CL02", 6.65 * [mwh_real], "CL04", 6.1 * [mwh_real],
+				            "CL01", Tar01 * [mwh_real], "CL02", Tar02 * [mwh_real], "CL04", Tar04 * [mwh_real],
 				            "CL03", IF([mwh_presupuestados] > 0, 0.07 * [mwh_real] * ([presupuesto] / (0.07 * [mwh_presupuestados])), 0),
 				            [presupuesto]))
 				VAR T3 =
@@ -140,7 +150,7 @@ table desviaciones_ultimo_anio
 				        "precio", IF([variable], [real] - [flexible], 0),
 				        "gasto_fijos", IF([variable], 0, [real] - [presupuesto]),
 				        // R5 (reglas 1.8): el volumen de los días de más, por la tarifa o, en el impuesto del 7 %, por su presupuesto por MWh
-				        "volumen_dias_de_mas", IF([variable], -SWITCH([clase_coste], "CL01", 10.2564, "CL02", 6.65, "CL04", 6.1, "CL03", IF([mwh_presupuestados] > 0, [presupuesto] / [mwh_presupuestados], 0), 0) * [dias_de_mas] * 24 * 1000 * 0.9, 0))
+				        "volumen_dias_de_mas", IF([variable], -SWITCH([clase_coste], "CL01", Tar01, "CL02", Tar02, "CL04", Tar04, "CL03", IF([mwh_presupuestados] > 0, [presupuesto] / [mwh_presupuestados], 0), 0) * [dias_de_mas] * 24 * 1000 * 0.9, 0))
 				RETURN
 				    ADDCOLUMNS(T3,
 				        "volumen_resto", [volumen] - [volumen_dias_de_mas],
