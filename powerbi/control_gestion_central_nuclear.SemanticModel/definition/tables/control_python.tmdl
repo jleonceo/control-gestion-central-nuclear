@@ -1,0 +1,41 @@
+/// Segunda vía: filas y suma de cada tabla que dejó Python en data/processed, leídas de sus Parquet. La tabla comprobaciones las compara con las de Power BI.
+table control_python
+	lineageTag: 7e959bd1-6302-400f-805a-84c559ac3faf
+
+	column tabla
+		dataType: string
+		lineageTag: 34133f44-4b23-4045-8384-e53a4aa391ca
+		summarizeBy: none
+		sourceColumn: tabla
+
+	column magnitud
+		dataType: string
+		lineageTag: 899bffd5-5c25-4f56-89a2-a6634eb9d889
+		summarizeBy: none
+		sourceColumn: magnitud
+
+	column filas_python
+		dataType: int64
+		lineageTag: 282b8e1f-9e1f-4429-bde8-81363dbdd34b
+		summarizeBy: none
+		sourceColumn: filas_python
+
+	column suma_python
+		dataType: double
+		formatString: #,0.000
+		lineageTag: f3e651fb-7e84-4a38-83c9-249ace0be762
+		summarizeBy: none
+		sourceColumn: suma_python
+
+	partition control_python = m
+		mode: import
+		source =
+				let
+				    Leer = (nombre as text) as table => Parquet.Document(File.Contents(RutaProcesada & nombre & ".parquet")),
+				    Sumar = (t as table, columna) => if columna = null then null else Number.Round(List.Sum(Table.Column(t, columna)), 3),
+				    Lista = {{"dim_clase_coste", null}, {"dim_centro_coste", null}, {"dim_elemento_pep", null}, {"dim_activo", "coste"}, {"hechos_extracto", "importe"}, {"hechos_presupuesto_gasto", "importe"}, {"hechos_presupuesto_proyectos", "importe"}, {"hechos_operacion", "mwh_brutos"}, {"hechos_amortizacion_fiscal", "ajuste"}, {"calendario", null}},
+				    Filas = List.Transform(Lista, each let t = Leer(_{0}) in {_{0}, _{1}, Table.RowCount(t), Sumar(t, _{1})}),
+				    Tabla = Table.FromRows(Filas, type table [tabla = text, magnitud = text, filas_python = Int64.Type, suma_python = number])
+				in
+				    Tabla
+

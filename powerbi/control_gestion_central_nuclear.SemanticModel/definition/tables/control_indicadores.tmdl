@@ -1,0 +1,45 @@
+/// Segunda vía de las medidas: las 66 cifras de informes/indicadores.json que dejó scripts/06_indicadores.py, leídas tal cual. La tabla comprobaciones_indicadores las compara con las medidas de Power BI.
+table control_indicadores
+	lineageTag: cbd472dc-acec-4a3d-a475-f9561347a719
+
+	column pregunta
+		dataType: string
+		lineageTag: 205995ed-305b-4584-8590-f99368162472
+		summarizeBy: none
+		sourceColumn: pregunta
+
+	column cifra
+		dataType: string
+		lineageTag: 74e74c9b-0561-4d5d-99c3-e5f4096398e7
+		summarizeBy: none
+		sourceColumn: cifra
+
+	column valor_python
+		dataType: double
+		lineageTag: 0d263430-cbf5-4962-95e4-cc69ff35152c
+		summarizeBy: none
+		sourceColumn: valor_python
+
+	column unidad
+		dataType: string
+		lineageTag: afa98ce6-3bec-427e-a22d-41e85babfbad
+		summarizeBy: none
+		sourceColumn: unidad
+
+	column fecha_datos
+		dataType: string
+		lineageTag: 029dd2ea-795e-41dd-a511-02e60d194e6d
+		summarizeBy: none
+		sourceColumn: fecha_datos
+
+	partition control_indicadores = m
+		mode: import
+		source =
+				let
+				    J = Json.Document(File.Contents(RutaInformes & "indicadores.json")),
+				    Filas = List.Combine(List.Transform(J[preguntas], (p) => List.Transform(p[cifras], (c) => {p[id], c[nombre], c[valor], c[unidad]}))),
+				    Tabla = #table(type table [pregunta = text, cifra = text, valor_python = number, unidad = text], Filas),
+				    ConFecha = Table.AddColumn(Tabla, "fecha_datos", each J[fecha_datos], type text)
+				in
+				    ConFecha
+

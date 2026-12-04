@@ -1,0 +1,52 @@
+relationship R01
+	fromColumn: hechos_extracto.clase_coste
+	toColumn: dim_clase_coste.clase_coste
+
+relationship R02
+	fromColumn: hechos_extracto.centro_coste
+	toColumn: dim_centro_coste.centro_coste
+
+relationship R03
+	fromColumn: hechos_extracto.elemento_pep
+	toColumn: dim_elemento_pep.elemento_pep
+
+relationship R04
+	fromColumn: hechos_extracto.activo
+	toColumn: dim_activo.activo
+
+relationship R05
+	fromColumn: hechos_extracto.fecha_contabilizacion
+	toColumn: Calendario.fecha
+
+relationship R07
+	fromColumn: hechos_operacion.mes
+	toColumn: Calendario.fecha
+
+relationship R08
+	fromColumn: hechos_presupuesto_gasto.clase_coste
+	toColumn: dim_clase_coste.clase_coste
+
+relationship R09
+	fromColumn: hechos_presupuesto_gasto.centro_coste
+	toColumn: dim_centro_coste.centro_coste
+
+relationship R10
+	fromColumn: hechos_presupuesto_gasto.fecha_mes
+	toColumn: Calendario.fecha
+
+relationship R11
+	fromColumn: hechos_presupuesto_proyectos.elemento_pep
+	toColumn: dim_elemento_pep.elemento_pep
+
+relationship R12
+	fromColumn: hechos_presupuesto_proyectos.fecha_mes
+	toColumn: Calendario.fecha
+
+relationship R13
+	fromColumn: hechos_amortizacion_fiscal.activo
+	toColumn: dim_activo.activo
+
+relationship R14
+	fromColumn: hechos_amortizacion_fiscal.fecha_ejercicio
+	toColumn: Calendario.fecha
+

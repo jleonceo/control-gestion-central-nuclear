@@ -1,0 +1,107 @@
+/// Una fila por activo y año de la tabla fiscal: la amortización del extracto (CL12 y CL13), los meses en servicio desde el mes siguiente al alta hasta el de la baja (o el fin de amortización si no tiene baja), la fiscal con el 3 % prorrateado por esos meses y los dos ajustes (R9). Rehace ajuste_con_prorrateo de scripts/06_indicadores.py. La columna sin_holgura avisa si lo acumulado antes de 2024 deja la contable por debajo de la fiscal: entonces el techo acumulado podría mandar y esta fórmula ya no vale.
+table ajuste_fiscal_prorrateo
+	lineageTag: f38e192e-fabc-4e2b-ad67-924d401f1e3c
+
+	column activo
+		lineageTag: a2df4399-3107-4d08-91cf-3dff3413a325
+		isNameInferred
+		sourceColumn: [activo]
+
+	column anio
+		lineageTag: 61410c6c-ea75-4785-b5d0-34240ebf856f
+		isNameInferred
+		sourceColumn: [anio]
+
+	column contable_tabla
+		lineageTag: c25d107f-ce20-426f-b002-7fc755950db4
+		isNameInferred
+		sourceColumn: [contable_tabla]
+
+	column fiscal_tabla
+		lineageTag: 7bdeb65a-cb1e-4477-9878-d122497fbaac
+		isNameInferred
+		sourceColumn: [fiscal_tabla]
+
+	column ajuste_tabla
+		lineageTag: 37a8adaf-72d0-4f09-9b01-f87825e4f5ba
+		isNameInferred
+		sourceColumn: [ajuste_tabla]
+
+	column contable_extracto
+		lineageTag: b5299027-bb47-4501-a443-f6b83d845cc4
+		isNameInferred
+		sourceColumn: [contable_extracto]
+
+	column meses_en_servicio
+		lineageTag: 9ec4995a-4d0c-4546-a026-b744b3452c3f
+		isNameInferred
+		sourceColumn: [meses_en_servicio]
+
+	column coste
+		lineageTag: b2bf961a-f147-4bd7-a5bb-a0f85bd9bef6
+		isNameInferred
+		sourceColumn: [coste]
+
+	column sin_holgura
+		lineageTag: 6821bffb-e89e-4a7a-993f-f6637915e0a8
+		isNameInferred
+		sourceColumn: [sin_holgura]
+
+	column fiscal_prorrateo
+		lineageTag: bd8cfe34-5fba-4632-bae8-93aa045f4c9c
+		isNameInferred
+		sourceColumn: [fiscal_prorrateo]
+
+	column ajuste_prorrateo
+		lineageTag: cae0f2c9-39bc-422e-bf27-cde94ae52c61
+		isNameInferred
+		sourceColumn: [ajuste_prorrateo]
+
+	column subida
+		lineageTag: 15e8e39f-8f12-4c31-a638-549b3f7fc40e
+		isNameInferred
+		sourceColumn: [subida]
+
+	partition ajuste_fiscal_prorrateo = calculated
+		mode: import
+		source =
+				VAR Ext = CALCULATETABLE(hechos_extracto, REMOVEFILTERS())
+				VAR Cerrados = CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS())
+				VAR PrimerAnio = YEAR(MINX(Cerrados, Calendario[primer_dia_mes]))
+				VAR Fiscal = CALCULATETABLE(hechos_amortizacion_fiscal, REMOVEFILTERS())
+				VAR T0 =
+				    SELECTCOLUMNS(Fiscal,
+				        "activo", hechos_amortizacion_fiscal[activo],
+				        "anio", hechos_amortizacion_fiscal[ejercicio] * 1,
+				        "contable_tabla", CONVERT(hechos_amortizacion_fiscal[contable], DOUBLE),
+				        "fiscal_tabla", CONVERT(hechos_amortizacion_fiscal[fiscal], DOUBLE),
+				        "ajuste_tabla", CONVERT(hechos_amortizacion_fiscal[ajuste], DOUBLE))
+				VAR T1 =
+				    ADDCOLUMNS(T0,
+				        // La amortización contabilizada del activo ese año: lo que dice el extracto, no la tabla
+				        "contable_extracto", VAR a = [activo] VAR y = [anio] RETURN CONVERT(SUMX(FILTER(Ext, hechos_extracto[activo] = a && hechos_extracto[clase_coste] IN {"CL12", "CL13"} && YEAR(hechos_extracto[fecha_contabilizacion]) = y), hechos_extracto[importe]) + 0, DOUBLE),
+				        // Meses en servicio: desde el mes siguiente al alta hasta el de la baja, incluido; sin baja, hasta el fin de amortización
+				        "meses_en_servicio",
+				            VAR a = [activo] VAR y = [anio]
+				            VAR Alta = LOOKUPVALUE(dim_activo[fecha_alta], dim_activo[activo], a)
+				            VAR Baja = MINX(FILTER(Ext, hechos_extracto[activo] = a && hechos_extracto[clase_coste] = "CL14"), hechos_extracto[fecha_contabilizacion])
+				            VAR FinServicio = IF(ISBLANK(Baja), LOOKUPVALUE(dim_activo[fecha_fin_amortizacion], dim_activo[activo], a), Baja)
+				            VAR Desde = YEAR(Alta) * 12 + MONTH(Alta) + 1
+				            VAR Hasta = YEAR(FinServicio) * 12 + MONTH(FinServicio)
+				            RETURN MAX(0, MIN(Hasta, y * 12 + 12) - MAX(Desde, y * 12 + 1) + 1),
+				        "coste", VAR a = [activo] RETURN CONVERT(LOOKUPVALUE(dim_activo[coste], dim_activo[activo], a), DOUBLE),
+				        // Verdadero si lo acumulado antes del primer año deja la contable por debajo de la fiscal, o si falta y el activo es anterior
+				        "sin_holgura",
+				            VAR a = [activo]
+				            VAR Pend = LOOKUPVALUE(dim_activo[pendiente_1_1_2024], dim_activo[activo], a)
+				            VAR FisAcum = LOOKUPVALUE(dim_activo[fiscal_acumulada_1_1_2024], dim_activo[activo], a)
+				            VAR Coste = LOOKUPVALUE(dim_activo[coste], dim_activo[activo], a)
+				            VAR Alta = LOOKUPVALUE(dim_activo[fecha_alta], dim_activo[activo], a)
+				            RETURN IF(ISBLANK(Pend) || ISBLANK(FisAcum), Alta < DATE(PrimerAnio, 1, 1), (Coste - Pend) - FisAcum < -0.005))
+				// La fiscal del año: lo menor entre la contable del año y el 3 % prorrateado por los meses en servicio. Con holgura, el techo acumulado no manda nunca
+				VAR T2 = ADDCOLUMNS(T1, "fiscal_prorrateo", MAX(0, MIN([contable_extracto], [coste] * 0.03 * [meses_en_servicio] / 12)))
+				RETURN
+				    ADDCOLUMNS(T2,
+				        "ajuste_prorrateo", [contable_extracto] - [fiscal_prorrateo],
+				        "subida", ([contable_extracto] - [fiscal_prorrateo]) - [ajuste_tabla])
+

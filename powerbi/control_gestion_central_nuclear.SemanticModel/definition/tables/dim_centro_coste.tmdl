@@ -1,0 +1,97 @@
+/// Una fila por centro de coste (3), con su nodo y su raíz del árbol dentro (diseño D1; cruces 1 y 2).
+table dim_centro_coste
+	lineageTag: 7c0b53ab-4265-4508-b3c1-76b895870761
+
+	column centro_coste
+		dataType: string
+		lineageTag: 1f6f4aa6-c2e4-4ecb-8a18-06dde1af3770
+		summarizeBy: none
+		sourceColumn: centro_coste
+
+	column nombre
+		dataType: string
+		lineageTag: 83ebc3bb-dc31-4b07-aa91-5ad9a6aee398
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column responsable
+		dataType: string
+		lineageTag: 11f0a3cf-6d7b-4961-b94b-58a8d0614ae2
+		summarizeBy: none
+		sourceColumn: responsable
+
+	column valido_desde
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: d4dcd868-0f0b-4cc3-b401-848a7cc74d6b
+		summarizeBy: none
+		sourceColumn: valido_desde
+
+	column valido_hasta
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 338c0b0b-0a6d-4df6-8056-f2ad8b1b7551
+		summarizeBy: none
+		sourceColumn: valido_hasta
+
+	column centro_beneficio
+		dataType: string
+		lineageTag: f0749aae-c64f-428c-b294-7c06dfb5b218
+		summarizeBy: none
+		sourceColumn: centro_beneficio
+
+	column nodo
+		dataType: string
+		lineageTag: 1cab1001-4d67-43bc-b72a-46b1b02f86ff
+		summarizeBy: none
+		sourceColumn: nodo
+
+	column nombre_nodo
+		dataType: string
+		lineageTag: 2df8e69e-c367-408d-b454-6e2b7bea76a7
+		summarizeBy: none
+		sourceColumn: nombre_nodo
+
+	column raiz
+		dataType: string
+		lineageTag: 991cb2c0-cdb1-4b71-9a0d-eed0bcff19ec
+		summarizeBy: none
+		sourceColumn: raiz
+
+	column nombre_raiz
+		dataType: string
+		lineageTag: 3c14f903-fb92-42a6-b54a-d1bac3483e23
+		summarizeBy: none
+		sourceColumn: nombre_raiz
+
+	/// Raíz, nodo y centro: para bajar de la central a cada centro (diseño 3.4, D1).
+	hierarchy 'Arbol de centros'
+		lineageTag: 75078fd4-0680-4fb5-807e-7b847a408184
+
+		level Raiz
+			lineageTag: ea99e5cb-9436-48ad-9bd2-a462dfc956ae
+			column: nombre_raiz
+
+		level Nodo
+			lineageTag: 2ef0f6bc-de88-4e72-bcda-e1fd4bb499ce
+			column: nombre_nodo
+
+		level Centro
+			lineageTag: 0862854f-c125-4270-b894-cd80c5ddd3e0
+			column: nombre
+
+	partition dim_centro_coste = m
+		mode: import
+		source =
+				let
+				    Origen = LeerCsv("centros_coste.csv"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"centro_coste", type text}, {"nombre", type text}, {"nodo_padre", type text}, {"responsable", type text}, {"valido_desde", type date}, {"valido_hasta", type date}, {"centro_beneficio", type text}}, "en-US"),
+				    ConNodo = Table.NestedJoin(Tipos, {"nodo_padre"}, jerarquia_centros, {"nodo"}, "Nodo", JoinKind.LeftOuter),
+				    DatosNodo = Table.ExpandTableColumn(ConNodo, "Nodo", {"nombre", "nodo_padre"}, {"nombre_nodo", "raiz"}),
+				    ConRaiz = Table.NestedJoin(DatosNodo, {"raiz"}, jerarquia_centros, {"nodo"}, "Raiz", JoinKind.LeftOuter),
+				    DatosRaiz = Table.ExpandTableColumn(ConRaiz, "Raiz", {"nombre"}, {"nombre_raiz"}),
+				    Renombrado = Table.RenameColumns(DatosRaiz, {{"nodo_padre", "nodo"}}),
+				    Orden = Table.SelectColumns(Renombrado, {"centro_coste", "nombre", "responsable", "valido_desde", "valido_hasta", "centro_beneficio", "nodo", "nombre_nodo", "raiz", "nombre_raiz"})
+				in
+				    Orden
+

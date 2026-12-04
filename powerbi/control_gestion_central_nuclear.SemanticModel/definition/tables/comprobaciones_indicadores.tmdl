@@ -1,0 +1,99 @@
+/// Segunda vía de las medidas: cada medida de Power BI frente a su cifra de informes/indicadores.json (control_indicadores). Tolerancia por unidad: medio céntimo en euros, cero en los recuentos y una millonésima en los cocientes y los MWh. estado tiene que decir «cuadra» en las 70 filas; una cifra que falte en un lado sale como «falta».
+table comprobaciones_indicadores
+	lineageTag: 4006b120-3dc1-455f-8dc5-abd350d6848a
+
+	column pregunta
+		lineageTag: 065a1365-320c-48d2-8765-9e8dbf4a31d1
+		isNameInferred
+		sourceColumn: [pregunta]
+
+	column cifra
+		lineageTag: cdd28a42-f87f-485c-8f69-38dc9d0d17c0
+		isNameInferred
+		sourceColumn: [cifra]
+
+	column medida
+		lineageTag: 1654b5c6-c495-45a6-b9f9-2a4c137703de
+		isNameInferred
+		sourceColumn: [medida]
+
+	column valor_power_bi
+		lineageTag: 18cdb2df-0010-4354-b83f-5089685a8427
+		isNameInferred
+		sourceColumn: [valor_power_bi]
+
+	column valor_python
+		lineageTag: f168e7d9-27d1-4bb6-a58e-1b14adbcc848
+		isNameInferred
+		sourceColumn: [valor_python]
+
+	column unidad
+		lineageTag: 05ec16a5-abdf-44f9-9e7b-8317e878b874
+		isNameInferred
+		sourceColumn: [unidad]
+
+	column veces_en_python
+		lineageTag: 4bfa445e-1f64-4d8d-b120-7553b24ed5b7
+		isNameInferred
+		sourceColumn: [veces_en_python]
+
+	column tolerancia
+		lineageTag: 56fff423-49f9-444b-8497-ce6d263822f0
+		isNameInferred
+		sourceColumn: [tolerancia]
+
+	column diferencia
+		lineageTag: 30d03c46-fae9-4d6d-a03f-9e19d39d67c5
+		isNameInferred
+		sourceColumn: [diferencia]
+
+	column estado
+		lineageTag: c48106da-5ed2-4454-9fd7-9d93993dbd32
+		isNameInferred
+		sourceColumn: [estado]
+
+	partition comprobaciones_indicadores = calculated
+		mode: import
+		source =
+				VAR Medidas =
+				DATATABLE("pregunta", STRING, "cifra", STRING, "medida", STRING, {
+				{"P1", "meses", "P1 Meses"}, {"P1", "meses_cerrados", "P1 Meses cerrados"}, {"P1", "total_extracto", "P1 Total del extracto €"}, {"P1", "apuntes_extracto", "P1 Apuntes del extracto"},
+				{"P2", "elementos_mes", "P2 Elementos por mes"}, {"P2", "elementos_mes_con_saldo", "P2 Elementos y meses con saldo"}, {"P2", "pares_activo_anio", "P2 Pares de activo y año"}, {"P2", "pares_contable_distinta", "P2 Pares con contable distinta"}, {"P2", "ajuste_tabla", "P2 Ajuste de la tabla €"}, {"P2", "ajuste_prorrateo", "P2 Ajuste con prorrateo €"}, {"P2", "subida_ajuste_prorrateo", "P2 Subida del ajuste con prorrateo €"},
+				{"P3", "combinaciones", "P3 Combinaciones"}, {"P3", "real", "P3 Real €"}, {"P3", "presupuesto", "P3 Presupuesto €"}, {"P3", "pasan_umbral", "P3 Pasan el umbral"}, {"P3", "con_la_recarga", "P3 Pasan con la recarga"}, {"P3", "al_centro", "P3 Pasan al centro"}, {"P3", "precio_impuesto_7", "P3 Precio impuesto del 7 % €"}, {"P3", "precio_enresa_ecotasa", "P3 Precio Enresa y ecotasa €"}, {"P3", "precio_combustible", "P3 Precio combustible €"}, {"P3", "volumen", "P3 Volumen €"},
+				{"P4", "coste_real_proyecto", "P4 Coste real del proyecto €"}, {"P4", "presupuesto_proyecto", "P4 Presupuesto del proyecto €"}, {"P4", "dias_reales", "P4 Días reales"}, {"P4", "dias_presupuestados", "P4 Días presupuestados"}, {"P4", "coste_dia_presupuestado", "P4 Coste por día presupuestado €"}, {"P4", "coste_dia_real", "P4 Coste por día real €"}, {"P4", "eficiencia", "P4 Eficiencia €"}, {"P4", "coste_por_dia", "P4 Coste por día €"}, {"P4", "desviacion_recarga", "P4 Desviación de la recarga €"}, {"P4", "energia_no_producida_mwh", "P4 Energía no producida MWh"}, {"P4", "valor_energia_no_producida", "P4 Valor de la energía no producida €"},
+				{"P5", "coste_mwh_2024", "P5 Coste por MWh 2024"}, {"P5", "amortizacion_mwh_2024", "P5 Amortización por MWh 2024"}, {"P5", "combustible_mwh_2024", "P5 Combustible por MWh 2024"}, {"P5", "operacion_mantenimiento_mwh_2024", "P5 Operación y mantenimiento por MWh 2024"}, {"P5", "tributos_mwh_2024", "P5 Tributos por MWh 2024"}, {"P5", "enresa_mwh_2024", "P5 Enresa por MWh 2024"}, {"P5", "coste_mwh_2025", "P5 Coste por MWh 2025"}, {"P5", "amortizacion_mwh_2025", "P5 Amortización por MWh 2025"}, {"P5", "combustible_mwh_2025", "P5 Combustible por MWh 2025"}, {"P5", "operacion_mantenimiento_mwh_2025", "P5 Operación y mantenimiento por MWh 2025"}, {"P5", "tributos_mwh_2025", "P5 Tributos por MWh 2025"}, {"P5", "enresa_mwh_2025", "P5 Enresa por MWh 2025"}, {"P5", "subida_coste_mwh", "P5 Subida del coste por MWh"}, {"P5", "subida_parte_enresa", "P5 Subida, parte de Enresa"}, {"P5", "subida_parte_resto", "P5 Subida, el resto"}, {"P5", "meses_con_coste", "P5 Meses con coste por MWh"}, {"P5", "subida_por_producir", "P5 Subida por producir distinto"}, {"P5", "subida_por_gastar", "P5 Subida por gastar distinto"},
+				{"P6", "factor_carga", "P6 Factor de carga"}, {"P6", "mwh_2026", "P6 MWh del año"}, {"P6", "mwh_plantilla", "P6 MWh de la plantilla"}, {"P6", "total_base", "P6 Total base €"}, {"P6", "plantilla_base", "P6 Plantilla base €"}, {"P6", "diferencia_base", "P6 Diferencia base €"}, {"P6", "total_prorroga", "P6 Total prórroga €"}, {"P6", "plantilla_prorroga", "P6 Plantilla prórroga €"}, {"P6", "diferencia_prorroga", "P6 Diferencia prórroga €"}, {"P6", "total_prorroga_sin_ivpee", "P6 Total prórroga sin impuesto €"}, {"P6", "plantilla_prorroga_sin_ivpee", "P6 Plantilla prórroga sin impuesto €"}, {"P6", "diferencia_prorroga_sin_ivpee", "P6 Diferencia prórroga sin impuesto €"}, {"P6", "mantenimiento_ordinario_base", "P6 Mantenimiento ordinario base €"}, {"P6", "mantenimiento_ordinario_plantilla", "P6 Mantenimiento ordinario plantilla €"},
+				{"VALOR", "pct_gestion", "VALOR De cada 100 €, de gestión"}, {"VALOR", "depende", "VALOR Depende de la gestión €"}, {"VALOR", "total_sin_signo", "VALOR Total sin signo €"}, {"VALOR", "volumen", "VALOR Volumen sin signo €"}, {"VALOR", "volumen_dias_de_mas", "VALOR Volumen de los días de más €"}, {"VALOR", "pct_gestion_rango", "VALOR Rango sin los fijos bajo el umbral"}
+				})
+				VAR ConValor =
+				ADDCOLUMNS(Medidas, "valor_power_bi",
+				CONVERT(SWITCH([medida],
+				"P1 Meses", [P1 Meses], "P1 Meses cerrados", [P1 Meses cerrados], "P1 Total del extracto €", [P1 Total del extracto €], "P1 Apuntes del extracto", [P1 Apuntes del extracto],
+				"P2 Elementos por mes", [P2 Elementos por mes], "P2 Elementos y meses con saldo", [P2 Elementos y meses con saldo], "P2 Pares de activo y año", [P2 Pares de activo y año], "P2 Pares con contable distinta", [P2 Pares con contable distinta], "P2 Ajuste de la tabla €", [P2 Ajuste de la tabla €], "P2 Ajuste con prorrateo €", [P2 Ajuste con prorrateo €], "P2 Subida del ajuste con prorrateo €", [P2 Subida del ajuste con prorrateo €],
+				"P3 Combinaciones", [P3 Combinaciones], "P3 Real €", [P3 Real €], "P3 Presupuesto €", [P3 Presupuesto €], "P3 Pasan el umbral", [P3 Pasan el umbral], "P3 Pasan con la recarga", [P3 Pasan con la recarga], "P3 Pasan al centro", [P3 Pasan al centro], "P3 Precio impuesto del 7 % €", [P3 Precio impuesto del 7 % €], "P3 Precio Enresa y ecotasa €", [P3 Precio Enresa y ecotasa €], "P3 Precio combustible €", [P3 Precio combustible €], "P3 Volumen €", [P3 Volumen €],
+				"P4 Coste real del proyecto €", [P4 Coste real del proyecto €], "P4 Presupuesto del proyecto €", [P4 Presupuesto del proyecto €], "P4 Días reales", [P4 Días reales], "P4 Días presupuestados", [P4 Días presupuestados], "P4 Coste por día presupuestado €", [P4 Coste por día presupuestado €], "P4 Coste por día real €", [P4 Coste por día real €], "P4 Eficiencia €", [P4 Eficiencia €], "P4 Coste por día €", [P4 Coste por día €], "P4 Desviación de la recarga €", [P4 Desviación de la recarga €], "P4 Energía no producida MWh", [P4 Energía no producida MWh], "P4 Valor de la energía no producida €", [P4 Valor de la energía no producida €],
+				"P5 Coste por MWh 2024", [P5 Coste por MWh 2024], "P5 Amortización por MWh 2024", [P5 Amortización por MWh 2024], "P5 Combustible por MWh 2024", [P5 Combustible por MWh 2024], "P5 Operación y mantenimiento por MWh 2024", [P5 Operación y mantenimiento por MWh 2024], "P5 Tributos por MWh 2024", [P5 Tributos por MWh 2024], "P5 Enresa por MWh 2024", [P5 Enresa por MWh 2024], "P5 Coste por MWh 2025", [P5 Coste por MWh 2025], "P5 Amortización por MWh 2025", [P5 Amortización por MWh 2025], "P5 Combustible por MWh 2025", [P5 Combustible por MWh 2025], "P5 Operación y mantenimiento por MWh 2025", [P5 Operación y mantenimiento por MWh 2025], "P5 Tributos por MWh 2025", [P5 Tributos por MWh 2025], "P5 Enresa por MWh 2025", [P5 Enresa por MWh 2025], "P5 Subida del coste por MWh", [P5 Subida del coste por MWh], "P5 Subida, parte de Enresa", [P5 Subida, parte de Enresa], "P5 Subida, el resto", [P5 Subida, el resto], "P5 Meses con coste por MWh", [P5 Meses con coste por MWh], "P5 Subida por producir distinto", [P5 Subida por producir distinto], "P5 Subida por gastar distinto", [P5 Subida por gastar distinto],
+				"P6 Factor de carga", [P6 Factor de carga], "P6 MWh del año", [P6 MWh del año], "P6 MWh de la plantilla", [P6 MWh de la plantilla], "P6 Total base €", [P6 Total base €], "P6 Plantilla base €", [P6 Plantilla base €], "P6 Diferencia base €", [P6 Diferencia base €], "P6 Total prórroga €", [P6 Total prórroga €], "P6 Plantilla prórroga €", [P6 Plantilla prórroga €], "P6 Diferencia prórroga €", [P6 Diferencia prórroga €], "P6 Total prórroga sin impuesto €", [P6 Total prórroga sin impuesto €], "P6 Plantilla prórroga sin impuesto €", [P6 Plantilla prórroga sin impuesto €], "P6 Diferencia prórroga sin impuesto €", [P6 Diferencia prórroga sin impuesto €], "P6 Mantenimiento ordinario base €", [P6 Mantenimiento ordinario base €], "P6 Mantenimiento ordinario plantilla €", [P6 Mantenimiento ordinario plantilla €],
+				"VALOR De cada 100 €, de gestión", [VALOR De cada 100 €, de gestión], "VALOR Depende de la gestión €", [VALOR Depende de la gestión €], "VALOR Total sin signo €", [VALOR Total sin signo €], "VALOR Volumen sin signo €", [VALOR Volumen sin signo €], "VALOR Volumen de los días de más €", [VALOR Volumen de los días de más €], "VALOR Rango sin los fijos bajo el umbral", [VALOR Rango sin los fijos bajo el umbral]), DOUBLE))
+				VAR Py = CALCULATETABLE(control_indicadores, REMOVEFILTERS())
+				VAR Cruce =
+				ADDCOLUMNS(ConValor,
+				"valor_python", VAR p = [pregunta] VAR c = [cifra] RETURN MAXX(FILTER(Py, control_indicadores[pregunta] = p && control_indicadores[cifra] = c), control_indicadores[valor_python]),
+				"unidad", VAR p = [pregunta] VAR c = [cifra] RETURN MAXX(FILTER(Py, control_indicadores[pregunta] = p && control_indicadores[cifra] = c), control_indicadores[unidad]),
+				"veces_en_python", VAR p = [pregunta] VAR c = [cifra] RETURN COUNTROWS(FILTER(Py, control_indicadores[pregunta] = p && control_indicadores[cifra] = c)) + 0)
+				VAR ConTolerancia =
+				ADDCOLUMNS(Cruce, "tolerancia",
+				SWITCH(TRUE(),
+				[unidad] IN {"EUR", "EUR/día"}, 0.005,
+				[unidad] IN {"meses", "apuntes", "combinaciones", "pares", "días"}, 0,
+				0.000001))
+				VAR Filas =
+				ADDCOLUMNS(ConTolerancia,
+				"diferencia", [valor_power_bi] - [valor_python],
+				"estado", IF([veces_en_python] <> 1 || ISBLANK([valor_power_bi]) || ISBLANK([valor_python]), "falta", IF(ABS([valor_power_bi] - [valor_python]) <= [tolerancia], "cuadra", "NO CUADRA")))
+				// Las cifras de Python que no tienen medida también salen, como «falta»
+				VAR SinMedida =
+				SELECTCOLUMNS(FILTER(Py, ISEMPTY(FILTER(Medidas, [pregunta] = control_indicadores[pregunta] && [cifra] = control_indicadores[cifra]))),
+				"pregunta", control_indicadores[pregunta], "cifra", control_indicadores[cifra], "medida", BLANK(), "valor_power_bi", BLANK(), "valor_python", control_indicadores[valor_python], "unidad", control_indicadores[unidad], "veces_en_python", 1, "tolerancia", BLANK(), "diferencia", BLANK(), "estado", "falta")
+				RETURN UNION(Filas, SinMedida)
+

@@ -1,0 +1,87 @@
+/// Una fila por elemento de proyecto (7), con su proyecto dentro (diseño D2; cruce 3). presupuesto_vida_proyecto es del proyecto entero: no se suma por elementos.
+table dim_elemento_pep
+	lineageTag: d92c3c3f-fb1a-4349-b003-e23cf2300ff1
+
+	column elemento_pep
+		dataType: string
+		lineageTag: 73866f1d-aaf9-4d0c-9b33-2def19e7d578
+		summarizeBy: none
+		sourceColumn: elemento_pep
+
+	column nombre_elemento
+		dataType: string
+		lineageTag: a68ce2bd-206a-4085-af35-e04eba0a5cfc
+		summarizeBy: none
+		sourceColumn: nombre_elemento
+
+	column receptor
+		dataType: string
+		lineageTag: 3d8fdb66-4a4f-4b84-a4a9-b0e1205c6316
+		summarizeBy: none
+		sourceColumn: receptor
+
+	column porcentaje
+		dataType: int64
+		lineageTag: c64cca38-6d94-4d40-9e7b-aa5357f85cd7
+		summarizeBy: none
+		sourceColumn: porcentaje
+
+	column proyecto
+		dataType: string
+		lineageTag: f007e83e-b56c-4571-b898-1bf1627bc653
+		summarizeBy: none
+		sourceColumn: proyecto
+
+	column nombre_proyecto
+		dataType: string
+		lineageTag: b9bee287-59b5-47ae-8ebf-945cfc5a12f0
+		summarizeBy: none
+		sourceColumn: nombre_proyecto
+
+	column tipo_proyecto
+		dataType: string
+		lineageTag: e7ed133c-ae2d-4f9b-8dca-eb432b555afd
+		summarizeBy: none
+		sourceColumn: tipo_proyecto
+
+	column estado
+		dataType: string
+		lineageTag: ed7af877-8bd2-4b80-9af6-27f53ca44fd1
+		summarizeBy: none
+		sourceColumn: estado
+
+	column fecha_liberacion
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 1de455de-bb3b-4b0e-82dd-af2656f829ee
+		summarizeBy: none
+		sourceColumn: fecha_liberacion
+
+	column fecha_fin
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: af1134bc-1459-4a17-b9b2-6900d4e10653
+		summarizeBy: none
+		sourceColumn: fecha_fin
+
+	/// Presupuesto de toda la vida del proyecto, repetido en cada elemento: no se suma por elementos (D2).
+	column presupuesto_vida_proyecto
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 476e9229-315f-4aeb-bf6b-79e30f313765
+		summarizeBy: none
+		sourceColumn: presupuesto_vida_proyecto
+
+	partition dim_elemento_pep = m
+		mode: import
+		source =
+				let
+				    Origen = LeerCsv("elementos_pep.csv"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"elemento_pep", type text}, {"proyecto", type text}, {"nombre", type text}, {"receptor", type text}, {"porcentaje", Int64.Type}}, "en-US"),
+				    ConProyecto = Table.NestedJoin(Tipos, {"proyecto"}, proyectos, {"proyecto"}, "Proyecto", JoinKind.LeftOuter),
+				    DatosProyecto = Table.ExpandTableColumn(ConProyecto, "Proyecto", {"nombre", "tipo", "estado", "fecha_liberacion", "fecha_fin", "presupuesto"}, {"nombre_proyecto", "tipo_proyecto", "estado", "fecha_liberacion", "fecha_fin", "presupuesto_vida_proyecto"}),
+				    Renombrado = Table.RenameColumns(DatosProyecto, {{"nombre", "nombre_elemento"}}),
+				    Orden = Table.SelectColumns(Renombrado, {"elemento_pep", "nombre_elemento", "receptor", "porcentaje", "proyecto", "nombre_proyecto", "tipo_proyecto", "estado", "fecha_liberacion", "fecha_fin", "presupuesto_vida_proyecto"})
+				in
+				    Orden
+

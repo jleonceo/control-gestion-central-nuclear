@@ -1,0 +1,53 @@
+/// Una fila por escenario, clase, centro y mes: los presupuestos de gasto de 2025 y 2026 pasados de un mes por columna a un mes por fila con «Anular dinamización de otras columnas» (D3, D10). No se suma entre escenarios.
+table hechos_presupuesto_gasto
+	lineageTag: f8a9c475-3a6c-4ba2-9a50-28575f6b4a62
+
+	column escenario
+		dataType: string
+		lineageTag: 814d9a91-9e72-43d9-98f9-b85fb5b3ed8d
+		summarizeBy: none
+		sourceColumn: escenario
+
+	column clase_coste
+		dataType: string
+		lineageTag: 90f45496-0645-4cbc-b903-c7bbfa5124a3
+		summarizeBy: none
+		sourceColumn: clase_coste
+
+	column centro_coste
+		dataType: string
+		lineageTag: 790bc2bd-a2f3-4368-9159-0ac8076bde57
+		summarizeBy: none
+		sourceColumn: centro_coste
+
+	column fecha_mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 88ba35f0-5c12-4a66-a3fa-92db8d23a299
+		summarizeBy: none
+		sourceColumn: fecha_mes
+
+	column importe
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 5b6b6d10-214b-498c-bcc7-d43502215385
+		summarizeBy: sum
+		sourceColumn: importe
+
+	partition hechos_presupuesto_gasto = m
+		mode: import
+		source =
+				let
+				    Claves = {"escenario", "clase_coste", "centro_coste"},
+				    Meses = NumeroDelMes[mes_texto],
+				    AFilas2025 = Table.UnpivotOtherColumns(LeerCsv("presupuesto_gasto_2025.csv"), Claves, "mes_texto", "importe"),
+				    Fecha2025 = Table.AddColumn(AFilas2025, "fecha_mes", each let p = List.PositionOf(Meses, [mes_texto]) in if p < 0 then error Error.Record("Columna que no es un mes", [mes_texto]) else #date(2025, p + 1, 1), type date),
+				    AFilas2026 = Table.UnpivotOtherColumns(LeerCsv("presupuesto_gasto_2026.csv"), Claves, "mes_texto", "importe"),
+				    Fecha2026 = Table.AddColumn(AFilas2026, "fecha_mes", each let p = List.PositionOf(Meses, [mes_texto]) in if p < 0 then error Error.Record("Columna que no es un mes", [mes_texto]) else #date(2026, p + 1, 1), type date),
+				    Juntos = Table.Combine({Fecha2025, Fecha2026}),
+				    SinMesTexto = Table.RemoveColumns(Juntos, {"mes_texto"}),
+				    Tipos = Table.TransformColumnTypes(SinMesTexto, {{"escenario", type text}, {"clase_coste", type text}, {"centro_coste", type text}, {"importe", Currency.Type}}, "en-US"),
+				    Orden = Table.SelectColumns(Tipos, {"escenario", "clase_coste", "centro_coste", "fecha_mes", "importe"})
+				in
+				    Orden
+

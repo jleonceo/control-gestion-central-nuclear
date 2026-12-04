@@ -1,0 +1,47 @@
+/// Las 468 celdas del presupuesto de 2026 de Python (presupuesto_2026.filas de informes/indicadores.json): escenario, clase, centro, mes e importe, leídas tal cual. comprobaciones_indicadores las cruza celda a celda con presupuesto_siguiente_anio.
+table control_presupuesto
+	lineageTag: 7d5470bd-f86f-4592-b8d1-e269a573a16e
+
+	column escenario
+		dataType: string
+		lineageTag: 85ea9665-3777-4c56-a5e0-675618cbe440
+		summarizeBy: none
+		sourceColumn: escenario
+
+	column clase_coste
+		dataType: string
+		lineageTag: 74bb38a3-cce1-42a2-a643-b4f65f50eb37
+		summarizeBy: none
+		sourceColumn: clase_coste
+
+	column centro_coste
+		dataType: string
+		lineageTag: f3c004d8-4477-4034-98fc-fa7ac4d33eb6
+		summarizeBy: none
+		sourceColumn: centro_coste
+
+	column mes
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2ab292de-bca7-4961-833f-644c1b85fbd2
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column importe_python
+		dataType: double
+		lineageTag: af0f493a-c3a3-43bb-a8ee-fc81cb648b4f
+		summarizeBy: none
+		sourceColumn: importe_python
+
+	partition control_presupuesto = m
+		mode: import
+		source =
+				let
+				    J = Json.Document(File.Contents(RutaInformes & "indicadores.json")),
+				    Filas = List.Transform(J[presupuesto_2026][filas], each {[escenario], [clase_coste], [centro_coste], Date.FromText([mes] & "-01"), [importe]}),
+				    Tabla = #table(type table [escenario = text, clase_coste = text, centro_coste = text, mes = date, importe_python = number], Filas)
+				in
+				    Tabla
+

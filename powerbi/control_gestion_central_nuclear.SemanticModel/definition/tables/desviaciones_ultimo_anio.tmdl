@@ -1,0 +1,149 @@
+/// Una fila por clase, centro y mes cerrado del último año con presupuesto base (2025): real, presupuesto, flexible y los tipos de desviación de R3 y R4, el umbral de R1 y lo que va con la recarga (R6). Es la tabla t de scripts/06_indicadores.py, rehecha desde las tablas del modelo. La usan las medidas de la pregunta 3 y de la cifra que mide valor.
+table desviaciones_ultimo_anio
+	lineageTag: a246b7f1-1b79-4be8-a153-f71a93527c29
+
+	column clase_coste
+		lineageTag: 90875fa5-55d6-4478-9d57-12f2c1ab4002
+		isNameInferred
+		sourceColumn: [clase_coste]
+
+	column centro_coste
+		lineageTag: f6e494ec-8fde-42f0-982f-8634a07fb221
+		isNameInferred
+		sourceColumn: [centro_coste]
+
+	column mes
+		lineageTag: 82a6b707-7528-46c8-8934-43721f541bd9
+		isNameInferred
+		sourceColumn: [mes]
+
+	column presupuesto
+		lineageTag: f1694796-2bcb-496b-adc6-f3cdea47bd95
+		isNameInferred
+		sourceColumn: [presupuesto]
+
+	column real
+		lineageTag: 6cc19f5d-4801-4e11-8dce-a30a33e53f9a
+		isNameInferred
+		sourceColumn: [real]
+
+	column variable
+		lineageTag: 3a209f30-1c93-4ebd-95fb-24a86c1fe7ba
+		isNameInferred
+		sourceColumn: [variable]
+
+	column mwh_real
+		lineageTag: 7d7433ba-2fa2-4550-9db7-cb10df209584
+		isNameInferred
+		sourceColumn: [mwh_real]
+
+	column mwh_presupuestados
+		lineageTag: d28ed209-da35-4f8f-ad75-abb4f576aa74
+		isNameInferred
+		sourceColumn: [mwh_presupuestados]
+
+	column flexible
+		lineageTag: 9fae80ae-38e7-4c47-bbdd-91d92ea7c96b
+		isNameInferred
+		sourceColumn: [flexible]
+
+	column desviacion
+		lineageTag: 083b8edb-d63d-4bba-95e4-046b4ad47da3
+		isNameInferred
+		sourceColumn: [desviacion]
+
+	column desviacion_flexible
+		lineageTag: 242bc719-0b4e-4a02-bd2d-dc65484bcb21
+		isNameInferred
+		sourceColumn: [desviacion_flexible]
+
+	column volumen
+		lineageTag: b3ced6e1-f2c8-441f-922b-2d06989f12a6
+		isNameInferred
+		sourceColumn: [volumen]
+
+	column precio
+		lineageTag: 79ab8fe5-0b99-46d9-b16c-d96e70a5c703
+		isNameInferred
+		sourceColumn: [precio]
+
+	column gasto_fijos
+		lineageTag: d0d3774d-d373-495a-9390-650136f3289a
+		isNameInferred
+		sourceColumn: [gasto_fijos]
+
+	column pasa_umbral
+		lineageTag: 737e437a-cea6-4e06-b425-df75dc5a798b
+		isNameInferred
+		sourceColumn: [pasa_umbral]
+
+	column con_la_recarga
+		lineageTag: 981dbc64-6a7b-450f-82ed-2ef8603f10bc
+		isNameInferred
+		sourceColumn: [con_la_recarga]
+
+	column dias_de_mas
+		lineageTag: 63fe8ae6-753a-41ec-aa2b-970b250af3a8
+		isNameInferred
+		sourceColumn: [dias_de_mas]
+
+	column volumen_dias_de_mas
+		lineageTag: 8fcee0fc-8350-455e-ba57-1af61aac0af2
+		isNameInferred
+		sourceColumn: [volumen_dias_de_mas]
+
+	column volumen_resto
+		lineageTag: 53780fc8-cc66-462b-ba50-a6a3c1152edf
+		isNameInferred
+		sourceColumn: [volumen_resto]
+
+	partition desviaciones_ultimo_anio = calculated
+		mode: import
+		source =
+				VAR Cerrados = CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS())
+				VAR Anio = YEAR(MAXX(Cerrados, Calendario[primer_dia_mes]))
+				VAR Meses = FILTER(Cerrados, YEAR(Calendario[primer_dia_mes]) = Anio)
+				// R3: la parada presupuestada de 2025, de su primer a su último día (reglas de negocio §5)
+				VAR ParadaIni = DATE(2025, 9, 15)
+				VAR ParadaFin = DATE(2025, 10, 19)
+				VAR Centros = CALCULATETABLE(VALUES(dim_centro_coste[centro_coste]), REMOVEFILTERS())
+				VAR ExtTodo = ADDCOLUMNS(CALCULATETABLE(hechos_extracto, REMOVEFILTERS()), "@m", EOMONTH(hechos_extracto[fecha_contabilizacion], -1) + 1)
+				VAR Ext = FILTER(ExtTodo, NOT ISBLANK(hechos_extracto[centro_coste]) && [@m] IN Meses)
+				VAR Oper = ADDCOLUMNS(CALCULATETABLE(hechos_operacion, REMOVEFILTERS()), "@m", EOMONTH(hechos_operacion[mes], -1) + 1)
+				// R6: los meses del año en que la amortización de la revisión es la de la recarga del año
+				VAR Proyecto = MAXX(CALCULATETABLE(dim_elemento_pep, dim_elemento_pep[tipo_proyecto] = "recarga", REMOVEFILTERS()), IF(YEAR(dim_elemento_pep[fecha_fin]) = Anio, dim_elemento_pep[proyecto]))
+				VAR ElemRev = SELECTCOLUMNS(FILTER(CALCULATETABLE(dim_elemento_pep, REMOVEFILTERS()), dim_elemento_pep[proyecto] = Proyecto && NOT (dim_elemento_pep[receptor] IN Centros)), "e", dim_elemento_pep[elemento_pep])
+				VAR Docs = SELECTCOLUMNS(FILTER(ExtTodo, hechos_extracto[elemento_pep] IN ElemRev && hechos_extracto[clase_coste] = "CL20"), "d", hechos_extracto[documento])
+				VAR ActRev = SELECTCOLUMNS(FILTER(ExtTodo, hechos_extracto[clase_coste] = "CL30" && hechos_extracto[documento] IN Docs), "a", hechos_extracto[activo])
+				VAR MesesRev = SELECTCOLUMNS(FILTER(ExtTodo, hechos_extracto[clase_coste] = "CL13" && hechos_extracto[activo] IN ActRev && YEAR([@m]) = Anio), "m", [@m])
+				VAR Base = FILTER(CALCULATETABLE(hechos_presupuesto_gasto, REMOVEFILTERS()), hechos_presupuesto_gasto[escenario] = "base" && (EOMONTH(hechos_presupuesto_gasto[fecha_mes], -1) + 1) IN Meses)
+				VAR T0 = SELECTCOLUMNS(Base, "clase_coste", hechos_presupuesto_gasto[clase_coste], "centro_coste", hechos_presupuesto_gasto[centro_coste], "mes", EOMONTH(hechos_presupuesto_gasto[fecha_mes], -1) + 1, "presupuesto", hechos_presupuesto_gasto[importe] * 1.0)
+				VAR T1 =
+				    ADDCOLUMNS(T0,
+				        "real", VAR c = [clase_coste] VAR ce = [centro_coste] VAR m = [mes] RETURN SUMX(FILTER(Ext, hechos_extracto[clase_coste] = c && hechos_extracto[centro_coste] = ce && [@m] = m), hechos_extracto[importe]) * 1.0 + 0,
+				        "variable", LOOKUPVALUE(dim_clase_coste[grupo], dim_clase_coste[clase_coste], [clase_coste]) = "variable",
+				        "mwh_real", VAR m = [mes] RETURN SUMX(FILTER(Oper, [@m] = m), hechos_operacion[mwh_brutos]) * 1.0,
+				        "mwh_presupuestados", VAR m = [mes] VAR f = EOMONTH(m, 0) VAR Parados = MAX(0, INT(MIN(f, ParadaFin) - MAX(m, ParadaIni)) + 1) RETURN 1000 * (DAY(f) - Parados) * 24 * 0.9,
+				        // R5 (reglas 1.8): los días de parada de más del mes, de la operación frente a la parada presupuestada
+				        "dias_de_mas", VAR m = [mes] VAR f = EOMONTH(m, 0) VAR Parados = MAX(0, INT(MIN(f, ParadaFin) - MAX(m, ParadaIni)) + 1) RETURN MAX(0, SUMX(FILTER(Oper, [@m] = m), hechos_operacion[dias_parada]) - Parados))
+				VAR T2 =
+				    ADDCOLUMNS(T1, "flexible",
+				        SWITCH([clase_coste],
+				            "CL01", 10.2564 * [mwh_real], "CL02", 6.65 * [mwh_real], "CL04", 6.1 * [mwh_real],
+				            "CL03", IF([mwh_presupuestados] > 0, 0.07 * [mwh_real] * ([presupuesto] / (0.07 * [mwh_presupuestados])), 0),
+				            [presupuesto]))
+				VAR T3 =
+				    ADDCOLUMNS(T2,
+				        "desviacion", [real] - [presupuesto],
+				        "desviacion_flexible", [real] - [flexible],
+				        "volumen", IF([variable], [flexible] - [presupuesto], 0),
+				        "precio", IF([variable], [real] - [flexible], 0),
+				        "gasto_fijos", IF([variable], 0, [real] - [presupuesto]),
+				        // R5 (reglas 1.8): el volumen de los días de más, por la tarifa o, en el impuesto del 7 %, por su presupuesto por MWh
+				        "volumen_dias_de_mas", IF([variable], -SWITCH([clase_coste], "CL01", 10.2564, "CL02", 6.65, "CL04", 6.1, "CL03", IF([mwh_presupuestados] > 0, [presupuesto] / [mwh_presupuestados], 0), 0) * [dias_de_mas] * 24 * 1000 * 0.9, 0))
+				RETURN
+				    ADDCOLUMNS(T3,
+				        "volumen_resto", [volumen] - [volumen_dias_de_mas],
+				        "pasa_umbral", ABS([desviacion_flexible]) > 0.05 * ABS([flexible]) && ABS([desviacion_flexible]) > 100000,
+				        "con_la_recarga", [clase_coste] = "CL11" || ([clase_coste] = "CL13" && [mes] IN MesesRev))
+

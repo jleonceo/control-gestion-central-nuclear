@@ -1,0 +1,61 @@
+/// Una fila por activo y ejercicio (11), unida al Calendario por el 31 de diciembre de su ejercicio (D6).
+table hechos_amortizacion_fiscal
+	lineageTag: 5bf95eaf-328e-4a27-9eaa-dbdbecec0916
+
+	column activo
+		dataType: string
+		lineageTag: 329a5c9e-cc65-4384-bc13-c34a6b6f55be
+		summarizeBy: none
+		sourceColumn: activo
+
+	column ejercicio
+		dataType: int64
+		lineageTag: 55253a63-e070-478b-a4d7-a3f2c81762f9
+		summarizeBy: none
+		sourceColumn: ejercicio
+
+	column contable
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 41931530-d08e-4cc3-92e2-18d58b358e9e
+		summarizeBy: sum
+		sourceColumn: contable
+
+	column fiscal_maxima
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 516c7e4f-5f53-4e3e-be7a-3cc8748fc776
+		summarizeBy: sum
+		sourceColumn: fiscal_maxima
+
+	column fiscal
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 5fc556e5-7fea-4c07-a6e8-f3181d4f56b5
+		summarizeBy: sum
+		sourceColumn: fiscal
+
+	column ajuste
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 7685c0d0-a04b-49d4-84ca-c0235b850e5d
+		summarizeBy: sum
+		sourceColumn: ajuste
+
+	column fecha_ejercicio
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 2b0e58b4-aaf5-41d7-89fc-ce25eca3cbb9
+		summarizeBy: none
+		sourceColumn: fecha_ejercicio
+
+	partition hechos_amortizacion_fiscal = m
+		mode: import
+		source =
+				let
+				    Origen = LeerCsv("amortizacion_fiscal.csv"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"activo", type text}, {"ejercicio", Int64.Type}, {"contable", Currency.Type}, {"fiscal_maxima", Currency.Type}, {"fiscal", Currency.Type}, {"ajuste", Currency.Type}}, "en-US"),
+				    FechaEjercicio = Table.AddColumn(Tipos, "fecha_ejercicio", each #date([ejercicio], 12, 31), type date)
+				in
+				    FechaEjercicio
+

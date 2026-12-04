@@ -1,0 +1,46 @@
+/// Una fila por elemento de proyecto y mes: el presupuesto de proyectos pasado a filas, con el año de la liberación de su proyecto (D7, D10; cruce 4).
+table hechos_presupuesto_proyectos
+	lineageTag: 85fca367-eba6-4bf6-9894-ef9f95288a7e
+
+	column proyecto
+		dataType: string
+		lineageTag: 2afd0ede-e1ff-48de-a433-c55b14c64e60
+		summarizeBy: none
+		sourceColumn: proyecto
+
+	column elemento_pep
+		dataType: string
+		lineageTag: dba7cd1c-cd3b-42dd-996c-15fb8c88903f
+		summarizeBy: none
+		sourceColumn: elemento_pep
+
+	column fecha_mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 9212ffc8-feb1-43d0-8ad8-7af2a4018f2f
+		summarizeBy: none
+		sourceColumn: fecha_mes
+
+	column importe
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 4f65a907-0afe-469c-95e4-7e9cd6b6f66d
+		summarizeBy: sum
+		sourceColumn: importe
+
+	partition hechos_presupuesto_proyectos = m
+		mode: import
+		source =
+				let
+				    Meses = NumeroDelMes[mes_texto],
+				    Origen = LeerCsv("presupuesto_proyectos.csv"),
+				    AFilas = Table.UnpivotOtherColumns(Origen, {"proyecto", "elemento_pep"}, "mes_texto", "importe"),
+				    ConProyecto = Table.NestedJoin(AFilas, {"proyecto"}, proyectos, {"proyecto"}, "Proyecto", JoinKind.LeftOuter),
+				    Liberacion = Table.ExpandTableColumn(ConProyecto, "Proyecto", {"fecha_liberacion"}),
+				    Fecha = Table.AddColumn(Liberacion, "fecha_mes", each let p = List.PositionOf(Meses, [mes_texto]) in if p < 0 then error Error.Record("Columna que no es un mes", [mes_texto]) else #date(Date.Year([fecha_liberacion]), p + 1, 1), type date),
+				    SinAuxiliares = Table.RemoveColumns(Fecha, {"mes_texto", "fecha_liberacion"}),
+				    Tipos = Table.TransformColumnTypes(SinAuxiliares, {{"proyecto", type text}, {"elemento_pep", type text}, {"importe", Currency.Type}}, "en-US"),
+				    Orden = Table.SelectColumns(Tipos, {"proyecto", "elemento_pep", "fecha_mes", "importe"})
+				in
+				    Orden
+

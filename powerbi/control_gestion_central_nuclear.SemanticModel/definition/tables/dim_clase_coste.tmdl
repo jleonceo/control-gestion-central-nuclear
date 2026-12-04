@@ -1,0 +1,55 @@
+/// Una fila por clase de coste (17). componente_mwh dice a qué componente del coste por MWh va cada clase (reglas de negocio, apartado 6); vacío en las cuatro que no llegan a un centro.
+table dim_clase_coste
+	lineageTag: bc57c2af-f4fd-41c5-9d5f-41ad17763b46
+
+	column clase_coste
+		dataType: string
+		lineageTag: 7aea3382-3624-42b9-90bb-7be8691883d9
+		summarizeBy: none
+		sourceColumn: clase_coste
+
+	column nombre
+		dataType: string
+		lineageTag: 171c718c-d2d3-401e-a95c-398e7e9f5a40
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column grupo
+		dataType: string
+		lineageTag: 12a46773-2405-4a9b-be76-09c8c11d4293
+		summarizeBy: none
+		sourceColumn: grupo
+
+	column tributo
+		dataType: string
+		lineageTag: 8303f961-bcae-4b7a-b91a-b6bd0ef9f1c1
+		summarizeBy: none
+		sourceColumn: tributo
+
+	column inductor
+		dataType: string
+		lineageTag: e56c43a5-be4e-4fc0-911d-2f824e144ea8
+		summarizeBy: none
+		sourceColumn: inductor
+
+	column componente_mwh
+		dataType: string
+		lineageTag: e388ed7a-c0c1-4933-844f-b3f0d1131e1a
+		summarizeBy: none
+		sourceColumn: componente_mwh
+
+	partition dim_clase_coste = m
+		mode: import
+		source =
+				let
+				    Origen = LeerCsv("clases_coste.csv"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"clase_coste", type text}, {"nombre", type text}, {"grupo", type text}, {"tributo", type text}, {"inductor", type text}}),
+				    Componente = Table.AddColumn(Tipos, "componente_mwh", each
+				        if List.Contains({"CL04"}, [clase_coste]) then "combustible"
+				        else if List.Contains({"CL01", "CL02", "CL03", "CL05", "CL06"}, [clase_coste]) then "tributos"
+				        else if List.Contains({"CL07", "CL08", "CL09", "CL11"}, [clase_coste]) then "operacion_mantenimiento"
+				        else if List.Contains({"CL12", "CL13", "CL14"}, [clase_coste]) then "amortizacion"
+				        else null, type text)
+				in
+				    Componente
+

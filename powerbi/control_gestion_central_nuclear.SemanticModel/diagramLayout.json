@@ -1,0 +1,307 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 377.43415369360025,
+            "y": 627.35084177106069
+          },
+          "nodeIndex": "Calendario",
+          "nodeLineageTag": "fb36cca7-1b8e-4557-bca8-153e22cbdb93",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1274.8203633026883,
+            "y": 439.16208609202056
+          },
+          "nodeIndex": "comprobaciones",
+          "nodeLineageTag": "a593964e-309f-4a57-92e7-810004a59ccc",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1558.8203633026883,
+            "y": 501.16208609202056
+          },
+          "nodeIndex": "control_python",
+          "nodeLineageTag": "7e959bd1-6302-400f-805a-84c559ac3faf",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 583.46820928130353,
+            "y": -50
+          },
+          "nodeIndex": "dim_activo",
+          "nodeLineageTag": "80573ff6-1c6d-4a87-bba3-5016a560842d",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1040.8203633026883,
+            "y": 402.73159638442189
+          },
+          "nodeIndex": "dim_centro_coste",
+          "nodeLineageTag": "7c0b53ab-4265-4508-b3c1-76b895870761",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 951.872620509596,
+            "y": 779.50670221793951
+          },
+          "nodeIndex": "dim_clase_coste",
+          "nodeLineageTag": "bc57c2af-f4fd-41c5-9d5f-41ad17763b46",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 389.58590877872234,
+            "y": 275.59118137187568
+          },
+          "nodeIndex": "dim_elemento_pep",
+          "nodeLineageTag": "d92c3c3f-fb1a-4349-b003-e23cf2300ff1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 259.95841523680446,
+            "y": -25.786114650967875
+          },
+          "nodeIndex": "hechos_amortizacion_fiscal",
+          "nodeLineageTag": "5bf95eaf-328e-4a27-9eaa-dbdbecec0916",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 754.82934580074721,
+            "y": 426.55112214160636
+          },
+          "nodeIndex": "hechos_extracto",
+          "nodeLineageTag": "89014682-67a0-4c35-94d8-cce7a5e1096e",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 194.69889849482479,
+            "y": 880.32417218404123
+          },
+          "nodeIndex": "hechos_operacion",
+          "nodeLineageTag": "be11f117-b9c1-477e-b16c-1093c2ae1b7b",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 663.42576259851512,
+            "y": 779.36911725467246
+          },
+          "nodeIndex": "hechos_presupuesto_gasto",
+          "nodeLineageTag": "f8a9c475-3a6c-4ba2-9a50-28575f6b4a62",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 275.04356185190852
+          },
+          "nodeIndex": "hechos_presupuesto_proyectos",
+          "nodeLineageTag": "85fca367-eba6-4bf6-9894-ef9f95288a7e",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1792.8203633026883,
+            "y": 439.16208609202067
+          },
+          "nodeIndex": "_Medidas",
+          "nodeLineageTag": "ec14d501-b01c-4da5-a927-d5175a3f51dc",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2076.8203633026883,
+            "y": 439.16208609202067
+          },
+          "nodeIndex": "ajuste_fiscal_prorrateo",
+          "nodeLineageTag": "f38e192e-fabc-4e2b-ad67-924d401f1e3c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2360.8203633026883,
+            "y": 453.16208609202067
+          },
+          "nodeIndex": "comprobaciones_cuadro",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2644.8203633026883,
+            "y": 439.16208609202067
+          },
+          "nodeIndex": "comprobaciones_indicadores",
+          "nodeLineageTag": "4006b120-3dc1-455f-8dc5-abd350d6848a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2928.8203633026883,
+            "y": 489.16208609202067
+          },
+          "nodeIndex": "control_indicadores",
+          "nodeLineageTag": "cbd472dc-acec-4a3d-a475-f9561347a719",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3212.8203633026883,
+            "y": 489.16208609202067
+          },
+          "nodeIndex": "control_presupuesto",
+          "nodeLineageTag": "7d5470bd-f86f-4592-b8d1-e269a573a16e",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3496.8203633026883,
+            "y": 501.16208609202067
+          },
+          "nodeIndex": "control_python_grupos",
+          "nodeLineageTag": "b00a68f0-1656-4fc2-abb4-544fdcf937a6",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3780.8203633026883,
+            "y": 441.16208609202067
+          },
+          "nodeIndex": "coste_mwh_por_anio",
+          "nodeLineageTag": "f4d1b87d-1cf8-4d37-b245-7b1245f4a12a",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4064.8203633026883,
+            "y": 439.16208609202067
+          },
+          "nodeIndex": "desviaciones_ultimo_anio",
+          "nodeLineageTag": "a246b7f1-1b79-4be8-a153-f71a93527c29",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4348.8203633026878,
+            "y": 439.16208609202067
+          },
+          "nodeIndex": "presupuesto_siguiente_anio",
+          "nodeLineageTag": "c5b86d18-7bc4-4d0a-bd15-c3ff1bba1611",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas las tablas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas las tablas",
+  "defaultDiagram": "Todas las tablas"
+}

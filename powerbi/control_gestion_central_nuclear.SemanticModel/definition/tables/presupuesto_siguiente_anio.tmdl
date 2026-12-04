@@ -1,0 +1,122 @@
+/// El presupuesto de 2026 del caso por escenario, clase, centro y mes con las reglas de R10, al lado de la plantilla que llega y la diferencia. Rehace la pregunta 6 de scripts/06_indicadores.py desde las tablas del modelo: los MWh con el factor de carga real de la operación, el precio de la energía del impuesto del 7 % de la plantilla base, la operación y el mantenimiento sobre el real del mes del año anterior por 1,02, la amortización de lo pendiente hasta el cierre de cada escenario y la cuota de la revisión de la última recarga hasta su fin.
+table presupuesto_siguiente_anio
+	lineageTag: c5b86d18-7bc4-4d0a-bd15-c3ff1bba1611
+
+	column escenario
+		lineageTag: 8c904512-10d8-490b-9f4f-4bc4d032bf38
+		isNameInferred
+		sourceColumn: [escenario]
+
+	column clase_coste
+		lineageTag: 35c44b01-8e97-4cd4-877b-3b7c874263a9
+		isNameInferred
+		sourceColumn: [clase_coste]
+
+	column centro_coste
+		lineageTag: 3dbc2451-9bf0-4992-a60e-b0e803b456c4
+		isNameInferred
+		sourceColumn: [centro_coste]
+
+	column centros_en_el_anio
+		lineageTag: 58c7bcc8-bafe-4d84-b335-f39e96483c9b
+		isNameInferred
+		sourceColumn: [centros_en_el_anio]
+
+	column mes
+		lineageTag: b05ce756-8223-4267-8291-64fa364e8b80
+		isNameInferred
+		sourceColumn: [mes]
+
+	column horas
+		lineageTag: a8f65741-d151-459e-90d6-33f4df29e130
+		isNameInferred
+		sourceColumn: [horas]
+
+	column mwh
+		lineageTag: d30ef13d-9ae5-47f1-ac95-18ffd8f56578
+		isNameInferred
+		sourceColumn: [mwh]
+
+	column importe
+		lineageTag: e13591d5-48a4-44d0-9c5f-d2bb8706c04e
+		isNameInferred
+		sourceColumn: [importe]
+
+	column plantilla
+		lineageTag: 8cfc789e-e3eb-4a04-a769-fe6386787f86
+		isNameInferred
+		sourceColumn: [plantilla]
+
+	column diferencia
+		lineageTag: ea7b315c-870d-4197-b2e8-d17936bea2bd
+		isNameInferred
+		sourceColumn: [diferencia]
+
+	partition presupuesto_siguiente_anio = calculated
+		mode: import
+		source =
+				VAR Cerrados = CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS())
+				VAR Anio = YEAR(MAXX(Cerrados, Calendario[primer_dia_mes]))
+				VAR PrimerAnio = YEAR(MINX(Cerrados, Calendario[primer_dia_mes]))
+				VAR AnioP = Anio + 1
+				VAR Centros = CALCULATETABLE(VALUES(dim_centro_coste[centro_coste]), REMOVEFILTERS())
+				VAR Oper = CALCULATETABLE(hechos_operacion, REMOVEFILTERS())
+				VAR Ext = ADDCOLUMNS(CALCULATETABLE(hechos_extracto, REMOVEFILTERS()), "@m", EOMONTH(hechos_extracto[fecha_contabilizacion], -1) + 1)
+				VAR Pres = CALCULATETABLE(hechos_presupuesto_gasto, REMOVEFILTERS())
+				// R10: el factor de carga real de los 24 meses de la operación
+				VAR Factor = DIVIDE(SUMX(Oper, hechos_operacion[mwh_brutos]), 1000 * SUMX(Oper, hechos_operacion[horas_disponibles]))
+				VAR Plantilla = ADDCOLUMNS(FILTER(Pres, YEAR(hechos_presupuesto_gasto[fecha_mes]) = AnioP), "@m", EOMONTH(hechos_presupuesto_gasto[fecha_mes], -1) + 1)
+				// La amortización de la instalación y las inversiones: lo pendiente al 1 de enero, que se reparte hasta el cierre de cada escenario
+				VAR Activos = CALCULATETABLE(dim_activo, dim_activo[clase] IN {"instalacion", "inversion"}, REMOVEFILTERS())
+				VAR Pendiente =
+				    SUMX(FILTER(Activos, dim_activo[fecha_alta] <= DATE(Anio, 12, 31)),
+				        VAR a = dim_activo[activo]
+				        VAR Inicio = IF(ISBLANK(dim_activo[pendiente_1_1_2024]), dim_activo[coste], dim_activo[pendiente_1_1_2024])
+				        RETURN CONVERT(Inicio - (SUMX(FILTER(Ext, hechos_extracto[clase_coste] = "CL12" && hechos_extracto[activo] = a), hechos_extracto[importe]) + 0), DOUBLE))
+				// La revisión de la recarga del último año: su primera cuota, hasta el mes de su fin de amortización
+				VAR Proyecto = MAXX(FILTER(CALCULATETABLE(dim_elemento_pep, REMOVEFILTERS()), dim_elemento_pep[tipo_proyecto] = "recarga" && YEAR(dim_elemento_pep[fecha_fin]) = Anio), dim_elemento_pep[proyecto])
+				VAR ElemRev = SELECTCOLUMNS(FILTER(CALCULATETABLE(dim_elemento_pep, REMOVEFILTERS()), dim_elemento_pep[proyecto] = Proyecto && NOT (dim_elemento_pep[receptor] IN Centros)), "e", dim_elemento_pep[elemento_pep])
+				VAR Docs = SELECTCOLUMNS(FILTER(Ext, hechos_extracto[elemento_pep] IN ElemRev && hechos_extracto[clase_coste] = "CL20"), "d", hechos_extracto[documento])
+				VAR ActRev = SELECTCOLUMNS(FILTER(Ext, hechos_extracto[clase_coste] = "CL30" && hechos_extracto[documento] IN Docs), "a", hechos_extracto[activo])
+				VAR CuotasRev = FILTER(Ext, hechos_extracto[clase_coste] = "CL13" && hechos_extracto[activo] IN ActRev)
+				VAR PrimeraFecha = MINX(CuotasRev, hechos_extracto[fecha_contabilizacion])
+				VAR CuotaRev = CONVERT(MAXX(FILTER(CuotasRev, hechos_extracto[fecha_contabilizacion] = PrimeraFecha), hechos_extracto[importe]), DOUBLE)
+				VAR PrimerActRev = MINX(ActRev, [a])
+				VAR FinRev = EOMONTH(LOOKUPVALUE(dim_activo[fecha_fin_amortizacion], dim_activo[activo], PrimerActRev), -1) + 1
+				VAR Escenarios = DISTINCT(SELECTCOLUMNS(Plantilla, "escenario", hechos_presupuesto_gasto[escenario]))
+				VAR Clases = DISTINCT(SELECTCOLUMNS(Plantilla, "clase_coste", hechos_presupuesto_gasto[clase_coste]))
+				VAR Meses = SELECTCOLUMNS(GENERATESERIES(1, 12, 1), "mes", DATE(AnioP, [Value], 1))
+				VAR Rejilla = CROSSJOIN(Escenarios, Clases, Meses)
+				VAR T1 =
+				    ADDCOLUMNS(Rejilla,
+				        "centro_coste", VAR c = [clase_coste] RETURN MAXX(FILTER(Pres, hechos_presupuesto_gasto[escenario] = "base" && YEAR(hechos_presupuesto_gasto[fecha_mes]) = Anio && hechos_presupuesto_gasto[clase_coste] = c), hechos_presupuesto_gasto[centro_coste]),
+				        "centros_en_el_anio", VAR c = [clase_coste] RETURN COUNTROWS(DISTINCT(SELECTCOLUMNS(FILTER(Pres, hechos_presupuesto_gasto[escenario] = "base" && YEAR(hechos_presupuesto_gasto[fecha_mes]) = Anio && hechos_presupuesto_gasto[clase_coste] = c), "ce", hechos_presupuesto_gasto[centro_coste]))) + 0,
+				        "horas", DAY(EOMONTH([mes], 0)) * 24,
+				        "real_anio_anterior", VAR c = [clase_coste] VAR m = DATE(Anio, MONTH([mes]), 1) RETURN CONVERT(SUMX(FILTER(Ext, NOT ISBLANK(hechos_extracto[centro_coste]) && hechos_extracto[clase_coste] = c && [@m] = m), hechos_extracto[importe]) + 0, DOUBLE),
+				        "impuesto_7_base", VAR m = [mes] RETURN CONVERT(SUMX(FILTER(Plantilla, hechos_presupuesto_gasto[escenario] = "base" && hechos_presupuesto_gasto[clase_coste] = "CL03" && [@m] = m), hechos_presupuesto_gasto[importe]) + 0, DOUBLE),
+				        "cierre", SWITCH([escenario], "base", DATE(2029, 12, 31), "prorroga", DATE(2034, 12, 31), "prorroga_sin_ivpee", DATE(2034, 12, 31)))
+				VAR T2 =
+				    ADDCOLUMNS(T1,
+				        "mwh", 1000 * [horas] * Factor,
+				        "precio_energia", [impuesto_7_base] / 0.07 / (1000 * [horas] * 0.9))
+				VAR T3 =
+				    ADDCOLUMNS(T2, "importe",
+				        SWITCH([clase_coste],
+				            "CL01", 10.2564 * [mwh], "CL02", 6.65 * [mwh], "CL04", 6.1 * [mwh],
+				            "CL03", IF([escenario] = "prorroga_sin_ivpee", 0, 0.07 * [mwh] * [precio_energia]),
+				            "CL05", 3250421.05,
+				            "CL06", 5299683.90 / 12,
+				            "CL07", [real_anio_anterior] * 1.02, "CL08", [real_anio_anterior] * 1.02, "CL09", [real_anio_anterior] * 1.02,
+				            "CL12", Pendiente / (YEAR([cierre]) - AnioP + 1) / 12,
+				            "CL13", IF([mes] <= FinRev, CuotaRev, 0),
+				            "CL11", 0, "CL14", 0,
+				            BLANK()))
+				VAR T4 =
+				    ADDCOLUMNS(T3, "plantilla",
+				        VAR e = [escenario] VAR c = [clase_coste] VAR ce = [centro_coste] VAR m = [mes]
+				        RETURN CONVERT(SUMX(FILTER(Plantilla, hechos_presupuesto_gasto[escenario] = e && hechos_presupuesto_gasto[clase_coste] = c && hechos_presupuesto_gasto[centro_coste] = ce && [@m] = m), hechos_presupuesto_gasto[importe]), DOUBLE))
+				RETURN
+				    SELECTCOLUMNS(T4,
+				        "escenario", [escenario], "clase_coste", [clase_coste], "centro_coste", [centro_coste], "centros_en_el_anio", [centros_en_el_anio], "mes", [mes], "horas", [horas], "mwh", [mwh],
+				        "importe", CONVERT([importe], DOUBLE), "plantilla", [plantilla], "diferencia", [importe] - [plantilla])
+

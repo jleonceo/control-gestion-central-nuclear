@@ -1,0 +1,66 @@
+/// Una fila por activo (7). Sus importes son saldos: se suman entre activos, nunca entre fechas.
+table dim_activo
+	lineageTag: 80573ff6-1c6d-4a87-bba3-5016a560842d
+
+	column activo
+		dataType: string
+		lineageTag: a8e7a8b8-83f7-4b95-a568-0aea26d6403a
+		summarizeBy: none
+		sourceColumn: activo
+
+	column nombre
+		dataType: string
+		lineageTag: 7d03ae92-1dbc-4e47-b834-64ebc8d31bbe
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column clase
+		dataType: string
+		lineageTag: 08a259de-3b49-42a2-8c25-0a518904cc13
+		summarizeBy: none
+		sourceColumn: clase
+
+	column fecha_alta
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 6b40b9ac-f493-4a23-b266-35d9d5f60345
+		summarizeBy: none
+		sourceColumn: fecha_alta
+
+	column coste
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 177daf4b-60b3-40b9-ac87-6cf16fcda34b
+		summarizeBy: sum
+		sourceColumn: coste
+
+	column pendiente_1_1_2024
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 394fe49c-f38a-4b58-9c87-af340c99728c
+		summarizeBy: sum
+		sourceColumn: pendiente_1_1_2024
+
+	column fecha_fin_amortizacion
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 8a2c0b86-d6ac-4a33-b411-9191f1fbb756
+		summarizeBy: none
+		sourceColumn: fecha_fin_amortizacion
+
+	column fiscal_acumulada_1_1_2024
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 6a1b53b5-0338-4fcd-b697-958373bb1df4
+		summarizeBy: sum
+		sourceColumn: fiscal_acumulada_1_1_2024
+
+	partition dim_activo = m
+		mode: import
+		source =
+				let
+				    Origen = LeerCsv("activos_fijos.csv"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"activo", type text}, {"nombre", type text}, {"clase", type text}, {"fecha_alta", type date}, {"coste", Currency.Type}, {"pendiente_1_1_2024", Currency.Type}, {"fecha_fin_amortizacion", type date}, {"fiscal_acumulada_1_1_2024", Currency.Type}}, "en-US")
+				in
+				    Tipos
+

@@ -1,0 +1,711 @@
+/// Tabla que solo guarda las medidas: una por cada cifra de informes/indicadores.json, calculada desde las tablas del modelo sin leer el JSON.
+table _Medidas
+	lineageTag: ec14d501-b01c-4da5-a927-d5175a3f51dc
+
+	/// Meses cerrados del Calendario (R8). JSON: P1 meses.
+	measure 'P1 Meses' = COUNTROWS(CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS())) + 0
+		formatString: 0
+		displayFolder: P1 Cierre del mes
+		lineageTag: a97300bd-8b77-4fc1-9b31-6808f2a9ad39
+
+	/// Suma de todos los apuntes del extracto de SAP. JSON: P1 total_extracto.
+	measure 'P1 Total del extracto €' = CALCULATE(SUM(hechos_extracto[importe]), REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P1 Cierre del mes
+		lineageTag: e0e3602c-090c-448c-9f31-5b8f23042bda
+
+	/// Apuntes del extracto de SAP. JSON: P1 apuntes_extracto.
+	measure 'P1 Apuntes del extracto' = CALCULATE(COUNTROWS(hechos_extracto), REMOVEFILTERS()) + 0
+		formatString: 0
+		displayFolder: P1 Cierre del mes
+		lineageTag: b58c2606-aa29-4965-b596-6b8516360b93
+
+	/// Meses que pasan las seis comprobaciones del cierre de R8: fichero de SAP, devengos, gasto con un objeto, recargas e inversiones liquidadas por su porcentaje y baja de la revisión anterior el mes en que empieza la recarga. JSON: P1 meses_cerrados.
+	measure 'P1 Meses cerrados' =
+			VAR Ext = ADDCOLUMNS(CALCULATETABLE(hechos_extracto, REMOVEFILTERS()), "@m", EOMONTH(hechos_extracto[fecha_contabilizacion], -1) + 1)
+			VAR Oper = ADDCOLUMNS(CALCULATETABLE(hechos_operacion, REMOVEFILTERS()), "@m", EOMONTH(hechos_operacion[mes], -1) + 1)
+			VAR Elem = CALCULATETABLE(dim_elemento_pep, REMOVEFILTERS())
+			VAR Centros = CALCULATETABLE(VALUES(dim_centro_coste[centro_coste]), REMOVEFILTERS())
+			VAR Variables = CALCULATETABLE(VALUES(dim_clase_coste[clase_coste]), dim_clase_coste[grupo] = "variable", REMOVEFILTERS())
+			VAR Revisiones = CALCULATETABLE(dim_activo, dim_activo[clase] = "revision", REMOVEFILTERS())
+			VAR Meses = CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS())
+			VAR PorMes =
+			    ADDCOLUMNS(Meses, "@cerrado",
+			        VAR M = Calendario[primer_dia_mes]
+			        VAR Fin = EOMONTH(M, 0)
+			        VAR E = FILTER(Ext, [@m] = M)
+			        // 1: el mes tiene su fichero de SAP y todos los apuntes del mes vienen de él
+			        VAR Fichero = "extracto_" & FORMAT(M, "yyyyMM") & ".csv"
+			        VAR NFichero = COUNTROWS(FILTER(Ext, hechos_extracto[fichero] = Fichero)) + 0
+			        VAR C1 = NFichero > 0 && COUNTROWS(E) = NFichero
+			        // 2: los devengos del mes; las variables solo si hubo MWh; ninguna si no los hubo
+			        VAR Mwh = SUMX(FILTER(Oper, [@m] = M), hechos_operacion[mwh_brutos])
+			        VAR ClasesMes = DISTINCT(SELECTCOLUMNS(FILTER(E, NOT ISBLANK(hechos_extracto[centro_coste])), "c", hechos_extracto[clase_coste]))
+			        VAR Exigidas = UNION({"CL05", "CL06", "CL12"}, FILTER(Variables, Mwh > 0))
+			        VAR Faltan = COUNTROWS(EXCEPT(Exigidas, ClasesMes)) + 0
+			        VAR Sobran = COUNTROWS(INTERSECT(FILTER(Variables, Mwh = 0), ClasesMes)) + 0
+			        VAR C2 = Faltan = 0 && Sobran = 0
+			        // 3: ningún apunte de gasto sin objeto (las activaciones no llevan) ni con dos objetos
+			        VAR SinObjeto = COUNTROWS(FILTER(E, ISBLANK(hechos_extracto[centro_coste]) && ISBLANK(hechos_extracto[elemento_pep]) && hechos_extracto[clase_coste] <> "CL30")) + 0
+			        VAR DosObjetos = COUNTROWS(FILTER(E, NOT ISBLANK(hechos_extracto[centro_coste]) && NOT ISBLANK(hechos_extracto[elemento_pep]))) + 0
+			        VAR C3 = SinObjeto = 0 && DosObjetos = 0
+			        // 4 y 6: cada proyecto terminado a fin de mes deja saldo cero, lo liquidado llega entero a su receptor y por su porcentaje
+			        VAR Hasta = FILTER(Ext, [@m] <= M)
+			        VAR Malos =
+			            COUNTROWS(
+			                FILTER(Elem,
+			                    VAR P = dim_elemento_pep[proyecto]
+			                    VAR Terminado = MAXX(FILTER(Elem, dim_elemento_pep[proyecto] = P), dim_elemento_pep[fecha_fin]) <= Fin
+			                    VAR ElemsP = SELECTCOLUMNS(FILTER(Elem, dim_elemento_pep[proyecto] = P), "e", dim_elemento_pep[elemento_pep])
+			                    VAR Total = - SUMX(FILTER(Hasta, hechos_extracto[elemento_pep] IN ElemsP && hechos_extracto[clase_coste] = "CL20"), hechos_extracto[importe])
+			                    VAR El = dim_elemento_pep[elemento_pep]
+			                    VAR Suyo = FILTER(Hasta, hechos_extracto[elemento_pep] = El)
+			                    VAR Saldo = ROUND(SUMX(Suyo, hechos_extracto[importe]) + 0, 2)
+			                    VAR Liq = FILTER(Suyo, hechos_extracto[clase_coste] = "CL20")
+			                    VAR Liquidado = - SUMX(Liq, hechos_extracto[importe]) + 0
+			                    VAR Docs = SELECTCOLUMNS(Liq, "d", hechos_extracto[documento])
+			                    VAR Receptor = dim_elemento_pep[receptor]
+			                    VAR Recibido =
+			                        IF(Receptor IN Centros,
+			                            SUMX(FILTER(Hasta, hechos_extracto[elemento_pep_liquidado] = El && hechos_extracto[centro_coste] = Receptor), hechos_extracto[importe]),
+			                            SUMX(FILTER(Hasta, hechos_extracto[clase_coste] = "CL30" && hechos_extracto[documento] IN Docs), hechos_extracto[importe])) + 0
+			                    RETURN
+			                        dim_elemento_pep[tipo_proyecto] IN {"recarga", "inversion"} && Terminado
+			                            && (Saldo <> 0 || ROUND(Recibido, 2) <> ROUND(Liquidado, 2) || ABS(Liquidado * 100 - Total * dim_elemento_pep[porcentaje]) > 1)
+			                )
+			            ) + 0
+			        VAR C46 = Malos = 0
+			        // 5: el mes en que empieza la recarga, la revisión anterior tiene su baja y no se amortiza después
+			        VAR DiasMes = SUMX(FILTER(Oper, [@m] = M), hechos_operacion[dias_parada])
+			        VAR MesPrevio = MAXX(FILTER(Oper, [@m] < M), [@m])
+			        VAR DiasPrevio = SUMX(FILTER(Oper, [@m] = MesPrevio), hechos_operacion[dias_parada])
+			        VAR Empieza = DiasMes > 0 && (ISBLANK(MesPrevio) || DiasPrevio = 0)
+			        VAR Previas = FILTER(Revisiones, dim_activo[fecha_alta] < M)
+			        VAR AltaAnterior = MAXX(Previas, dim_activo[fecha_alta])
+			        VAR Anterior = MAXX(FILTER(Previas, dim_activo[fecha_alta] = AltaAnterior), dim_activo[activo])
+			        VAR Baja = NOT ISEMPTY(FILTER(E, hechos_extracto[clase_coste] = "CL14" && hechos_extracto[activo] = Anterior))
+			        VAR Despues = NOT ISEMPTY(FILTER(Ext, [@m] > M && hechos_extracto[activo] = Anterior && hechos_extracto[clase_coste] IN {"CL13", "CL14"}))
+			        VAR C5 = IF(Empieza, NOT ISEMPTY(Previas) && Baja && NOT Despues, TRUE())
+			        RETURN C1 && C2 && C3 && C46 && C5
+			    )
+			RETURN COUNTROWS(FILTER(PorMes, [@cerrado])) + 0
+		formatString: 0
+		displayFolder: P1 Cierre del mes
+		lineageTag: 77434190-71ed-45a4-ab75-b66d225be9a2
+
+	/// Clase, centro y mes cerrado de 2025 con presupuesto base. JSON: P3 combinaciones.
+	measure 'P3 Combinaciones' = CALCULATE(COUNTROWS(desviaciones_ultimo_anio), REMOVEFILTERS()) + 0
+		formatString: 0
+		displayFolder: P3 Desviaciones de 2025
+		lineageTag: bbc1a0bf-d778-45c5-adb8-5e76bc4ba20f
+
+	/// Real de 2025 de los apuntes a centros, en las combinaciones con presupuesto. JSON: P3 real.
+	measure 'P3 Real €' = CALCULATE(SUM(desviaciones_ultimo_anio[real]), REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P3 Desviaciones de 2025
+		lineageTag: 015515ce-e706-436e-85c2-a163b4efc8ed
+
+	/// Presupuesto base de 2025 de los meses cerrados. JSON: P3 presupuesto.
+	measure 'P3 Presupuesto €' = CALCULATE(SUM(desviaciones_ultimo_anio[presupuesto]), REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P3 Desviaciones de 2025
+		lineageTag: d800d51d-1ad7-4b46-989f-56812eced1f5
+
+	/// Combinaciones cuya desviación frente al flexible pasa a la vez el 5 % y los 100.000 €, sin signo (R1). JSON: P3 pasan_umbral.
+	measure 'P3 Pasan el umbral' = CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), REMOVEFILTERS()) + 0
+		formatString: 0
+		displayFolder: P3 Desviaciones de 2025
+		lineageTag: 60da2f2b-9999-4ce5-939d-42e9e0af62f1
+
+	/// De las que pasan el umbral, las que van con la recarga (R6). JSON: P3 con_la_recarga.
+	measure 'P3 Pasan con la recarga' = CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), desviaciones_ultimo_anio[con_la_recarga] = TRUE(), REMOVEFILTERS()) + 0
+		formatString: 0
+		displayFolder: P3 Desviaciones de 2025
+		lineageTag: 1f89108b-b1eb-4ff8-a016-379ba3db358f
+
+	/// De las que pasan el umbral, las que se piden al responsable del centro (R11). JSON: P3 al_centro.
+	measure 'P3 Pasan al centro' = CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), desviaciones_ultimo_anio[con_la_recarga] = FALSE(), REMOVEFILTERS()) + 0
+		formatString: 0
+		displayFolder: P3 Desviaciones de 2025
+		lineageTag: d7005751-934d-43fc-9b5d-268afb6cd2ce
+
+	/// Desviación de precio del impuesto del 7 % (CL03), con signo. JSON: P3 precio_impuesto_7.
+	measure 'P3 Precio impuesto del 7 % €' = CALCULATE(SUM(desviaciones_ultimo_anio[precio]), desviaciones_ultimo_anio[clase_coste] = "CL03", REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P3 Desviaciones de 2025
+		lineageTag: 15bd682a-a48e-4b32-9ca9-2645c4fb9251
+
+	/// Desviación de precio de Enresa y la ecotasa (CL01 y CL02), con signo. JSON: P3 precio_enresa_ecotasa.
+	measure 'P3 Precio Enresa y ecotasa €' = CALCULATE(SUM(desviaciones_ultimo_anio[precio]), desviaciones_ultimo_anio[clase_coste] IN {"CL01", "CL02"}, REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P3 Desviaciones de 2025
+		lineageTag: edb97286-6ecb-4da6-abfe-3f6e5c238c0f
+
+	/// Desviación de precio del combustible (CL04), con signo. JSON: P3 precio_combustible.
+	measure 'P3 Precio combustible €' = CALCULATE(SUM(desviaciones_ultimo_anio[precio]), desviaciones_ultimo_anio[clase_coste] = "CL04", REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P3 Desviaciones de 2025
+		lineageTag: 49ab43c9-b6d6-4526-94c4-abde829153bf
+
+	/// Desviación de volumen de las clases variables, con signo (R4). JSON: P3 volumen.
+	measure 'P3 Volumen €' = CALCULATE(SUM(desviaciones_ultimo_anio[volumen]), REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P3 Desviaciones de 2025
+		lineageTag: 0db48158-d54c-4aa3-9dfc-533826fd01f7
+
+	/// Cargos CL10 de los elementos del proyecto de la recarga que termina en el último año cerrado. JSON: P4 coste_real_proyecto.
+	measure 'P4 Coste real del proyecto €' =
+			VAR Anio = YEAR(CALCULATE(MAX(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS()))
+			VAR Elem = CALCULATETABLE(dim_elemento_pep, REMOVEFILTERS())
+			VAR Proyecto = MAXX(FILTER(Elem, dim_elemento_pep[tipo_proyecto] = "recarga" && YEAR(dim_elemento_pep[fecha_fin]) = Anio), dim_elemento_pep[proyecto])
+			VAR Elementos = SELECTCOLUMNS(FILTER(Elem, dim_elemento_pep[proyecto] = Proyecto), "e", dim_elemento_pep[elemento_pep])
+			RETURN CALCULATE(SUM(hechos_extracto[importe]), hechos_extracto[clase_coste] = "CL10", TREATAS(Elementos, hechos_extracto[elemento_pep]), REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P4 Recarga de 2025
+		lineageTag: 8b25db25-be5b-454c-8c5d-cad87f823c74
+
+	/// Presupuesto de vida del proyecto de la recarga del año, del maestro de elementos. JSON: P4 presupuesto_proyecto.
+	measure 'P4 Presupuesto del proyecto €' =
+			VAR Anio = YEAR(CALCULATE(MAX(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS()))
+			VAR Elem = CALCULATETABLE(dim_elemento_pep, REMOVEFILTERS())
+			VAR Proyecto = MAXX(FILTER(Elem, dim_elemento_pep[tipo_proyecto] = "recarga" && YEAR(dim_elemento_pep[fecha_fin]) = Anio), dim_elemento_pep[proyecto])
+			VAR Vidas = DISTINCT(SELECTCOLUMNS(FILTER(Elem, dim_elemento_pep[proyecto] = Proyecto), "v", dim_elemento_pep[presupuesto_vida_proyecto]))
+			RETURN IF(COUNTROWS(Vidas) = 1, MAXX(Vidas, [v]) * 1.0)
+		formatString: #,0.00
+		displayFolder: P4 Recarga de 2025
+		lineageTag: 5011ccb1-9b60-4eeb-bac3-cb3ce8c302c5
+
+	/// Días de parada de la operación en el último año cerrado. JSON: P4 dias_reales.
+	measure 'P4 Días reales' =
+			VAR Anio = YEAR(CALCULATE(MAX(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS()))
+			RETURN SUMX(FILTER(CALCULATETABLE(hechos_operacion, REMOVEFILTERS()), YEAR(hechos_operacion[mes]) = Anio), hechos_operacion[dias_parada]) + 0
+		formatString: 0
+		displayFolder: P4 Recarga de 2025
+		lineageTag: cac429c4-330a-4a85-9635-31fdd12d4515
+
+	/// Días de la parada presupuestada de R3, del 15/09/2025 al 19/10/2025 ambos incluidos (reglas de negocio §5). JSON: P4 dias_presupuestados.
+	measure 'P4 Días presupuestados' = INT(DATE(2025, 10, 19) - DATE(2025, 9, 15)) + 1
+		formatString: 0
+		displayFolder: P4 Recarga de 2025
+		lineageTag: d0a093ac-3d47-4399-99c4-5dfb804d0788
+
+	/// Presupuesto del proyecto entre los días presupuestados (R6). JSON: P4 coste_dia_presupuestado.
+	measure 'P4 Coste por día presupuestado €' = DIVIDE(CONVERT([P4 Presupuesto del proyecto €], DOUBLE), [P4 Días presupuestados])
+		formatString: #,0.00
+		displayFolder: P4 Recarga de 2025
+		lineageTag: d48a4071-7e6e-4e1e-ab94-3cd1b8d0efee
+
+	/// Coste real del proyecto entre los días reales (R6). JSON: P4 coste_dia_real.
+	measure 'P4 Coste por día real €' = DIVIDE(CONVERT([P4 Coste real del proyecto €], DOUBLE), [P4 Días reales])
+		formatString: #,0.00
+		displayFolder: P4 Recarga de 2025
+		lineageTag: ba8b62b9-6e6b-486b-987c-eb5d3edec0cb
+
+	/// Días de más por el coste por día presupuestado (R6). JSON: P4 eficiencia.
+	measure 'P4 Eficiencia €' = ([P4 Días reales] - [P4 Días presupuestados]) * [P4 Coste por día presupuestado €]
+		formatString: #,0.00
+		displayFolder: P4 Recarga de 2025
+		lineageTag: ab353d8b-7137-461d-97fa-59b9d3b9034f
+
+	/// Diferencia de coste por día por los días reales (R6). JSON: P4 coste_por_dia.
+	measure 'P4 Coste por día €' = ([P4 Coste por día real €] - [P4 Coste por día presupuestado €]) * [P4 Días reales]
+		formatString: #,0.00
+		displayFolder: P4 Recarga de 2025
+		lineageTag: e0b25fed-63cc-4358-9c84-ea43650b4aa3
+
+	/// Eficiencia más coste por día (R6). JSON: P4 desviacion_recarga.
+	measure 'P4 Desviación de la recarga €' = [P4 Eficiencia €] + [P4 Coste por día €]
+		formatString: #,0.00
+		displayFolder: P4 Recarga de 2025
+		lineageTag: 4d79ec2a-c81b-4ff3-8bcd-7bbb59470c7c
+
+	/// Días de más, del día siguiente al fin de la parada presupuestada (19/10/2025) al fin de la real (26/10/2025), por 24 horas, 1.000 MW y el factor presupuestado del 0,90 (R7). JSON: P4 energia_no_producida_mwh.
+	measure 'P4 Energía no producida MWh' = COUNTROWS(CALENDAR(DATE(2025, 10, 19) + 1, DATE(2025, 10, 26))) * 24 * 1000 * 0.9
+		formatString: #,0.00
+		displayFolder: P4 Recarga de 2025
+		lineageTag: 830a71c5-c9e6-4b12-a8f8-5595821ba513
+
+	/// Cada día de más, por 24 horas, 1.000 MW y 0,90, al precio real de la energía de su mes (R7). JSON: P4 valor_energia_no_producida.
+	measure 'P4 Valor de la energía no producida €' =
+			VAR Oper = ADDCOLUMNS(CALCULATETABLE(hechos_operacion, REMOVEFILTERS()), "@m", EOMONTH(hechos_operacion[mes], -1) + 1)
+			RETURN SUMX(CALENDAR(DATE(2025, 10, 19) + 1, DATE(2025, 10, 26)), VAR m = EOMONTH([Date], -1) + 1 RETURN 24 * 1000 * 0.9 * MAXX(FILTER(Oper, [@m] = m), hechos_operacion[precio_eur_mwh]))
+		formatString: #,0.00
+		displayFolder: P4 Recarga de 2025
+		lineageTag: 26d34ebb-c35b-4e7d-b02d-eb86634a60f7
+
+	/// Desviación de volumen de las clases variables que no depende de la gestión, sin signo por clase, centro y mes: sin la de los días de más de la recarga (R5, reglas 1.8). JSON: VALOR volumen.
+	measure 'VALOR Volumen sin signo €' = SUMX(FILTER(CALCULATETABLE(desviaciones_ultimo_anio, REMOVEFILTERS()), desviaciones_ultimo_anio[variable]), ABS(desviaciones_ultimo_anio[volumen_resto]))
+		formatString: #,0.00
+		displayFolder: VALOR Cifra que mide valor
+		lineageTag: 55f16b9d-46c9-4fbc-8334-00fc92decc6f
+
+	/// Sin signo por clase, centro y mes: el precio del combustible, los fijos que no van con la recarga salvo el impuesto del combustible y la tasa del CSN, las dos partes de la recarga y el volumen de sus días de más (R5, reglas 1.8, y R6). JSON: VALOR depende.
+	measure 'VALOR Depende de la gestión €' =
+			VAR T = CALCULATETABLE(desviaciones_ultimo_anio, REMOVEFILTERS())
+			VAR PrecioDepende = SUMX(FILTER(T, desviaciones_ultimo_anio[clase_coste] = "CL04"), ABS(desviaciones_ultimo_anio[precio]))
+			VAR FijosDepende = SUMX(FILTER(T, NOT desviaciones_ultimo_anio[variable] && NOT desviaciones_ultimo_anio[con_la_recarga] && NOT (desviaciones_ultimo_anio[clase_coste] IN {"CL05", "CL06"})), ABS(desviaciones_ultimo_anio[gasto_fijos]))
+			RETURN PrecioDepende + FijosDepende + ABS([P4 Eficiencia €]) + ABS([P4 Coste por día €]) + [VALOR Volumen de los días de más €]
+		formatString: #,0.00
+		displayFolder: VALOR Cifra que mide valor
+		lineageTag: 642823a0-c349-4d8f-bb4a-d65e0657a825
+
+	/// Lo que depende de la gestión más el volumen, el precio de Enresa, la ecotasa y el impuesto del 7 % y los fijos del impuesto del combustible y la tasa del CSN, todo sin signo (R5). JSON: VALOR total_sin_signo.
+	measure 'VALOR Total sin signo €' =
+			VAR T = CALCULATETABLE(desviaciones_ultimo_anio, REMOVEFILTERS())
+			VAR PrecioNoDepende = SUMX(FILTER(T, desviaciones_ultimo_anio[clase_coste] IN {"CL01", "CL02", "CL03"}), ABS(desviaciones_ultimo_anio[precio]))
+			VAR FijosNoDepende = SUMX(FILTER(T, NOT desviaciones_ultimo_anio[variable] && desviaciones_ultimo_anio[clase_coste] IN {"CL05", "CL06"}), ABS(desviaciones_ultimo_anio[gasto_fijos]))
+			RETURN [VALOR Depende de la gestión €] + [VALOR Volumen sin signo €] + PrecioNoDepende + FijosNoDepende
+		formatString: #,0.00
+		displayFolder: VALOR Cifra que mide valor
+		lineageTag: 1b0ea78e-0c7b-4877-bbe9-03d9b1c4b810
+
+	/// De cada 100 € de desviación de 2025, los que dependen de la gestión de la central (R5). JSON: VALOR pct_gestion.
+	measure 'VALOR De cada 100 €, de gestión' = 100 * DIVIDE([VALOR Depende de la gestión €], [VALOR Total sin signo €])
+		formatString: 0.00
+		displayFolder: VALOR Cifra que mide valor
+		lineageTag: c5c0ede6-fc34-4832-b587-4f9585f88c4f
+
+	/// Gasto de los centros entre los MWh brutos del primer año con meses cerrados. JSON: P5 coste_mwh_2024.
+	measure 'P5 Coste por MWh 2024' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[gasto] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 6e4ccf1f-2854-42e9-9c0a-081939732aee
+
+	/// Componente de amortización entre los MWh del primer año. JSON: P5 amortizacion_mwh_2024.
+	measure 'P5 Amortización por MWh 2024' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[amortizacion] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 1dd7dfe5-c32e-4ad6-b737-3808ed6054fe
+
+	/// Componente de combustible entre los MWh del primer año. JSON: P5 combustible_mwh_2024.
+	measure 'P5 Combustible por MWh 2024' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[combustible] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 7ef2d3d7-53aa-47e1-a3ab-9ad023cde657
+
+	/// Componente de operación y mantenimiento entre los MWh del primer año. JSON: P5 operacion_mantenimiento_mwh_2024.
+	measure 'P5 Operación y mantenimiento por MWh 2024' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[operacion_mantenimiento] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 133410ba-4585-4a11-b00e-191cc90dc567
+
+	/// Componente de tributos entre los MWh del primer año. JSON: P5 tributos_mwh_2024.
+	measure 'P5 Tributos por MWh 2024' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[tributos] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: ad2aeb23-707c-4eb1-aedf-3e86c1789871
+
+	/// Prestación a Enresa (CL01) entre los MWh del primer año. JSON: P5 enresa_mwh_2024.
+	measure 'P5 Enresa por MWh 2024' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[enresa] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 84c8f045-1f9d-4083-bd55-c1b7fd6d536a
+
+	/// Gasto de los centros entre los MWh brutos del último año con meses cerrados. JSON: P5 coste_mwh_2025.
+	measure 'P5 Coste por MWh 2025' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[gasto] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: e3024506-016e-487f-ab10-dbdbe4d92601
+
+	/// Componente de amortización entre los MWh del último año. JSON: P5 amortizacion_mwh_2025.
+	measure 'P5 Amortización por MWh 2025' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[amortizacion] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: b2b17130-c72d-40ae-8a40-03d4e3b5bbe2
+
+	/// Componente de combustible entre los MWh del último año. JSON: P5 combustible_mwh_2025.
+	measure 'P5 Combustible por MWh 2025' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[combustible] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 3ad77bd3-b93e-4dbe-b4da-2e1873f8b58a
+
+	/// Componente de operación y mantenimiento entre los MWh del último año. JSON: P5 operacion_mantenimiento_mwh_2025.
+	measure 'P5 Operación y mantenimiento por MWh 2025' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[operacion_mantenimiento] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 44f40cb3-a60e-451f-a51c-e6296f37b22b
+
+	/// Componente de tributos entre los MWh del último año. JSON: P5 tributos_mwh_2025.
+	measure 'P5 Tributos por MWh 2025' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[tributos] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: eec43f28-d2a2-4282-80a7-5369515e3cd5
+
+	/// Prestación a Enresa (CL01) entre los MWh del último año. JSON: P5 enresa_mwh_2025.
+	measure 'P5 Enresa por MWh 2025' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[enresa] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 81061778-b514-48d8-ae51-fd857b69ebe2
+
+	/// Coste por MWh del último año menos el del primero. JSON: P5 subida_coste_mwh.
+	measure 'P5 Subida del coste por MWh' = [P5 Coste por MWh 2025] - [P5 Coste por MWh 2024]
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 5b072fbe-320c-4cc8-bd8e-0bc1effbf2d6
+
+	/// Enresa por MWh del último año menos la del primero. JSON: P5 subida_parte_enresa.
+	measure 'P5 Subida, parte de Enresa' = [P5 Enresa por MWh 2025] - [P5 Enresa por MWh 2024]
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 650a1dba-d690-4932-adf6-ae3cd40b6e02
+
+	/// La subida menos la parte de Enresa. JSON: P5 subida_parte_resto.
+	measure 'P5 Subida, el resto' = [P5 Subida del coste por MWh] - [P5 Subida, parte de Enresa]
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 9b9b2b17-60a2-4558-8585-dcfcb5af50ff
+
+	/// Meses cerrados con MWh: sin MWh no hay coste por MWh. JSON: P5 meses_con_coste.
+	measure 'P5 Meses con coste por MWh' =
+			VAR Cerrados = CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS())
+			RETURN COUNTROWS(FILTER(CALCULATETABLE(hechos_operacion, REMOVEFILTERS()), hechos_operacion[mwh_brutos] > 0 && (EOMONTH(hechos_operacion[mes], -1) + 1) IN Cerrados)) + 0
+		formatString: 0
+		displayFolder: P5 Coste por MWh
+		lineageTag: 5d7501ed-bc49-48ce-ad70-8fa2e3116e87
+
+	/// Elementos de proyecto por meses cerrados. JSON: P2 elementos_mes.
+	measure 'P2 Elementos por mes' = CALCULATE(COUNTROWS(dim_elemento_pep), REMOVEFILTERS()) * [P1 Meses]
+		formatString: 0
+		displayFolder: P2 Proyectos y amortización
+		lineageTag: 2b5cdafe-aa1f-47aa-a77d-b52691abcee3
+
+	/// Combinaciones de elemento y mes cerrado cuyo saldo acumulado a fin de mes no es cero, sumando solo los apuntes de meses cerrados (R8). JSON: P2 elementos_mes_con_saldo.
+	measure 'P2 Elementos y meses con saldo' =
+			VAR Meses = CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS())
+			VAR Ext = FILTER(ADDCOLUMNS(CALCULATETABLE(hechos_extracto, REMOVEFILTERS()), "@m", EOMONTH(hechos_extracto[fecha_contabilizacion], -1) + 1), NOT ISBLANK(hechos_extracto[elemento_pep]) && [@m] IN Meses)
+			VAR Pares = CROSSJOIN(CALCULATETABLE(VALUES(dim_elemento_pep[elemento_pep]), REMOVEFILTERS()), Meses)
+			RETURN COUNTROWS(FILTER(Pares, VAR e = dim_elemento_pep[elemento_pep] VAR m = Calendario[primer_dia_mes] RETURN ROUND(SUMX(FILTER(Ext, hechos_extracto[elemento_pep] = e && [@m] <= m), hechos_extracto[importe]) + 0, 2) <> 0)) + 0
+		formatString: 0
+		displayFolder: P2 Proyectos y amortización
+		lineageTag: 8560b896-8956-4d8e-913a-941b45faf735
+
+	/// Filas de la tabla fiscal, una por activo y año. JSON: P2 pares_activo_anio.
+	measure 'P2 Pares de activo y año' = CALCULATE(COUNTROWS(hechos_amortizacion_fiscal), REMOVEFILTERS()) + 0
+		formatString: 0
+		displayFolder: P2 Proyectos y amortización
+		lineageTag: 9527fd03-e4c3-4874-b70e-62efa5aa4cd7
+
+	/// Pares de activo y año cuya amortización del extracto (CL12 y CL13) difiere medio céntimo o más de la contable de la tabla fiscal. JSON: P2 pares_contable_distinta.
+	measure 'P2 Pares con contable distinta' = COUNTROWS(FILTER(CALCULATETABLE(ajuste_fiscal_prorrateo, REMOVEFILTERS()), ABS(ajuste_fiscal_prorrateo[contable_extracto] - ajuste_fiscal_prorrateo[contable_tabla]) >= 0.005)) + 0
+		formatString: 0
+		displayFolder: P2 Proyectos y amortización
+		lineageTag: 7375003b-8641-43aa-a435-381a358a4c1b
+
+	/// Suma del ajuste de la tabla fiscal que llega. JSON: P2 ajuste_tabla.
+	measure 'P2 Ajuste de la tabla €' = CONVERT(CALCULATE(SUM(hechos_amortizacion_fiscal[ajuste]), REMOVEFILTERS()), DOUBLE)
+		formatString: #,0.00
+		displayFolder: P2 Proyectos y amortización
+		lineageTag: 8eab98db-fd56-4b6c-96e4-f722e2ca61fb
+
+	/// Contable del extracto menos la fiscal con el 3 % prorrateado por los meses en servicio hasta la baja (R9). En blanco si un activo no tiene holgura: entonces el techo acumulado podría mandar y esta fórmula no vale. JSON: P2 ajuste_prorrateo.
+	measure 'P2 Ajuste con prorrateo €' =
+			VAR T = CALCULATETABLE(ajuste_fiscal_prorrateo, REMOVEFILTERS())
+			RETURN IF(ISEMPTY(FILTER(T, ajuste_fiscal_prorrateo[sin_holgura])), SUMX(T, ajuste_fiscal_prorrateo[ajuste_prorrateo]))
+		formatString: #,0.00
+		displayFolder: P2 Proyectos y amortización
+		lineageTag: 802ccd47-6c5e-4764-8abd-c944b8936b81
+
+	/// Ajuste con prorrateo menos el de la tabla, par a par. En blanco si un activo no tiene holgura. JSON: P2 subida_ajuste_prorrateo.
+	measure 'P2 Subida del ajuste con prorrateo €' =
+			VAR T = CALCULATETABLE(ajuste_fiscal_prorrateo, REMOVEFILTERS())
+			RETURN IF(ISEMPTY(FILTER(T, ajuste_fiscal_prorrateo[sin_holgura])), SUMX(T, ajuste_fiscal_prorrateo[subida]))
+		formatString: #,0.00
+		displayFolder: P2 Proyectos y amortización
+		lineageTag: 7681bea0-831d-4088-893f-cec726727ac8
+
+	/// MWh brutos de la operación entre 1.000 MW por sus horas disponibles (R10). JSON: P6 factor_carga.
+	measure 'P6 Factor de carga' = VAR Oper = CALCULATETABLE(hechos_operacion, REMOVEFILTERS()) RETURN DIVIDE(SUMX(Oper, hechos_operacion[mwh_brutos]), 1000 * SUMX(Oper, hechos_operacion[horas_disponibles]))
+		formatString: 0.000000
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: c4603108-3b94-463c-aa46-5a05ef596445
+
+	/// Suma de los MWh de cada mes: 1.000 MW por las horas del mes por el factor de carga real. JSON: P6 mwh_2026.
+	measure 'P6 MWh del año' = SUMX(CALCULATETABLE(SUMMARIZE(presupuesto_siguiente_anio, presupuesto_siguiente_anio[mes], presupuesto_siguiente_anio[mwh]), REMOVEFILTERS()), presupuesto_siguiente_anio[mwh])
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: 751f8e6f-713c-43ec-9b96-6a1d493cd22e
+
+	/// Combustible de la plantilla base entre su tarifa de 6,1 €/MWh. JSON: P6 mwh_plantilla.
+	measure 'P6 MWh de la plantilla' = DIVIDE(CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio[escenario] = "base", presupuesto_siguiente_anio[clase_coste] = "CL04", REMOVEFILTERS()), 6.1)
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: bda935d9-e294-4203-adea-aa6486d5a16e
+
+	/// Presupuesto del caso, escenario base. JSON: P6 total_base.
+	measure 'P6 Total base €' = CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[escenario] = "base", REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: f8fe204a-d89d-4f1e-80e3-d3bbffaa8ec9
+
+	/// Plantilla que llega, escenario base. JSON: P6 plantilla_base.
+	measure 'P6 Plantilla base €' = CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio[escenario] = "base", REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: 6c0251d3-66a5-4a73-95a9-c89cff26f599
+
+	/// Caso menos plantilla, escenario base. JSON: P6 diferencia_base.
+	measure 'P6 Diferencia base €' = [P6 Total base €] - [P6 Plantilla base €]
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: 133c2783-80b3-4bae-9b80-fa331f337b9a
+
+	/// Presupuesto del caso, escenario de prórroga. JSON: P6 total_prorroga.
+	measure 'P6 Total prórroga €' = CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[escenario] = "prorroga", REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: a2c947c9-4d9b-4999-805a-0781b2236171
+
+	/// Plantilla que llega, escenario de prórroga. JSON: P6 plantilla_prorroga.
+	measure 'P6 Plantilla prórroga €' = CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio[escenario] = "prorroga", REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: 3b93c645-8814-4e01-91ae-d73ebca0ccbb
+
+	/// Caso menos plantilla, escenario de prórroga. JSON: P6 diferencia_prorroga.
+	measure 'P6 Diferencia prórroga €' = [P6 Total prórroga €] - [P6 Plantilla prórroga €]
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: 48295877-9ab5-4a59-b084-9ab6d5e948f3
+
+	/// Presupuesto del caso, prórroga sin el impuesto del 7 %. JSON: P6 total_prorroga_sin_ivpee.
+	measure 'P6 Total prórroga sin impuesto €' = CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[escenario] = "prorroga_sin_ivpee", REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: 783927ba-8137-4f2a-8c84-bc2b113b8e8f
+
+	/// Plantilla que llega, prórroga sin el impuesto del 7 %. JSON: P6 plantilla_prorroga_sin_ivpee.
+	measure 'P6 Plantilla prórroga sin impuesto €' = CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio[escenario] = "prorroga_sin_ivpee", REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: 0554546f-d8d6-48e9-969d-831fdc00550d
+
+	/// Caso menos plantilla, prórroga sin el impuesto del 7 %. JSON: P6 diferencia_prorroga_sin_ivpee.
+	measure 'P6 Diferencia prórroga sin impuesto €' = [P6 Total prórroga sin impuesto €] - [P6 Plantilla prórroga sin impuesto €]
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: 9dde98bd-ac4b-4f7c-8fbc-9eba33aca0b4
+
+	/// Mantenimiento ordinario (CL08) del caso, escenario base. JSON: P6 mantenimiento_ordinario_base.
+	measure 'P6 Mantenimiento ordinario base €' = CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[escenario] = "base", presupuesto_siguiente_anio[clase_coste] = "CL08", REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: 8c12add1-b3f4-4d97-b5dd-b10179054229
+
+	/// Mantenimiento ordinario (CL08) de la plantilla, escenario base. JSON: P6 mantenimiento_ordinario_plantilla.
+	measure 'P6 Mantenimiento ordinario plantilla €' = CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio[escenario] = "base", presupuesto_siguiente_anio[clase_coste] = "CL08", REMOVEFILTERS())
+		formatString: #,0.00
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: 7e1144de-de4b-4ba4-8adb-96c1aac22a29
+
+	/// Celdas del presupuesto de 2026 (escenario, clase, centro y mes) que no tienen pareja en Python o que se separan medio céntimo o más de su importe en presupuesto_2026.filas de indicadores.json, contadas en los dos sentidos. Tiene que dar 0.
+	measure 'P6 Celdas que no cuadran con Python' =
+			VAR Py = CALCULATETABLE(control_presupuesto, REMOVEFILTERS())
+			VAR Pbi = CALCULATETABLE(presupuesto_siguiente_anio, REMOVEFILTERS())
+			VAR Malas =
+			    COUNTROWS(FILTER(Pbi,
+			        VAR e = presupuesto_siguiente_anio[escenario] VAR c = presupuesto_siguiente_anio[clase_coste] VAR ce = presupuesto_siguiente_anio[centro_coste] VAR m = presupuesto_siguiente_anio[mes]
+			        VAR Y = FILTER(Py, control_presupuesto[escenario] = e && control_presupuesto[clase_coste] = c && control_presupuesto[centro_coste] = ce && control_presupuesto[mes] = m)
+			        RETURN COUNTROWS(Y) <> 1 || ABS(MAXX(Y, control_presupuesto[importe_python]) - presupuesto_siguiente_anio[importe]) >= 0.005)) + 0
+			VAR SinPareja =
+			    COUNTROWS(FILTER(Py,
+			        VAR e = control_presupuesto[escenario] VAR c = control_presupuesto[clase_coste] VAR ce = control_presupuesto[centro_coste] VAR m = control_presupuesto[mes]
+			        RETURN ISEMPTY(FILTER(Pbi, presupuesto_siguiente_anio[escenario] = e && presupuesto_siguiente_anio[clase_coste] = c && presupuesto_siguiente_anio[centro_coste] = ce && presupuesto_siguiente_anio[mes] = m)))) + 0
+			RETURN Malas + SinPareja
+		formatString: 0
+		displayFolder: P6 Presupuesto de 2026
+		lineageTag: a61714a3-9f1c-4ff5-922b-bbd9687b3f54
+
+	/// Volumen de las clases variables que viene de los días de parada de más de la recarga, sin signo por clase, centro y mes. Depende de la gestión, con la definición del OIEA (R5, reglas 1.8). JSON: VALOR volumen_dias_de_mas.
+	measure 'VALOR Volumen de los días de más €' = SUMX(FILTER(CALCULATETABLE(desviaciones_ultimo_anio, REMOVEFILTERS()), desviaciones_ultimo_anio[variable]), ABS(desviaciones_ultimo_anio[volumen_dias_de_mas]))
+		formatString: #,0.00
+		displayFolder: VALOR Cifra que mide valor
+		lineageTag: 8cee2fa8-8bad-4eb0-b12d-3997eda20d87
+
+	/// La parte de la subida que viene de producir distinto, en el orden de R4: el gasto del primer año entre los MWh del último menos el coste por MWh del primero (reglas 1.9, apartado 6). JSON: P5 subida_por_producir.
+	measure 'P5 Subida por producir distinto' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y0 = MINX(T, coste_mwh_por_anio[anio]) VAR Y1 = MAXX(T, coste_mwh_por_anio[anio]) VAR G0 = SUMX(FILTER(T, coste_mwh_por_anio[anio] = Y0), coste_mwh_por_anio[gasto] * 1.0) VAR Q0 = SUMX(FILTER(T, coste_mwh_por_anio[anio] = Y0), coste_mwh_por_anio[mwh]) VAR Q1 = SUMX(FILTER(T, coste_mwh_por_anio[anio] = Y1), coste_mwh_por_anio[mwh]) RETURN DIVIDE(G0, Q1) - DIVIDE(G0, Q0)
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: 01ce5561-0c7e-4537-8284-ea1b1c55a230
+
+	/// La parte de la subida que viene de gastar distinto, en el orden de R4: la diferencia de gasto entre los MWh del último año (reglas 1.9, apartado 6). JSON: P5 subida_por_gastar.
+	measure 'P5 Subida por gastar distinto' = VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y0 = MINX(T, coste_mwh_por_anio[anio]) VAR Y1 = MAXX(T, coste_mwh_por_anio[anio]) VAR G0 = SUMX(FILTER(T, coste_mwh_por_anio[anio] = Y0), coste_mwh_por_anio[gasto] * 1.0) VAR G1 = SUMX(FILTER(T, coste_mwh_por_anio[anio] = Y1), coste_mwh_por_anio[gasto] * 1.0) VAR Q1 = SUMX(FILTER(T, coste_mwh_por_anio[anio] = Y1), coste_mwh_por_anio[mwh]) RETURN DIVIDE(G1 - G0, Q1)
+		formatString: 0.0000
+		displayFolder: P5 Coste por MWh
+		lineageTag: d486ac94-34be-496f-b69a-f8a8a2122047
+
+	/// La cifra que mide valor sin las desviaciones de los fijos que dependen y no pasan el umbral de R1, quitadas de lo que depende y del total (R5, reglas 1.9). JSON: VALOR pct_gestion_rango.
+	measure 'VALOR Rango sin los fijos bajo el umbral' = VAR T = CALCULATETABLE(desviaciones_ultimo_anio, REMOVEFILTERS()) VAR Bajo = SUMX(FILTER(T, NOT desviaciones_ultimo_anio[variable] && NOT desviaciones_ultimo_anio[con_la_recarga] && NOT (desviaciones_ultimo_anio[clase_coste] IN {"CL05", "CL06"}) && NOT desviaciones_ultimo_anio[pasa_umbral]), ABS(desviaciones_ultimo_anio[gasto_fijos])) RETURN 100 * DIVIDE([VALOR Depende de la gestión €] - Bajo, [VALOR Total sin signo €] - Bajo)
+		formatString: 0.00
+		displayFolder: VALOR Cifra que mide valor
+		lineageTag: b05244be-00eb-47b6-ab52-76161e97c4d8
+
+	/// Cuadro de mando. Gasto de los meses cerrados: los apuntes a los tres centros; lo cargado a un proyecto no es gasto hasta que se liquida (reglas de negocio §5). Responde a los filtros de mes, centro y partida. Comprobada en comprobaciones_cuadro.
+	measure 'Gasto real €' = CALCULATE(SUM(hechos_extracto[importe]), KEEPFILTERS(NOT ISBLANK(hechos_extracto[centro_coste])), KEEPFILTERS(Calendario[mes_cerrado] = TRUE()))
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 19204fd2-ba6a-45bd-9561-ff8563924c11
+
+	/// Cuadro de mando. Presupuesto base de los meses cerrados; solo 2025 lo tiene. Responde a los filtros de mes, centro y partida.
+	measure 'Presupuesto €' = CALCULATE(SUM(hechos_presupuesto_gasto[importe]), KEEPFILTERS(hechos_presupuesto_gasto[escenario] = "base"), KEEPFILTERS(Calendario[mes_cerrado] = TRUE()))
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 30ecf3c2-2f2b-436f-8048-1314569815b7
+
+	/// Cuadro de mando. El gasto de los meses que tienen presupuesto: el de 2024 no se compara con nada (reglas de negocio §5).
+	measure 'Gasto real con presupuesto €' = SUMX(VALUES(Calendario[primer_dia_mes]), IF(NOT ISBLANK([Presupuesto €]), [Gasto real €]))
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 4d405831-082f-42c1-b2f2-11bd592d8e68
+
+	/// Cuadro de mando. Real menos presupuesto en los meses con presupuesto; positiva es gastar de más, desfavorable (reglas de negocio §6).
+	measure 'Desviación €' = VAR p = [Presupuesto €] RETURN IF(NOT ISBLANK(p), [Gasto real con presupuesto €] - p)
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 4fe2f2cd-96b1-412c-84db-e5e78af3ac42
+
+	/// Cuadro de mando. Real entre presupuesto de los mismos meses cerrados (reglas de negocio §6, ejecución).
+	measure 'Ejecución del presupuesto' = DIVIDE([Gasto real con presupuesto €], [Presupuesto €])
+		formatString: 0.0 %
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 620c3f90-845e-4b45-89b5-94e39e387835
+
+	/// Cuadro de mando. Naranja si el real pasa del presupuesto (desfavorable); azul si no.
+	measure 'Color de la desviación' = IF([Desviación €] > 0, "#eb6834", "#2a78d6")
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 1d1bd943-d3f7-4f5f-92cb-66680fa3d089
+
+	/// Cuadro de mando. Presupuesto flexible de 2025 (R3) de las combinaciones que dejan los filtros de mes, centro y partida.
+	measure 'Flexible €' = CALCULATE(SUM(desviaciones_ultimo_anio[flexible]), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes]))
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 4e430966-5f16-47a6-a726-74f1df4e0a85
+
+	/// Cuadro de mando. Real menos flexible de 2025 (R3 y R4), con los filtros de mes, centro y partida. Redondeada al céntimo porque solo se enseña: sin redondeo, las partidas sin desviación salían como 1E-9 por la coma flotante (revisión del 03/12).
+	measure 'Desviación frente al flexible €' = ROUND(CALCULATE(SUM(desviaciones_ultimo_anio[desviacion_flexible]), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes])), 2)
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 6631e46d-9c00-40ab-a396-0e979887ccb3
+
+	/// Cuadro de mando. Combinaciones de partida, centro y mes de 2025 revisadas frente al flexible, con los filtros.
+	measure 'Combinaciones revisadas' = CALCULATE(COUNTROWS(desviaciones_ultimo_anio), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes])) + 0
+		formatString: 0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: df404a39-3005-435a-8ce8-e940dc6dc116
+
+	/// Cuadro de mando. Combinaciones que pasan el umbral de explicación (R1), con los filtros.
+	measure 'Sobre el umbral' = CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes])) + 0
+		formatString: 0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 48aec1fc-e473-4122-ab08-8a78112c35d5
+
+	/// Cuadro de mando. De las que pasan el umbral, las que se piden al responsable del centro: las de la recarga se explican en su proyecto (R6 y R11).
+	measure 'Sobre el umbral, a sus responsables' = CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), desviaciones_ultimo_anio[con_la_recarga] = FALSE(), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes])) + 0
+		formatString: 0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 6c47f234-f2b2-4ba8-90f3-cd1a89b57a0a
+
+	/// Cuadro de mando. Real de las combinaciones que pasan el umbral; en blanco en las demás, para que la tabla solo enseñe las que pasan.
+	measure 'Real sobre el umbral €' = CALCULATE(SUM(desviaciones_ultimo_anio[real]), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes]))
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 7f0ee84b-8ae9-467f-8223-21421ec13f4d
+
+	/// Cuadro de mando. Flexible de las combinaciones que pasan el umbral; en blanco en las demás.
+	measure 'Flexible sobre el umbral €' = CALCULATE(SUM(desviaciones_ultimo_anio[flexible]), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes]))
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 934ac574-cd79-4f66-886b-0e223a78387a
+
+	/// Cuadro de mando. Real menos flexible de las combinaciones que pasan el umbral; en blanco en las demás.
+	measure 'Desviación sobre el umbral €' = CALCULATE(SUM(desviaciones_ultimo_anio[desviacion_flexible]), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes]))
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 78871e6f-08d6-4366-9cc2-7c44956b4704
+
+	/// Cuadro de mando. A quién se pide la explicación de una combinación que pasa el umbral: al proyecto de la recarga o al responsable de su centro (R6 y R11).
+	measure 'A quién se pide' =
+			VAR Pasan = [Sobre el umbral]
+			VAR ConRecarga = Pasan - [Sobre el umbral, a sus responsables]
+			RETURN IF(Pasan > 0, IF(ConRecarga > 0, "Proyecto de la recarga", SELECTEDVALUE(dim_centro_coste[responsable])))
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 4bd28bf9-9761-4f70-b1c6-d332ec4e41a8
+
+	/// Cuadro de mando. Naranja en las partidas con alguna combinación que pasa el umbral; azul en las demás.
+	measure 'Color del umbral' = IF([Sobre el umbral] > 0, "#eb6834", "#2a78d6")
+		displayFolder: 07 Cuadro de mando
+		lineageTag: b6aa7c01-2ff2-4830-9ce3-bff36f2b8b6e
+
+	/// Cuadro de mando. MWh brutos de la operación en los meses cerrados. La producción es de toda la central: no cambia con el centro ni con la partida.
+	measure 'MWh producidos' = CALCULATE(SUM(hechos_operacion[mwh_brutos]), KEEPFILTERS(Calendario[mes_cerrado] = TRUE()))
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 348801ac-ab9b-42da-88db-4656690911f0
+
+	/// Cuadro de mando. MWh presupuestados de cada mes de 2025 (R3): 1.000 MW por las horas sin la parada presupuestada por 0,90, de la tabla de desviaciones.
+	measure 'MWh presupuestados' = SUMX(VALUES(Calendario[primer_dia_mes]), VAR m = Calendario[primer_dia_mes] RETURN MAXX(FILTER(ALL(desviaciones_ultimo_anio), desviaciones_ultimo_anio[mes] = m), desviaciones_ultimo_anio[mwh_presupuestados]))
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: f1aaec56-cf8a-4db2-9a16-4bc84ee3d285
+
+	/// Cuadro de mando. Días de parada de la central en los meses cerrados, de la operación.
+	measure 'Días de parada' = CALCULATE(SUM(hechos_operacion[dias_parada]), KEEPFILTERS(Calendario[mes_cerrado] = TRUE())) + 0
+		formatString: 0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 6594f0dd-7948-4281-8d53-aa20cf000e79
+
+	/// Cuadro de mando. MWh brutos entre 1.000 MW por las horas sin parada (reglas de negocio §6).
+	measure 'Factor de carga' = DIVIDE([MWh producidos], 1000 * CALCULATE(SUM(hechos_operacion[horas_disponibles]), KEEPFILTERS(Calendario[mes_cerrado] = TRUE())))
+		formatString: 0.0 %
+		displayFolder: 07 Cuadro de mando
+		lineageTag: c89d00b6-228d-405e-acb6-e1094ae7b2ad
+
+	/// Cuadro de mando. Gasto entre MWh brutos del mismo periodo (reglas de negocio §6); un mes sin MWh no tiene coste por MWh. El gasto pasa a número decimal antes de dividir: en tipo moneda el cociente se quedaba en cuatro decimales (comprobaciones_cuadro del 03/12).
+	measure 'Coste por MWh €' = DIVIDE(CONVERT([Gasto real €], DOUBLE), [MWh producidos])
+		formatString: #,0.00
+		displayFolder: 07 Cuadro de mando
+		lineageTag: f70f9f21-7b3b-4829-a575-ca003faab507
+
+	/// Cuadro de mando. Cargos de los trabajos de la recarga (CL10) a los elementos de los proyectos de recarga, en los meses cerrados (R6). Responde a los filtros de proyecto y de mes.
+	measure 'Coste de la recarga €' = CALCULATE(SUM(hechos_extracto[importe]), KEEPFILTERS(hechos_extracto[clase_coste] = "CL10"), KEEPFILTERS(dim_elemento_pep[tipo_proyecto] = "recarga"), KEEPFILTERS(Calendario[mes_cerrado] = TRUE()))
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 20eb074c-c9b6-421a-894b-e2d523921f15
+
+	/// Cuadro de mando. Presupuesto por mes de los elementos de los proyectos de recarga; en blanco donde es cero. La recarga de 2024 no tiene.
+	measure 'Presupuesto de la recarga €' = VAR s = CALCULATE(SUM(hechos_presupuesto_proyectos[importe]), KEEPFILTERS(dim_elemento_pep[tipo_proyecto] = "recarga")) RETURN IF(s <> 0, s)
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: da46f8a7-c986-469b-814d-f60301c81712
+
+	/// Cuadro de mando. Coste menos presupuesto, solo en los elementos que tienen presupuesto: la recarga de 2024 no se compara con nada (R6).
+	measure 'Desviación de la recarga €' = SUMX(VALUES(dim_elemento_pep[elemento_pep]), VAR p = CALCULATE(SUM(hechos_presupuesto_proyectos[importe]), KEEPFILTERS(dim_elemento_pep[tipo_proyecto] = "recarga")) VAR c = [Coste de la recarga €] RETURN IF(ISBLANK(p) || (p = 0 && ISBLANK(c)), BLANK(), c - p))
+		formatString: #,0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: f86fccf7-007a-4859-b46a-b7b88fb5424e
+
+	/// Cuadro de mando. Gasto del año hasta el mes entre sus MWh (reglas de negocio §6: un mes sin MWh no tiene coste por MWh y se usa el acumulado).
+	measure 'Coste por MWh acumulado del año €' = VAR m = MAX(Calendario[primer_dia_mes]) VAR y = YEAR(m) RETURN CALCULATE(DIVIDE(CONVERT([Gasto real €], DOUBLE), [MWh producidos]), REMOVEFILTERS(Calendario), Calendario[anio] = y, Calendario[primer_dia_mes] <= m)
+		formatString: #,0.00
+		displayFolder: 07 Cuadro de mando
+		lineageTag: b810e47b-ca9b-45e3-95d9-1de9e02f127b
+
+	/// Cuadro de mando. Los días de parada solo en los meses con coste de la recarga, para que la tabla de la recarga no traiga los meses sin ella.
+	measure 'Días de parada de la recarga' = IF(NOT ISBLANK([Coste de la recarga €]), [Días de parada])
+		formatString: 0
+		displayFolder: 07 Cuadro de mando
+		lineageTag: e00614ad-be22-4852-baa7-8165fd0f440e
+
+	/// Cuadro de mando. Naranja si la recarga cuesta más de lo presupuestado (desfavorable); azul si no.
+	measure 'Color de la desviación de la recarga' = IF([Desviación de la recarga €] > 0, "#eb6834", "#2a78d6")
+		displayFolder: 07 Cuadro de mando
+		lineageTag: 2a70a0a3-7843-4611-836b-7db7c87e50af
+
+	column auxiliar
+		lineageTag: e3010575-7d40-414d-a5f1-de2551b3b5c7
+		isNameInferred
+		sourceColumn: [auxiliar]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW("auxiliar", BLANK())
+

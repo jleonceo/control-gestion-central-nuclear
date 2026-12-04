@@ -1,0 +1,76 @@
+/// Cada medida de las tarjetas del cuadro de mando, con el filtro de la cifra del informe, frente a una medida ya cuadrada con Python (comprobaciones_indicadores) o frente a la misma cifra hecha por otro camino. estado tiene que decir «cuadra» en todas las filas. scripts/10_cuadro_de_mando.py para si una tarjeta nombra una medida que no está aquí.
+table comprobaciones_cuadro
+	lineageTag: a7cb93ff-b3bd-45c2-93ac-225e46095661
+
+	column medida
+		lineageTag: 63bd3999-e1fb-45f6-a0ac-c59d138612e7
+		isNameInferred
+		sourceColumn: [medida]
+
+	column filtro
+		lineageTag: 6c3a9e75-7288-49c3-80ff-ff9f30131cad
+		isNameInferred
+		sourceColumn: [filtro]
+
+	column valor_cuadro
+		lineageTag: 46fa586b-3b46-46e1-b51a-93fddf5b43f0
+		isNameInferred
+		sourceColumn: [valor_cuadro]
+
+	column referencia
+		lineageTag: a46d967d-4505-4f30-bf50-07e0a4dd863b
+		isNameInferred
+		sourceColumn: [referencia]
+
+	column valor_referencia
+		lineageTag: c447a0e0-16d0-460b-9cbe-60416c57238b
+		isNameInferred
+		sourceColumn: [valor_referencia]
+
+	column tolerancia
+		lineageTag: ddb96e81-07e6-479b-87f2-8fc411142e8f
+		isNameInferred
+		sourceColumn: [tolerancia]
+
+	column diferencia
+		lineageTag: 04886e83-12e1-468b-8537-45617b7e9952
+		isNameInferred
+		sourceColumn: [diferencia]
+
+	column estado
+		lineageTag: f5003196-2735-4175-a4e8-d24662cec060
+		isNameInferred
+		sourceColumn: [estado]
+
+	partition comprobaciones_cuadro = calculated
+		mode: import
+		source =
+				// La recarga del último año cerrado y los MWh presupuestados de R3 por otro camino: día a día, sin la parada presupuestada
+				VAR MwhPresupuestados = SUMX(CALENDAR(DATE(2025, 1, 1), DATE(2025, 12, 31)), IF([Date] >= DATE(2025, 9, 15) && [Date] <= DATE(2025, 10, 19), 0, 24 * 1000 * 0.9))
+				VAR Filas =
+				UNION(
+				ROW("medida", "Gasto real €", "filtro", "año 2025", "valor_cuadro", CONVERT(CALCULATE([Gasto real €], Calendario[anio] = 2025), DOUBLE), "referencia", "P3 Real €", "valor_referencia", CONVERT([P3 Real €], DOUBLE), "tolerancia", 0.005),
+				ROW("medida", "Presupuesto €", "filtro", "año 2025", "valor_cuadro", CONVERT(CALCULATE([Presupuesto €], Calendario[anio] = 2025), DOUBLE), "referencia", "P3 Presupuesto €", "valor_referencia", CONVERT([P3 Presupuesto €], DOUBLE), "tolerancia", 0.005),
+				ROW("medida", "Desviación €", "filtro", "sin filtro: solo cuentan los meses con presupuesto", "valor_cuadro", CONVERT([Desviación €], DOUBLE), "referencia", "P3 Real € − P3 Presupuesto €", "valor_referencia", CONVERT([P3 Real €] - [P3 Presupuesto €], DOUBLE), "tolerancia", 0.005),
+				ROW("medida", "Ejecución del presupuesto", "filtro", "sin filtro", "valor_cuadro", CONVERT([Ejecución del presupuesto], DOUBLE), "referencia", "P3 Real € ÷ P3 Presupuesto €", "valor_referencia", CONVERT(DIVIDE([P3 Real €], [P3 Presupuesto €]), DOUBLE), "tolerancia", 0.000001),
+				ROW("medida", "Desviación frente al flexible €", "filtro", "partida CL08, mantenimiento ordinario", "valor_cuadro", CONVERT(CALCULATE([Desviación frente al flexible €], dim_clase_coste[clase_coste] = "CL08"), DOUBLE), "referencia", "suma de la tabla de desviaciones de CL08", "valor_referencia", CONVERT(CALCULATE(SUM(desviaciones_ultimo_anio[desviacion_flexible]), desviaciones_ultimo_anio[clase_coste] = "CL08", REMOVEFILTERS()), DOUBLE), "tolerancia", 0.005),
+				ROW("medida", "Combinaciones revisadas", "filtro", "sin filtro", "valor_cuadro", CONVERT([Combinaciones revisadas], DOUBLE), "referencia", "P3 Combinaciones", "valor_referencia", CONVERT([P3 Combinaciones], DOUBLE), "tolerancia", 0.0),
+				ROW("medida", "Sobre el umbral", "filtro", "sin filtro", "valor_cuadro", CONVERT([Sobre el umbral], DOUBLE), "referencia", "P3 Pasan el umbral", "valor_referencia", CONVERT([P3 Pasan el umbral], DOUBLE), "tolerancia", 0.0),
+				ROW("medida", "Sobre el umbral, a sus responsables", "filtro", "sin filtro", "valor_cuadro", CONVERT([Sobre el umbral, a sus responsables], DOUBLE), "referencia", "P3 Pasan al centro", "valor_referencia", CONVERT([P3 Pasan al centro], DOUBLE), "tolerancia", 0.0),
+				ROW("medida", "MWh producidos", "filtro", "año 2025", "valor_cuadro", CONVERT(CALCULATE([MWh producidos], Calendario[anio] = 2025), DOUBLE), "referencia", "MWh de 2025 de la tabla del coste por MWh", "valor_referencia", CONVERT(CALCULATE(SUM(coste_mwh_por_anio[mwh]), coste_mwh_por_anio[anio] = 2025, REMOVEFILTERS()), DOUBLE), "tolerancia", 0.001),
+				ROW("medida", "MWh presupuestados", "filtro", "año 2025", "valor_cuadro", CONVERT(CALCULATE([MWh presupuestados], Calendario[anio] = 2025), DOUBLE), "referencia", "día a día sin la parada presupuestada (R3)", "valor_referencia", CONVERT(MwhPresupuestados, DOUBLE), "tolerancia", 0.001),
+				ROW("medida", "Factor de carga", "filtro", "sin filtro", "valor_cuadro", CONVERT([Factor de carga], DOUBLE), "referencia", "P6 Factor de carga", "valor_referencia", CONVERT([P6 Factor de carga], DOUBLE), "tolerancia", 0.000001),
+				ROW("medida", "Coste por MWh €", "filtro", "año 2025", "valor_cuadro", CONVERT(CALCULATE([Coste por MWh €], Calendario[anio] = 2025), DOUBLE), "referencia", "P5 Coste por MWh 2025", "valor_referencia", CONVERT([P5 Coste por MWh 2025], DOUBLE), "tolerancia", 0.000001),
+				ROW("medida", "Coste por MWh €", "filtro", "año 2024", "valor_cuadro", CONVERT(CALCULATE([Coste por MWh €], Calendario[anio] = 2024), DOUBLE), "referencia", "P5 Coste por MWh 2024", "valor_referencia", CONVERT([P5 Coste por MWh 2024], DOUBLE), "tolerancia", 0.000001),
+				ROW("medida", "Coste por MWh acumulado del año €", "filtro", "diciembre de 2025: el acumulado del año entero", "valor_cuadro", CONVERT(CALCULATE([Coste por MWh acumulado del año €], Calendario[primer_dia_mes] = DATE(2025, 12, 1)), DOUBLE), "referencia", "P5 Coste por MWh 2025", "valor_referencia", CONVERT([P5 Coste por MWh 2025], DOUBLE), "tolerancia", 0.000001),
+				ROW("medida", "Coste de la recarga €", "filtro", "proyecto REC2025", "valor_cuadro", CONVERT(CALCULATE([Coste de la recarga €], dim_elemento_pep[proyecto] = "REC2025"), DOUBLE), "referencia", "P4 Coste real del proyecto €", "valor_referencia", CONVERT([P4 Coste real del proyecto €], DOUBLE), "tolerancia", 0.005),
+				ROW("medida", "Presupuesto de la recarga €", "filtro", "proyecto REC2025", "valor_cuadro", CONVERT(CALCULATE([Presupuesto de la recarga €], dim_elemento_pep[proyecto] = "REC2025"), DOUBLE), "referencia", "P4 Presupuesto del proyecto €", "valor_referencia", CONVERT([P4 Presupuesto del proyecto €], DOUBLE), "tolerancia", 0.005),
+				ROW("medida", "Desviación de la recarga €", "filtro", "proyecto REC2025", "valor_cuadro", CONVERT(CALCULATE([Desviación de la recarga €], dim_elemento_pep[proyecto] = "REC2025"), DOUBLE), "referencia", "P4 Desviación de la recarga €", "valor_referencia", CONVERT([P4 Desviación de la recarga €], DOUBLE), "tolerancia", 0.005),
+				ROW("medida", "Desviación de la recarga €", "filtro", "sin filtro: la recarga de 2024 no tiene presupuesto", "valor_cuadro", CONVERT([Desviación de la recarga €], DOUBLE), "referencia", "P4 Desviación de la recarga €", "valor_referencia", CONVERT([P4 Desviación de la recarga €], DOUBLE), "tolerancia", 0.005),
+				ROW("medida", "Días de parada", "filtro", "año 2025", "valor_cuadro", CONVERT(CALCULATE([Días de parada], Calendario[anio] = 2025), DOUBLE), "referencia", "P4 Días reales", "valor_referencia", CONVERT([P4 Días reales], DOUBLE), "tolerancia", 0.0)
+				)
+				RETURN
+				ADDCOLUMNS(Filas,
+				"diferencia", [valor_cuadro] - [valor_referencia],
+				"estado", IF(ISBLANK([valor_cuadro]) || ISBLANK([valor_referencia]), "falta", IF(ABS([valor_cuadro] - [valor_referencia]) <= [tolerancia], "cuadra", "NO CUADRA")))
+

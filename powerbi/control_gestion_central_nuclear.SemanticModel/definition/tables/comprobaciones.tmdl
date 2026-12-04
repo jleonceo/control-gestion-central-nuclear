@@ -1,0 +1,143 @@
+/// Cada tabla de Power BI frente a la de Python (filas y suma, al céntimo) y las claves sin pareja, repetidas o con fecha fuera del Calendario. Desde el 02/12/2026, además: las sumas por grupo (extracto por clase, centro y mes; presupuestos por escenario o elemento y mes), las columnas que crea la transformación clave a clave, el mes cerrado frente a su regla y siete magnitudes más, todo frente a control_python_grupos. Todas las diferencias tienen que ser cero. Casos rojos probados antes de crearla: dos meses del presupuesto intercambiados, una clase con otro componente, un mes sin apuntes y el mantenimiento en parada llevado a la otra recarga.
+table comprobaciones
+	lineageTag: a593964e-309f-4a57-92e7-810004a59ccc
+
+	column control
+		lineageTag: 6824bb67-6ff7-4f7e-b161-d3b77895f24f
+		isNameInferred
+		sourceColumn: [control]
+
+	column tabla
+		lineageTag: a38caac8-2707-4b33-b2a1-b2706a9a7cb2
+		isNameInferred
+		sourceColumn: [tabla]
+
+	column magnitud
+		lineageTag: 3d72c411-c7b6-4683-b532-91296da6c9ad
+		isNameInferred
+		sourceColumn: [magnitud]
+
+	column esperado_filas
+		lineageTag: 11aac39d-c691-4d06-86c9-da717e688683
+		isNameInferred
+		sourceColumn: [esperado_filas]
+
+	column esperado_suma
+		lineageTag: 27378839-10ca-4075-b278-a057fec10440
+		isNameInferred
+		sourceColumn: [esperado_suma]
+
+	column power_bi_filas
+		lineageTag: 17b841a7-db50-404d-9248-450b5df641d2
+		isNameInferred
+		sourceColumn: [power_bi_filas]
+
+	column power_bi_suma
+		lineageTag: 05bd287b-20d1-4092-a8ca-576b628239dc
+		isNameInferred
+		sourceColumn: [power_bi_suma]
+
+	column diferencia_filas
+		lineageTag: fc95aa13-88f2-4e8b-bceb-510702634b63
+		isNameInferred
+		sourceColumn: [diferencia_filas]
+
+	column diferencia_suma
+		lineageTag: eda7c18b-53ec-4980-8063-1a82af288cf5
+		isNameInferred
+		sourceColumn: [diferencia_suma]
+
+	column estado
+		lineageTag: 30c1257a-9b2f-4a13-9c3f-5bcdcec184bd
+		isNameInferred
+		sourceColumn: [estado]
+
+	partition comprobaciones = calculated
+		mode: import
+		source =
+				VAR FueraCal = (VALUES(Calendario[fecha]))
+				VAR Cuadre =
+				    ADDCOLUMNS(
+				        SELECTCOLUMNS(control_python, "control", "filas y suma frente a Python", "tabla", control_python[tabla], "magnitud", control_python[magnitud], "esperado_filas", control_python[filas_python], "esperado_suma", control_python[suma_python]),
+				        "power_bi_filas", SWITCH([tabla],
+				            "dim_clase_coste", COUNTROWS(dim_clase_coste), "dim_centro_coste", COUNTROWS(dim_centro_coste), "dim_elemento_pep", COUNTROWS(dim_elemento_pep), "dim_activo", COUNTROWS(dim_activo),
+				            "hechos_extracto", COUNTROWS(hechos_extracto), "hechos_presupuesto_gasto", COUNTROWS(hechos_presupuesto_gasto), "hechos_presupuesto_proyectos", COUNTROWS(hechos_presupuesto_proyectos),
+				            "hechos_operacion", COUNTROWS(hechos_operacion), "hechos_amortizacion_fiscal", COUNTROWS(hechos_amortizacion_fiscal), "calendario", COUNTROWS(Calendario)),
+				        "power_bi_suma", SWITCH([tabla],
+				            "dim_activo", SUM(dim_activo[coste]), "hechos_extracto", SUM(hechos_extracto[importe]), "hechos_presupuesto_gasto", SUM(hechos_presupuesto_gasto[importe]),
+				            "hechos_presupuesto_proyectos", SUM(hechos_presupuesto_proyectos[importe]), "hechos_operacion", SUM(hechos_operacion[mwh_brutos]), "hechos_amortizacion_fiscal", SUM(hechos_amortizacion_fiscal[ajuste]))
+				    )
+				VAR Integridad =
+				    UNION(
+				        ROW("control", "claves sin pareja", "tabla", "hechos_extracto", "magnitud", "clase_coste", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_extracto, NOT ISBLANK(hechos_extracto[clase_coste]) && NOT hechos_extracto[clase_coste] IN VALUES(dim_clase_coste[clase_coste]))) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "claves sin pareja", "tabla", "hechos_extracto", "magnitud", "centro_coste", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_extracto, NOT ISBLANK(hechos_extracto[centro_coste]) && NOT hechos_extracto[centro_coste] IN VALUES(dim_centro_coste[centro_coste]))) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "claves sin pareja", "tabla", "hechos_extracto", "magnitud", "elemento_pep", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_extracto, NOT ISBLANK(hechos_extracto[elemento_pep]) && NOT hechos_extracto[elemento_pep] IN VALUES(dim_elemento_pep[elemento_pep]))) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "claves sin pareja", "tabla", "hechos_extracto", "magnitud", "elemento_pep_liquidado", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_extracto, NOT ISBLANK(hechos_extracto[elemento_pep_liquidado]) && NOT hechos_extracto[elemento_pep_liquidado] IN VALUES(dim_elemento_pep[elemento_pep]))) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "claves sin pareja", "tabla", "hechos_extracto", "magnitud", "activo", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_extracto, NOT ISBLANK(hechos_extracto[activo]) && NOT hechos_extracto[activo] IN VALUES(dim_activo[activo]))) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "fechas fuera del Calendario", "tabla", "hechos_extracto", "magnitud", "fecha_contabilizacion", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_extracto, NOT hechos_extracto[fecha_contabilizacion] IN FueraCal)) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "claves sin pareja", "tabla", "hechos_presupuesto_gasto", "magnitud", "clase_coste", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_presupuesto_gasto, NOT hechos_presupuesto_gasto[clase_coste] IN VALUES(dim_clase_coste[clase_coste]))) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "claves sin pareja", "tabla", "hechos_presupuesto_gasto", "magnitud", "centro_coste", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_presupuesto_gasto, NOT hechos_presupuesto_gasto[centro_coste] IN VALUES(dim_centro_coste[centro_coste]))) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "fechas fuera del Calendario", "tabla", "hechos_presupuesto_gasto", "magnitud", "fecha_mes", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_presupuesto_gasto, NOT hechos_presupuesto_gasto[fecha_mes] IN FueraCal)) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "claves sin pareja", "tabla", "hechos_presupuesto_proyectos", "magnitud", "elemento_pep", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_presupuesto_proyectos, NOT hechos_presupuesto_proyectos[elemento_pep] IN VALUES(dim_elemento_pep[elemento_pep]))) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "fechas fuera del Calendario", "tabla", "hechos_presupuesto_proyectos", "magnitud", "fecha_mes", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_presupuesto_proyectos, NOT hechos_presupuesto_proyectos[fecha_mes] IN FueraCal)) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "fechas fuera del Calendario", "tabla", "hechos_operacion", "magnitud", "mes", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_operacion, NOT hechos_operacion[mes] IN FueraCal)) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "claves sin pareja", "tabla", "hechos_amortizacion_fiscal", "magnitud", "activo", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_amortizacion_fiscal, NOT hechos_amortizacion_fiscal[activo] IN VALUES(dim_activo[activo]))) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "fechas fuera del Calendario", "tabla", "hechos_amortizacion_fiscal", "magnitud", "fecha_ejercicio", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(FILTER(hechos_amortizacion_fiscal, NOT hechos_amortizacion_fiscal[fecha_ejercicio] IN FueraCal)) + 0, "power_bi_suma", BLANK()),
+				        ROW("control", "claves repetidas", "tabla", "dimensiones", "magnitud", "clave de cada dimensión", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", (COUNTROWS(dim_clase_coste) - DISTINCTCOUNT(dim_clase_coste[clase_coste])) + (COUNTROWS(dim_centro_coste) - DISTINCTCOUNT(dim_centro_coste[centro_coste])) + (COUNTROWS(dim_elemento_pep) - DISTINCTCOUNT(dim_elemento_pep[elemento_pep])) + (COUNTROWS(dim_activo) - DISTINCTCOUNT(dim_activo[activo])) + (COUNTROWS(Calendario) - DISTINCTCOUNT(Calendario[fecha])), "power_bi_suma", BLANK()),
+				        ROW("control", "claves repetidas", "tabla", "hechos_extracto", "magnitud", "id_apunte", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", COUNTROWS(hechos_extracto) - DISTINCTCOUNT(hechos_extracto[id_apunte]), "power_bi_suma", BLANK())
+				    )
+				// Por grupo y clave a clave frente a Python (02/12/2026, revisión del cierre del ETL). power_bi_filas cuenta los grupos o las claves que no coinciden o faltan en un lado.
+				VAR PY = control_python_grupos
+				VAR YClase = SELECTCOLUMNS(FILTER(PY, control_python_grupos[control] = "extracto por clase"), "clave", control_python_grupos[clave], "v", control_python_grupos[valor_num])
+				VAR YCentro = SELECTCOLUMNS(FILTER(PY, control_python_grupos[control] = "extracto por centro"), "clave", control_python_grupos[clave], "v", control_python_grupos[valor_num])
+				VAR YMes = SELECTCOLUMNS(FILTER(PY, control_python_grupos[control] = "extracto por mes"), "clave", control_python_grupos[clave], "v", control_python_grupos[valor_num])
+				VAR YPg = SELECTCOLUMNS(FILTER(PY, control_python_grupos[control] = "presupuesto de gasto por escenario y mes"), "clave", control_python_grupos[clave], "v", control_python_grupos[valor_num])
+				VAR YPp = SELECTCOLUMNS(FILTER(PY, control_python_grupos[control] = "presupuesto de proyectos por elemento y mes"), "clave", control_python_grupos[clave], "v", control_python_grupos[valor_num])
+				VAR YComp = SELECTCOLUMNS(FILTER(PY, control_python_grupos[control] = "componente del coste por MWh de cada clase"), "clave", control_python_grupos[clave], "v", control_python_grupos[valor_txt])
+				VAR YNodo = SELECTCOLUMNS(FILTER(PY, control_python_grupos[control] = "nodo y raíz de cada centro"), "clave", control_python_grupos[clave], "v", control_python_grupos[valor_txt])
+				VAR YLiq = SELECTCOLUMNS(FILTER(PY, control_python_grupos[control] = "elemento liquidado de cada apunte"), "clave", control_python_grupos[clave], "v", control_python_grupos[valor_txt])
+				VAR PClase = SELECTCOLUMNS(GROUPBY(ADDCOLUMNS(hechos_extracto, "k", hechos_extracto[clase_coste]), [k], "v", SUMX(CURRENTGROUP(), hechos_extracto[importe])), "clave", [k], "v", [v])
+				VAR PCentro = SELECTCOLUMNS(GROUPBY(ADDCOLUMNS(hechos_extracto, "k", IF(ISBLANK(hechos_extracto[centro_coste]), "(vacío)", hechos_extracto[centro_coste])), [k], "v", SUMX(CURRENTGROUP(), hechos_extracto[importe])), "clave", [k], "v", [v])
+				VAR PMes = SELECTCOLUMNS(GROUPBY(ADDCOLUMNS(hechos_extracto, "k", FORMAT(hechos_extracto[fecha_contabilizacion], "yyyy-MM")), [k], "v", SUMX(CURRENTGROUP(), hechos_extracto[importe])), "clave", [k], "v", [v])
+				VAR PPg = SELECTCOLUMNS(GROUPBY(ADDCOLUMNS(hechos_presupuesto_gasto, "k", hechos_presupuesto_gasto[escenario] & "|" & FORMAT(hechos_presupuesto_gasto[fecha_mes], "yyyy-MM")), [k], "v", SUMX(CURRENTGROUP(), hechos_presupuesto_gasto[importe])), "clave", [k], "v", [v])
+				VAR PPp = SELECTCOLUMNS(GROUPBY(ADDCOLUMNS(hechos_presupuesto_proyectos, "k", hechos_presupuesto_proyectos[elemento_pep] & "|" & FORMAT(hechos_presupuesto_proyectos[fecha_mes], "yyyy-MM")), [k], "v", SUMX(CURRENTGROUP(), hechos_presupuesto_proyectos[importe])), "clave", [k], "v", [v])
+				VAR PComp = SELECTCOLUMNS(dim_clase_coste, "clave", dim_clase_coste[clase_coste], "v", COALESCE(dim_clase_coste[componente_mwh], ""))
+				VAR PNodo = SELECTCOLUMNS(dim_centro_coste, "clave", dim_centro_coste[centro_coste], "v", dim_centro_coste[nodo] & "|" & dim_centro_coste[raiz])
+				VAR PLiq = SELECTCOLUMNS(hechos_extracto, "clave", FORMAT(hechos_extracto[id_apunte], "0"), "v", COALESCE(hechos_extracto[elemento_pep_liquidado], ""))
+				VAR DClase = COUNTROWS(FILTER(PClase, VAR k = [clave] VAR y = MAXX(FILTER(YClase, [clave] = k), [v]) RETURN ISBLANK(y) || ABS([v] - y) > 0.005)) + COUNTROWS(FILTER(YClase, VAR k = [clave] RETURN ISEMPTY(FILTER(PClase, [clave] = k)))) + 0
+				VAR DCentro = COUNTROWS(FILTER(PCentro, VAR k = [clave] VAR y = MAXX(FILTER(YCentro, [clave] = k), [v]) RETURN ISBLANK(y) || ABS([v] - y) > 0.005)) + COUNTROWS(FILTER(YCentro, VAR k = [clave] RETURN ISEMPTY(FILTER(PCentro, [clave] = k)))) + 0
+				VAR DMes = COUNTROWS(FILTER(PMes, VAR k = [clave] VAR y = MAXX(FILTER(YMes, [clave] = k), [v]) RETURN ISBLANK(y) || ABS([v] - y) > 0.005)) + COUNTROWS(FILTER(YMes, VAR k = [clave] RETURN ISEMPTY(FILTER(PMes, [clave] = k)))) + 0
+				VAR DPg = COUNTROWS(FILTER(PPg, VAR k = [clave] VAR y = MAXX(FILTER(YPg, [clave] = k), [v]) RETURN ISBLANK(y) || ABS([v] - y) > 0.005)) + COUNTROWS(FILTER(YPg, VAR k = [clave] RETURN ISEMPTY(FILTER(PPg, [clave] = k)))) + 0
+				VAR DPp = COUNTROWS(FILTER(PPp, VAR k = [clave] VAR y = MAXX(FILTER(YPp, [clave] = k), [v]) RETURN ISBLANK(y) || ABS([v] - y) > 0.005)) + COUNTROWS(FILTER(YPp, VAR k = [clave] RETURN ISEMPTY(FILTER(PPp, [clave] = k)))) + 0
+				VAR DComp = COUNTROWS(FILTER(PComp, VAR k = [clave] VAR vv = [v] VAR Ym = FILTER(YComp, [clave] = k) RETURN COUNTROWS(Ym) <> 1 || MAXX(Ym, [v]) <> vv)) + COUNTROWS(FILTER(YComp, VAR k = [clave] RETURN ISEMPTY(FILTER(PComp, [clave] = k)))) + 0
+				VAR DNodo = COUNTROWS(FILTER(PNodo, VAR k = [clave] VAR vv = [v] VAR Ym = FILTER(YNodo, [clave] = k) RETURN COUNTROWS(Ym) <> 1 || MAXX(Ym, [v]) <> vv)) + COUNTROWS(FILTER(YNodo, VAR k = [clave] RETURN ISEMPTY(FILTER(PNodo, [clave] = k)))) + 0
+				VAR DLiq = COUNTROWS(FILTER(PLiq, VAR k = [clave] VAR vv = [v] VAR Ym = FILTER(YLiq, [clave] = k) RETURN COUNTROWS(Ym) <> 1 || MAXX(Ym, [v]) <> vv)) + COUNTROWS(FILTER(YLiq, VAR k = [clave] RETURN ISEMPTY(FILTER(PLiq, [clave] = k)))) + 0
+				// El mes cerrado no se compara con Python: el Calendario sale del mismo Parquet. Se compara con su regla: un mes está cerrado si el extracto de SAP tiene apuntes en él.
+				VAR MesesConApunte = DISTINCT(SELECTCOLUMNS(hechos_extracto, "m", FORMAT(hechos_extracto[fecha_contabilizacion], "yyyy-MM")))
+				VAR DCerrado = COUNTROWS(FILTER(Calendario, Calendario[mes_cerrado] <> (FORMAT(Calendario[fecha], "yyyy-MM") IN MesesConApunte))) + 0
+				VAR Grupos =
+				    UNION(
+				        ROW("control", "sumas por grupo frente a Python", "tabla", "hechos_extracto", "magnitud", "importe por clase de coste", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", DClase, "power_bi_suma", BLANK()),
+				        ROW("control", "sumas por grupo frente a Python", "tabla", "hechos_extracto", "magnitud", "importe por centro de coste", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", DCentro, "power_bi_suma", BLANK()),
+				        ROW("control", "sumas por grupo frente a Python", "tabla", "hechos_extracto", "magnitud", "importe por mes", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", DMes, "power_bi_suma", BLANK()),
+				        ROW("control", "sumas por grupo frente a Python", "tabla", "hechos_presupuesto_gasto", "magnitud", "importe por escenario y mes", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", DPg, "power_bi_suma", BLANK()),
+				        ROW("control", "sumas por grupo frente a Python", "tabla", "hechos_presupuesto_proyectos", "magnitud", "importe por elemento y mes", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", DPp, "power_bi_suma", BLANK()),
+				        ROW("control", "columnas creadas, clave a clave frente a Python", "tabla", "dim_clase_coste", "magnitud", "componente_mwh", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", DComp, "power_bi_suma", BLANK()),
+				        ROW("control", "columnas creadas, clave a clave frente a Python", "tabla", "dim_centro_coste", "magnitud", "nodo y raiz", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", DNodo, "power_bi_suma", BLANK()),
+				        ROW("control", "columnas creadas, clave a clave frente a Python", "tabla", "hechos_extracto", "magnitud", "elemento_pep_liquidado", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", DLiq, "power_bi_suma", BLANK()),
+				        ROW("control", "mes cerrado frente a su regla", "tabla", "calendario", "magnitud", "mes_cerrado", "esperado_filas", 0, "esperado_suma", BLANK(), "power_bi_filas", DCerrado, "power_bi_suma", BLANK()),
+				        ROW("control", "magnitud frente a Python", "tabla", "hechos_operacion", "magnitud", "dias_parada", "esperado_filas", 0, "esperado_suma", LOOKUPVALUE(control_python_grupos[valor_num], control_python_grupos[control], "magnitud", control_python_grupos[clave], "hechos_operacion[dias_parada]"), "power_bi_filas", 0, "power_bi_suma", SUM(hechos_operacion[dias_parada]) * 1.0),
+				        ROW("control", "magnitud frente a Python", "tabla", "hechos_operacion", "magnitud", "horas_disponibles", "esperado_filas", 0, "esperado_suma", LOOKUPVALUE(control_python_grupos[valor_num], control_python_grupos[control], "magnitud", control_python_grupos[clave], "hechos_operacion[horas_disponibles]"), "power_bi_filas", 0, "power_bi_suma", SUM(hechos_operacion[horas_disponibles]) * 1.0),
+				        ROW("control", "magnitud frente a Python", "tabla", "hechos_operacion", "magnitud", "valor_energia", "esperado_filas", 0, "esperado_suma", LOOKUPVALUE(control_python_grupos[valor_num], control_python_grupos[control], "magnitud", control_python_grupos[clave], "hechos_operacion[valor_energia]"), "power_bi_filas", 0, "power_bi_suma", SUM(hechos_operacion[valor_energia]) * 1.0),
+				        ROW("control", "magnitud frente a Python", "tabla", "hechos_amortizacion_fiscal", "magnitud", "contable", "esperado_filas", 0, "esperado_suma", LOOKUPVALUE(control_python_grupos[valor_num], control_python_grupos[control], "magnitud", control_python_grupos[clave], "hechos_amortizacion_fiscal[contable]"), "power_bi_filas", 0, "power_bi_suma", SUM(hechos_amortizacion_fiscal[contable]) * 1.0),
+				        ROW("control", "magnitud frente a Python", "tabla", "hechos_amortizacion_fiscal", "magnitud", "fiscal", "esperado_filas", 0, "esperado_suma", LOOKUPVALUE(control_python_grupos[valor_num], control_python_grupos[control], "magnitud", control_python_grupos[clave], "hechos_amortizacion_fiscal[fiscal]"), "power_bi_filas", 0, "power_bi_suma", SUM(hechos_amortizacion_fiscal[fiscal]) * 1.0),
+				        ROW("control", "magnitud frente a Python", "tabla", "dim_activo", "magnitud", "pendiente_1_1_2024", "esperado_filas", 0, "esperado_suma", LOOKUPVALUE(control_python_grupos[valor_num], control_python_grupos[control], "magnitud", control_python_grupos[clave], "dim_activo[pendiente_1_1_2024]"), "power_bi_filas", 0, "power_bi_suma", SUM(dim_activo[pendiente_1_1_2024]) * 1.0),
+				        ROW("control", "magnitud frente a Python", "tabla", "dim_activo", "magnitud", "fiscal_acumulada_1_1_2024", "esperado_filas", 0, "esperado_suma", LOOKUPVALUE(control_python_grupos[valor_num], control_python_grupos[control], "magnitud", control_python_grupos[clave], "dim_activo[fiscal_acumulada_1_1_2024]"), "power_bi_filas", 0, "power_bi_suma", SUM(dim_activo[fiscal_acumulada_1_1_2024]) * 1.0)
+				    )
+				VAR Todo = UNION(Cuadre, Integridad, Grupos)
+				RETURN
+				    ADDCOLUMNS(Todo,
+				        "diferencia_filas", [power_bi_filas] - [esperado_filas],
+				        "diferencia_suma", IF(ISBLANK([esperado_suma]), BLANK(), ROUND([power_bi_suma] - [esperado_suma], 2)),
+				        "estado", IF([power_bi_filas] = [esperado_filas] && (ISBLANK([esperado_suma]) || ROUND([power_bi_suma] - [esperado_suma], 2) = 0), "cuadra", "NO CUADRA"))
+

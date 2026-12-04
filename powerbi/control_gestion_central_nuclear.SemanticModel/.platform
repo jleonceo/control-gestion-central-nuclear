@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "control_gestion_central_nuclear"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "aafb913d-3a5c-40c2-bed1-87e685998ebf"
+  }
+}

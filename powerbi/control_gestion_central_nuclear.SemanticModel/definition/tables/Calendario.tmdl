@@ -1,0 +1,48 @@
+/// Una fila por día del 01/01/2024 al 31/12/2026, con la marca de mes cerrado (24 meses con real). Se lee del Parquet que deja Python, sin pasos.
+table Calendario
+	lineageTag: fb36cca7-1b8e-4557-bca8-153e22cbdb93
+	dataCategory: Time
+
+	column fecha
+		dataType: dateTime
+		isUnique
+		formatString: dd/mm/yyyy
+		lineageTag: 5a549da3-7afa-4af7-8082-82c273677c36
+		summarizeBy: none
+		sourceColumn: fecha
+
+	column anio
+		dataType: int64
+		lineageTag: b6014125-bff2-4fd3-9079-cbff70eee4e3
+		summarizeBy: none
+		sourceColumn: anio
+
+	column mes
+		dataType: int64
+		lineageTag: 15e71a56-2a04-4418-bffd-f3a024c672d2
+		summarizeBy: none
+		sourceColumn: mes
+
+	/// El mes, que el cuadro de mando enseña como «ene 2025» en sus ejes y tablas (revisión del 03/12: 01/01/2025 no cabía).
+	column primer_dia_mes
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: f478c2e8-9c60-440f-954c-6168395015c7
+		summarizeBy: none
+		sourceColumn: primer_dia_mes
+
+	column mes_cerrado
+		dataType: boolean
+		lineageTag: 6ae35e7a-ff23-4bc1-b26e-73c00e41c370
+		summarizeBy: none
+		sourceColumn: mes_cerrado
+
+	partition Calendario = m
+		mode: import
+		source =
+				let
+				    Origen = Parquet.Document(File.Contents(RutaProcesada & "calendario.parquet")),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"fecha", type date}, {"anio", Int64.Type}, {"mes", Int64.Type}, {"primer_dia_mes", type date}, {"mes_cerrado", type logical}})
+				in
+				    Tipos
+

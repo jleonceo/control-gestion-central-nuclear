@@ -1,0 +1,87 @@
+/// Carpeta raíz del repositorio en el equipo de quien abre el modelo, terminada en barra invertida. Es el único valor que hay que cambiar (Transformar datos, Editar parámetros).
+expression CarpetaDatos = "<carpeta del repositorio>\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: aea24491-fbec-4e0f-8475-59815463da6d
+
+	annotation PBI_ResultType = Text
+
+/// Carpeta de los datos tal como llegan (data/raw), dentro de CarpetaDatos. Termina en barra.
+expression RutaRaw = CarpetaDatos & "data\raw\"
+	lineageTag: a01b166c-dd5f-43fd-8840-77504b10879c
+
+/// Carpeta de las tablas de Python (data/processed), dentro de CarpetaDatos: de aquí solo se leen el Calendario y las tablas de control.
+expression RutaProcesada = CarpetaDatos & "data\processed\"
+	lineageTag: 3acd8ba1-84b7-4748-9432-d3244bd114bc
+
+	annotation PBI_ResultType = Text
+
+/// Lee un CSV de data/raw en UTF-8, usa la primera fila como nombres de columna y deja como nulo cada celda vacía (diseño 7.1, pasos 1 y 3). Lo busca dentro de la carpeta, igual que los extractos, para que todo venga de un solo origen y Power BI no pida niveles de privacidad.
+expression LeerCsv =
+		(nombre as text) as table =>
+		let
+		    Carpeta = Folder.Files(RutaRaw),
+		    Fichero = Table.SelectRows(Carpeta, each [Folder Path] = RutaRaw and [Name] = nombre){0}[Content],
+		    Origen = Csv.Document(Fichero, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Cabecera = Table.PromoteHeaders(Origen, [PromoteAllScalars = false]),
+		    VaciosANulo = Table.ReplaceValue(Cabecera, "", null, Replacer.ReplaceValue, Table.ColumnNames(Cabecera))
+		in
+		    VaciosANulo
+	lineageTag: 80eb5452-af81-4803-addc-761440231c94
+
+/// Los 24 extractos de SAP de la carpeta data/raw, sin subcarpetas, juntos en una tabla con el nombre de cada fichero, sus tipos y los vacíos como nulo (diseño 7.1, pasos 1 a 3). No se carga.
+expression extracto_origen =
+		let
+		    Origen = Folder.Files(RutaRaw),
+		    SoloExtractos = Table.SelectRows(Origen, each [Folder Path] = RutaRaw and Text.StartsWith([Name], "extracto_") and [Extension] = ".csv"),
+		    Leidos = Table.AddColumn(SoloExtractos, "Datos", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = false])),
+		    Fichero = Table.SelectColumns(Leidos, {"Name", "Datos"}),
+		    Juntos = Table.ExpandTableColumn(Fichero, "Datos", {"id_apunte", "sociedad", "area_costes", "ejercicio", "periodo", "documento", "posicion", "fecha_contabilizacion", "clase_coste", "centro_coste", "elemento_pep", "proyecto", "activo", "texto", "importe", "moneda", "origen"}),
+		    Renombrado = Table.RenameColumns(Juntos, {{"Name", "fichero"}}),
+		    VaciosANulo = Table.ReplaceValue(Renombrado, "", null, Replacer.ReplaceValue, Table.ColumnNames(Renombrado)),
+		    Tipos = Table.TransformColumnTypes(VaciosANulo, {{"id_apunte", Int64.Type}, {"sociedad", type text}, {"area_costes", type text}, {"ejercicio", Int64.Type}, {"periodo", Int64.Type}, {"documento", type text}, {"posicion", Int64.Type}, {"fecha_contabilizacion", type date}, {"clase_coste", type text}, {"centro_coste", type text}, {"elemento_pep", type text}, {"proyecto", type text}, {"activo", type text}, {"texto", type text}, {"importe", Currency.Type}, {"moneda", type text}, {"origen", type text}, {"fichero", type text}}, "en-US")
+		in
+		    Tipos
+	lineageTag: 71e6a2ba-0ca9-4648-9254-8b8d9b67c47b
+
+/// Las liquidaciones (CL20) de los documentos que tienen un apunte de mantenimiento en parada (CL11), con su documento y su elemento (diseño D5, cruce 5). No se carga.
+expression liquidaciones_cl11 =
+		let
+		    DocumentosCL11 = List.Distinct(Table.SelectRows(extracto_origen, each [clase_coste] = "CL11")[documento]),
+		    Liquidaciones = Table.SelectRows(extracto_origen, each [clase_coste] = "CL20" and List.Contains(DocumentosCL11, [documento])),
+		    DocumentoYElemento = Table.SelectColumns(Liquidaciones, {"documento", "elemento_pep"})
+		in
+		    DocumentoYElemento
+	lineageTag: 7f6d7cdf-6a46-48f3-9398-0fdabe55adf3
+
+/// El árbol de centros: raíz, nodos y centros. Se usa para aplanar dim_centro_coste (D1); no se carga.
+expression jerarquia_centros =
+		let
+		    Origen = LeerCsv("jerarquia_centros.csv"),
+		    Tipos = Table.TransformColumnTypes(Origen, {{"nodo", type text}, {"nodo_padre", type text}, {"nombre", type text}, {"tipo", type text}})
+		in
+		    Tipos
+	lineageTag: 342dd49a-6344-42a7-80b4-c57792f94cac
+
+/// Los cinco proyectos. Se usan dentro de dim_elemento_pep (D2) y para el año del presupuesto de proyectos (D7); no se carga.
+expression proyectos =
+		let
+		    Origen = LeerCsv("proyectos.csv"),
+		    Tipos = Table.TransformColumnTypes(Origen, {{"proyecto", type text}, {"nombre", type text}, {"tipo", type text}, {"estado", type text}, {"fecha_liberacion", type date}, {"fecha_fin", type date}, {"presupuesto", Currency.Type}}, "en-US")
+		in
+		    Tipos
+	lineageTag: d7ea1f2e-a0fd-4765-9714-6be8a6360d62
+
+/// Los doce nombres de mes de la plantilla del presupuesto con su número (diseño 7.1, paso 5).
+expression NumeroDelMes =
+		let
+		    Lista = {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"},
+		    Tabla = Table.FromColumns({Lista, {1..12}}, {"mes_texto", "numero_mes"})
+		in
+		    Tabla
+	lineageTag: 308d4345-0741-4e9e-a76c-4437b5b9fa10
+
+/// Carpeta de los informes de Python (informes/), dentro de CarpetaDatos. Termina en barra. De aquí solo se lee indicadores.json, para compararlo con las medidas.
+expression RutaInformes = CarpetaDatos & "informes\"
+	lineageTag: 750c5bb7-ebb7-4687-866b-beca93330fbc
+
+	annotation PBI_ResultType = Text
+

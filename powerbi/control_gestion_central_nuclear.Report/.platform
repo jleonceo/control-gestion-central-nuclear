@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "control_gestion_central_nuclear"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e12ae730-2931-436a-8271-c9171599b548"
+  }
+}

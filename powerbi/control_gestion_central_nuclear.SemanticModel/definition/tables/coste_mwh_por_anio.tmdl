@@ -1,0 +1,68 @@
+/// Una fila por año con meses cerrados: los MWh brutos de esos meses y el gasto de los centros, entero y por componente del coste por MWh, más Enresa (CL01). Las medidas de la pregunta 5 dividen el gasto entre los MWh: cociente de totales, nunca media de los meses (reglas de negocio §6).
+table coste_mwh_por_anio
+	lineageTag: f4d1b87d-1cf8-4d37-b245-7b1245f4a12a
+
+	column anio
+		lineageTag: 19f17d4a-f58d-4b1e-89ac-bbe28f7def59
+		isNameInferred
+		sourceColumn: [anio]
+
+	column mwh
+		lineageTag: d8bb8ec2-3179-45a8-9915-b3593a348865
+		isNameInferred
+		sourceColumn: [mwh]
+
+	column gasto
+		lineageTag: c925f782-56a2-4f8c-ae20-5f3b3f89cef7
+		isNameInferred
+		sourceColumn: [gasto]
+
+	column amortizacion
+		lineageTag: ed8a59f4-64b1-4cb2-b535-1ccd999d2534
+		isNameInferred
+		sourceColumn: [amortizacion]
+
+	column combustible
+		lineageTag: d028db06-4365-45c1-8b95-28f4ab092320
+		isNameInferred
+		sourceColumn: [combustible]
+
+	column operacion_mantenimiento
+		lineageTag: 1f72a74e-7e4e-4566-8a82-b11d9dbb6c46
+		isNameInferred
+		sourceColumn: [operacion_mantenimiento]
+
+	column tributos
+		lineageTag: 7c8ef9d3-08cd-44c8-8a54-847f85c85729
+		isNameInferred
+		sourceColumn: [tributos]
+
+	column enresa
+		lineageTag: 99022960-912a-4f98-ad90-ed73f7da740f
+		isNameInferred
+		sourceColumn: [enresa]
+
+	column sin_componente
+		lineageTag: b0e5dcaa-551a-4e14-b593-6374ae234bbd
+		isNameInferred
+		sourceColumn: [sin_componente]
+
+	partition coste_mwh_por_anio = calculated
+		mode: import
+		source =
+				VAR Cerrados = CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS())
+				VAR Oper = FILTER(CALCULATETABLE(hechos_operacion, REMOVEFILTERS()), (EOMONTH(hechos_operacion[mes], -1) + 1) IN Cerrados)
+				VAR Ext = ADDCOLUMNS(FILTER(CALCULATETABLE(hechos_extracto, REMOVEFILTERS()), NOT ISBLANK(hechos_extracto[centro_coste]) && (EOMONTH(hechos_extracto[fecha_contabilizacion], -1) + 1) IN Cerrados), "@anio", YEAR(hechos_extracto[fecha_contabilizacion]), "@comp", RELATED(dim_clase_coste[componente_mwh]))
+				VAR Anios = DISTINCT(SELECTCOLUMNS(Cerrados, "anio", YEAR(Calendario[primer_dia_mes])))
+				// Los importes pasan a DOUBLE: con el tipo moneda, el cociente entre MWh se quedaría en cuatro decimales
+				RETURN
+				    ADDCOLUMNS(Anios,
+				        "mwh", VAR y = [anio] RETURN CONVERT(SUMX(FILTER(Oper, YEAR(hechos_operacion[mes]) = y), hechos_operacion[mwh_brutos]), DOUBLE),
+				        "gasto", VAR y = [anio] RETURN CONVERT(SUMX(FILTER(Ext, [@anio] = y), hechos_extracto[importe]) + 0, DOUBLE),
+				        "amortizacion", VAR y = [anio] RETURN CONVERT(SUMX(FILTER(Ext, [@anio] = y && [@comp] = "amortizacion"), hechos_extracto[importe]) + 0, DOUBLE),
+				        "combustible", VAR y = [anio] RETURN CONVERT(SUMX(FILTER(Ext, [@anio] = y && [@comp] = "combustible"), hechos_extracto[importe]) + 0, DOUBLE),
+				        "operacion_mantenimiento", VAR y = [anio] RETURN CONVERT(SUMX(FILTER(Ext, [@anio] = y && [@comp] = "operacion_mantenimiento"), hechos_extracto[importe]) + 0, DOUBLE),
+				        "tributos", VAR y = [anio] RETURN CONVERT(SUMX(FILTER(Ext, [@anio] = y && [@comp] = "tributos"), hechos_extracto[importe]) + 0, DOUBLE),
+				        "enresa", VAR y = [anio] RETURN CONVERT(SUMX(FILTER(Ext, [@anio] = y && hechos_extracto[clase_coste] = "CL01"), hechos_extracto[importe]) + 0, DOUBLE),
+				        "sin_componente", VAR y = [anio] RETURN COUNTROWS(FILTER(Ext, [@anio] = y && ISBLANK([@comp]))) + 0)
+

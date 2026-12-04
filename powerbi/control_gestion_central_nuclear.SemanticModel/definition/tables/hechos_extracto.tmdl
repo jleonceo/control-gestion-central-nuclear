@@ -1,0 +1,127 @@
+/// Una fila por apunte de SAP (911), de los 24 extractos mensuales. Sin la columna proyecto (D4); con elemento_pep_liquidado en los apuntes de mantenimiento en parada (D5, cruce 5).
+table hechos_extracto
+	lineageTag: 89014682-67a0-4c35-94d8-cce7a5e1096e
+
+	column id_apunte
+		dataType: int64
+		lineageTag: 000caac1-515b-44c1-9101-aeda7703e47a
+		summarizeBy: none
+		sourceColumn: id_apunte
+
+	column sociedad
+		dataType: string
+		lineageTag: 1c92ff13-5f75-43c9-a2c7-2f7272834cab
+		summarizeBy: none
+		sourceColumn: sociedad
+
+	column area_costes
+		dataType: string
+		lineageTag: 9467e667-a5f4-4e7f-a78e-68c10de30de8
+		summarizeBy: none
+		sourceColumn: area_costes
+
+	column ejercicio
+		dataType: int64
+		lineageTag: 66e25494-eaa6-4dda-b82f-a75c005a939d
+		summarizeBy: none
+		sourceColumn: ejercicio
+
+	column periodo
+		dataType: int64
+		lineageTag: 478b6900-ca5c-41e6-a24e-d25305064e55
+		summarizeBy: none
+		sourceColumn: periodo
+
+	column documento
+		dataType: string
+		lineageTag: 7cb45ff6-1d58-4d27-a990-1e1fe23e1c3f
+		summarizeBy: none
+		sourceColumn: documento
+
+	column posicion
+		dataType: int64
+		lineageTag: 4b1629d1-5722-4da3-b984-3660343d1f56
+		summarizeBy: none
+		sourceColumn: posicion
+
+	column fecha_contabilizacion
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 0405555b-94fe-4f61-bac1-e648858da03c
+		summarizeBy: none
+		sourceColumn: fecha_contabilizacion
+
+	column clase_coste
+		dataType: string
+		lineageTag: 1dda01cb-2535-4966-8174-8b8b7c72e3f6
+		summarizeBy: none
+		sourceColumn: clase_coste
+
+	column centro_coste
+		dataType: string
+		lineageTag: cc022659-1a9c-4488-a956-ec9224db8098
+		summarizeBy: none
+		sourceColumn: centro_coste
+
+	column elemento_pep
+		dataType: string
+		lineageTag: 1a8e4f5c-f54c-4537-b2cc-3c6f28ab75ee
+		summarizeBy: none
+		sourceColumn: elemento_pep
+
+	column activo
+		dataType: string
+		lineageTag: 952cb7fd-2898-44f5-9ea2-0d50c78fe265
+		summarizeBy: none
+		sourceColumn: activo
+
+	column texto
+		dataType: string
+		lineageTag: 56dc6ba1-b793-416b-a12b-895974ad1adb
+		summarizeBy: none
+		sourceColumn: texto
+
+	column importe
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: c40cc2ff-6c52-4aa7-8ea0-699749d1a9d5
+		summarizeBy: sum
+		sourceColumn: importe
+
+	column moneda
+		dataType: string
+		lineageTag: eda5e20a-3527-4068-883d-169c95d39228
+		summarizeBy: none
+		sourceColumn: moneda
+
+	column origen
+		dataType: string
+		lineageTag: e241c109-0218-4d7a-be43-5535ad8bf183
+		summarizeBy: none
+		sourceColumn: origen
+
+	column fichero
+		dataType: string
+		lineageTag: 4e9858ed-55a1-4faf-9d4a-bfd18a189f9d
+		summarizeBy: none
+		sourceColumn: fichero
+
+	column elemento_pep_liquidado
+		dataType: string
+		lineageTag: f7510694-7895-4139-9177-c2e63aa2492e
+		summarizeBy: none
+		sourceColumn: elemento_pep_liquidado
+
+	partition hechos_extracto = m
+		mode: import
+		source =
+				let
+				    Origen = extracto_origen,
+				    SinProyecto = Table.RemoveColumns(Origen, {"proyecto"}),
+				    ConLiquidacion = Table.NestedJoin(SinProyecto, {"documento"}, liquidaciones_cl11, {"documento"}, "Liquidacion", JoinKind.LeftOuter),
+				    ElementoDeLaLiquidacion = Table.ExpandTableColumn(ConLiquidacion, "Liquidacion", {"elemento_pep"}, {"elemento_de_la_liquidacion"}),
+				    SoloEnCL11 = Table.AddColumn(ElementoDeLaLiquidacion, "elemento_pep_liquidado", each if [clase_coste] = "CL11" then [elemento_de_la_liquidacion] else null, type text),
+				    Final = Table.RemoveColumns(SoloEnCL11, {"elemento_de_la_liquidacion"})
+				in
+				    Final
+

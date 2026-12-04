@@ -1,0 +1,58 @@
+/// Una fila por mes (24): producción, días de parada y precio. factor_carga y precio_eur_mwh son niveles: no se suman.
+table hechos_operacion
+	lineageTag: be11f117-b9c1-477e-b16c-1093c2ae1b7b
+
+	column mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 21b170b0-5a41-4fa9-8eef-fff5b40c0281
+		summarizeBy: none
+		sourceColumn: mes
+
+	column dias_parada
+		dataType: int64
+		lineageTag: 0075f867-0107-4c5c-b90a-28cb5ebe086e
+		summarizeBy: sum
+		sourceColumn: dias_parada
+
+	column horas_disponibles
+		dataType: int64
+		lineageTag: 69f93517-a1c5-4c8d-92b9-313d25781740
+		summarizeBy: sum
+		sourceColumn: horas_disponibles
+
+	column factor_carga
+		dataType: double
+		lineageTag: 5173e23b-f050-41a7-b6ec-5f62792ab9cb
+		summarizeBy: none
+		sourceColumn: factor_carga
+
+	column mwh_brutos
+		dataType: double
+		formatString: #,0.000
+		lineageTag: 2daf72be-e730-4411-827e-b82ea6becbd6
+		summarizeBy: sum
+		sourceColumn: mwh_brutos
+
+	column precio_eur_mwh
+		dataType: double
+		lineageTag: 4ebaad5e-8c39-4bcb-9e89-4e743a740303
+		summarizeBy: none
+		sourceColumn: precio_eur_mwh
+
+	column valor_energia
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 9f84dd69-3668-40ca-92b3-04d02ee5a0f0
+		summarizeBy: sum
+		sourceColumn: valor_energia
+
+	partition hechos_operacion = m
+		mode: import
+		source =
+				let
+				    Origen = LeerCsv("operacion_mensual.csv"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"mes", type date}, {"dias_parada", Int64.Type}, {"horas_disponibles", Int64.Type}, {"factor_carga", type number}, {"mwh_brutos", type number}, {"precio_eur_mwh", type number}, {"valor_energia", Currency.Type}}, "en-US")
+				in
+				    Tipos
+

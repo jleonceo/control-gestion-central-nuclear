@@ -1,0 +1,72 @@
+/// Segunda vía por grupo: lo que dejó Python en data/processed, leído de sus Parquet. Sumas del extracto por clase, centro y mes; de los presupuestos por escenario o elemento y mes; el valor de cada columna que crea la transformación, clave a clave; las magnitudes que control_python no suma. La tabla comprobaciones lo compara con Power BI.
+table control_python_grupos
+	lineageTag: b00a68f0-1656-4fc2-abb4-544fdcf937a6
+
+	column control
+		dataType: string
+		lineageTag: f16ba0a5-2a51-4341-9220-08f62f8b5c2d
+		summarizeBy: none
+		sourceColumn: control
+
+	column clave
+		dataType: string
+		lineageTag: 03813c24-8e16-44be-8869-726c92556818
+		summarizeBy: none
+		sourceColumn: clave
+
+	column valor_num
+		dataType: double
+		lineageTag: eb15f8de-6e14-449e-8fb8-7abb78113c92
+		summarizeBy: none
+		sourceColumn: valor_num
+
+	column valor_txt
+		dataType: string
+		lineageTag: d205cc4f-5660-4db6-b7bf-f6bfc29017da
+		summarizeBy: none
+		sourceColumn: valor_txt
+
+	partition control_python_grupos = m
+		mode: import
+		source =
+				let
+				    Leer = (n as text) as table => Parquet.Document(File.Contents(RutaProcesada & n & ".parquet")),
+				    Mes = (d) => Date.ToText(Date.From(d), "yyyy-MM"),
+				    Grupo = (t as table, claveFn as function, valorCol as text, nombre as text) as table =>
+				        let
+				            C = Table.AddColumn(t, "clave", claveFn, type text),
+				            G = Table.Group(C, {"clave"}, {{"valor_num", each List.Sum(Table.Column(_, valorCol)), type number}}),
+				            N = Table.AddColumn(G, "control", each nombre, type text)
+				        in
+				            Table.AddColumn(N, "valor_txt", each null, type text),
+				    Txt = (t as table, claveFn as function, valorFn as function, nombre as text) as table =>
+				        Table.FromRecords(List.Transform(Table.ToRecords(t), each [control = nombre, clave = claveFn(_), valor_num = null, valor_txt = valorFn(_)])),
+				    Mag = (t as table, col as text, nombre as text) as table =>
+				        #table({"control", "clave", "valor_num", "valor_txt"}, {{"magnitud", nombre, List.Sum(Table.Column(t, col)), null}}),
+				    Ext = Leer("hechos_extracto"),
+				    Pg = Leer("hechos_presupuesto_gasto"),
+				    Pp = Leer("hechos_presupuesto_proyectos"),
+				    Op = Leer("hechos_operacion"),
+				    Fi = Leer("hechos_amortizacion_fiscal"),
+				    Ac = Leer("dim_activo"),
+				    G1 = Grupo(Ext, each [clase_coste], "importe", "extracto por clase"),
+				    G2 = Grupo(Ext, each if [centro_coste] = null then "(vacío)" else [centro_coste], "importe", "extracto por centro"),
+				    G3 = Grupo(Ext, each Mes([fecha_contabilizacion]), "importe", "extracto por mes"),
+				    G4 = Grupo(Pg, each [escenario] & "|" & Mes([fecha_mes]), "importe", "presupuesto de gasto por escenario y mes"),
+				    G5 = Grupo(Pp, each [elemento_pep] & "|" & Mes([fecha_mes]), "importe", "presupuesto de proyectos por elemento y mes"),
+				    C1 = Txt(Leer("dim_clase_coste"), each [clase_coste], each if [componente_mwh] = null then "" else [componente_mwh], "componente del coste por MWh de cada clase"),
+				    C2 = Txt(Leer("dim_centro_coste"), each [centro_coste], each [nodo] & "|" & [raiz], "nodo y raíz de cada centro"),
+				    C3 = Txt(Ext, each Text.From([id_apunte]), each if [elemento_pep_liquidado] = null then "" else [elemento_pep_liquidado], "elemento liquidado de cada apunte"),
+				    M = Table.Combine({
+				        Mag(Op, "dias_parada", "hechos_operacion[dias_parada]"),
+				        Mag(Op, "horas_disponibles", "hechos_operacion[horas_disponibles]"),
+				        Mag(Op, "valor_energia", "hechos_operacion[valor_energia]"),
+				        Mag(Fi, "contable", "hechos_amortizacion_fiscal[contable]"),
+				        Mag(Fi, "fiscal", "hechos_amortizacion_fiscal[fiscal]"),
+				        Mag(Ac, "pendiente_1_1_2024", "dim_activo[pendiente_1_1_2024]"),
+				        Mag(Ac, "fiscal_acumulada_1_1_2024", "dim_activo[fiscal_acumulada_1_1_2024]")}),
+				    Todo = Table.Combine(List.Transform({G1, G2, G3, G4, G5, C1, C2, C3, M}, each Table.SelectColumns(_, {"control", "clave", "valor_num", "valor_txt"}))),
+				    Tipos = Table.TransformColumnTypes(Todo, {{"control", type text}, {"clave", type text}, {"valor_num", type number}, {"valor_txt", type text}})
+				in
+				    Tipos
+
