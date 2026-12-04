@@ -128,7 +128,7 @@ Central Nuclear Meridiana   (raíz)             Recarga de 2024              (pr
   **elementos PEP**, que en SAP son las partes de un proyecto, cada una con su presupuesto y su receptor. Al cerrar el
   proyecto, la liquidación pasa su coste al receptor: el mantenimiento en parada va al centro Mantenimiento como
   gasto del año; la inspección y la inversión van a activo en curso, que se amortiza después.
-- **Cada apunte va a un solo objeto**: un centro o un elemento de proyecto, nunca a los dos.
+- **Cada apunte va a un solo objeto**: un centro o un elemento de proyecto.
 
 El gasto se agrupa además en 17 partidas, las clases de coste de SAP. Una de las más grandes es la prestación a
 **Enresa**, la empresa pública que gestiona los residuos radiactivos y el desmantelamiento de las centrales: cada
@@ -239,7 +239,7 @@ dimensión a los hechos. Todas están activas.
 | `hechos_amortizacion_fiscal` | `dim_activo` | `activo` → `activo` |
 | `hechos_amortizacion_fiscal` | `Calendario` | `fecha_ejercicio` → `fecha` |
 
-Un apunte va a un centro o a un elemento de proyecto, nunca a los dos. Por eso 110 apuntes llegan sin centro, 829 sin
+Cada apunte va a un solo objeto, un centro o un elemento de proyecto. Por eso 110 apuntes llegan sin centro, 829 sin
 elemento y 801 sin activo. Power BI los une con la fila en blanco que añade a la dimensión; la medida del gasto solo
 suma los apuntes con centro.
 
