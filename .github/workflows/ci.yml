@@ -1,14 +1,25 @@
 name: ci
 
-# Rehace la cadena del cierre de un mes (scripts 01, 02, 03, 04, 06 y 11) desde data/raw/ y comprueba que sus salidas
-# son las que trae el repositorio: las tablas de data/processed/ y el cuadro de mando en HTML byte a byte, y los
-# informes en Markdown línea a línea. Solo se perdonan las líneas que llevan la hora de la ejecución, escritas
-# completas para que cualquier otro cambio en ellas salga en rojo. Los JSON no se comparan: llevan además la duración
-# de cada paso, que cambia en cada ejecución, y sus cifras ya están en los informes en Markdown.
-# Después pasa las pruebas de los scripts 01 a 06, 08, 09 y 10, la del entorno, la de la fecha de cierre y el ensayo
-# del cierre de noviembre. Corre en Windows porque es donde se comprobaron.
-# Fuera quedan la prueba del 07, que necesita LibreOffice para recalcular el Excel, y la del 11, que hace capturas con
-# un navegador sin ventana. Los scripts 07 (LibreOffice) y 08 (Edge, para el PDF) tampoco se ejecutan aquí.
+# Rehace la cadena del cierre de un mes desde data/raw/ y comprueba que sus salidas son las que trae el repositorio.
+# La cadena: los scripts 01, 02, 03, 04, 06, 08, 09, 11 y 12, con -W error. Son el ciclo del cierre, los dos informes
+# (ejecutivo y final) y el diccionario de las medidas de Power BI, que se escribe leyendo el modelo sin abrir Power BI.
+#
+# Cómo se comparan las salidas:
+# - Las tablas de data/processed/, los HTML, el CSV de los gráficos y los Markdown, con git diff. Solo se perdonan las
+#   líneas que dicen cuándo se ejecutó, escritas completas para que cualquier otro cambio en ellas salga en rojo. El
+#   filtro no lleva la versión de Python ni la fecha de los datos: las dos van como patrón genérico.
+# - Los JSON, campo a campo, quitando antes solo dos campos, con su nombre: fecha_ejecucion (cuándo se ejecutó) y
+#   segundos (cuánto tardó). Cualquier otro cambio sale en rojo.
+# - Un fichero nuevo que no esté en el repositorio también sale en rojo.
+#
+# Después pasa las pruebas de los scripts 01 a 06, 08, 09, 10 y 12, la del entorno, la de la fecha de cierre, el
+# ensayo del cierre de noviembre y el del cierre de enero de 2026. Corre en Windows porque es donde se comprobaron.
+#
+# Fuera queda lo que necesita LibreOffice, un navegador o Power BI:
+# - el script 07 y su prueba, que recalculan el Excel del presupuesto con LibreOffice;
+# - el script 10, que trabaja sobre el modelo de Power BI, y la prueba del 11, que hace capturas con un navegador;
+# - el PDF del informe ejecutivo. El script 08 lo imprime con el Edge que trae el equipo de GitHub, porque sus propias
+#   comprobaciones leen ese PDF, pero el PDF no se compara: lleva dentro la fecha en que se imprimió.
 
 on:
   push:
@@ -27,21 +38,57 @@ jobs:
         with:
           environment-file: environment_congelado.yml
           activate-environment: control_gestion_central_nuclear
-      - name: Rehacer la cadena del cierre
+      - name: Rehacer la cadena del cierre, los dos informes y el diccionario de las medidas
         env:
           PYTHONUTF8: "1"
         run: |
-          for s in scripts/01_diccionario_datos.py scripts/02_calidad_datos.py scripts/03_modelado_datos.py \
-                   scripts/04_transformacion_datos.py scripts/06_indicadores.py scripts/11_cuadro_de_mando_html.py; do
-            echo "== $s"; python -W error $s
+          for s in 01_diccionario_datos 02_calidad_datos 03_modelado_datos 04_transformacion_datos 06_indicadores \
+                   08_informe_ejecutivo 09_informe_final 11_cuadro_de_mando_html 12_diccionario_medidas; do
+            echo "== $s"; python -W error scripts/$s.py
           done
-      - name: Comparar las salidas con las del repositorio
+      - name: Comparar las salidas con las del repositorio, salvo los JSON
         run: |
           T='[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}'
-          HORA="^((Datos al 31/12/2025\. )?Generado por \`scripts/0[136]_[a-z_]+\.py\` el $T( a partir de .*|\. Estado: OK\.)|- Fecha de (comprobación|ejecución): $T[.;] [Ff]echa de los datos: 2025-12-31\.|- Ejecución: $T, Python 3\.13\.15 y pandas 3\.0\.6\.)\$"
-          git status --short
-          git diff --stat -I"$HORA" -- data/processed informes/cuadro_de_mando.html '*.md'
-          git diff --exit-code --quiet -I"$HORA" -- data/processed informes/cuadro_de_mando.html '*.md'
+          D='[0-9]{4}-[0-9]{2}-[0-9]{2}'
+          V='[0-9]+(\.[0-9]+)*'
+          HORA="^((Datos al [0-9]{2}/[0-9]{2}/[0-9]{4}\. )?Generado por \`scripts/0[136]_[a-z_]+\.py\` el $T( a partir de .*|\. Estado: OK\.)|- Fecha de (comprobación|ejecución): $T[.;] [Ff]echa de los datos: $D\.|- Ejecución: $T, Python $V y pandas $V\.|estado: generado por scripts/12_diccionario_medidas\.py el $D desde el modelo; no se edita a mano|fecha_documento: $D)\$"
+          git status --short --untracked-files=all
+          if git status --porcelain --untracked-files=all | grep '^??'; then
+            echo "Ficheros nuevos que no están en el repositorio"; exit 1
+          fi
+          git diff --stat -I"$HORA" -- . ':(exclude)*.json' ':(exclude)informes/informe_ejecutivo.pdf'
+          git diff --exit-code -I"$HORA" -- . ':(exclude)*.json' ':(exclude)informes/informe_ejecutivo.pdf'
+      - name: Comparar los JSON sin la fecha ni la duración de la ejecución
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          python -W error - <<'FIN'
+          import json
+          import subprocess
+          import sys
+
+          QUITAR = {"fecha_ejecucion", "segundos"}
+
+          def limpio(x):
+              """El JSON sin los campos de QUITAR, a cualquier profundidad."""
+              if isinstance(x, dict):
+                  return {k: limpio(v) for k, v in x.items() if k not in QUITAR}
+              if isinstance(x, list):
+                  return [limpio(v) for v in x]
+              return x
+
+          git = lambda *a: subprocess.run(["git", *a], capture_output=True, check=True).stdout.decode("utf-8")
+          distintos = []
+          for f in git("ls-files", "*.json").split("\n"):
+              if not f:
+                  continue
+              with open(f, encoding="utf-8") as h:
+                  nuevo = json.load(h)
+              if limpio(nuevo) != limpio(json.loads(git("show", f"HEAD:{f}"))):
+                  distintos.append(f)
+          print("JSON distintos del repositorio:", distintos or "ninguno")
+          sys.exit(1 if distintos else 0)
+          FIN
       - name: Pruebas
         env:
           PYTHONUTF8: "1"
@@ -50,7 +97,8 @@ jobs:
                    tests/probar_03_modelado_datos.py "tests/probar_04_transformacion_datos.py --datos" \
                    "tests/probar_05_analisis_exploratorio.py --datos" "tests/probar_06_indicadores.py --datos" \
                    "tests/probar_08_informe_ejecutivo.py --datos" "tests/probar_09_informe_final.py --datos" \
-                   "tests/probar_10_cuadro_de_mando.py --datos" tests/probar_entorno_del_caso.py \
-                   tests/probar_fecha_cierre.py tests/probar_cierre_simulado.py; do
+                   "tests/probar_10_cuadro_de_mando.py --datos" tests/probar_12_diccionario_medidas.py \
+                   tests/probar_entorno_del_caso.py tests/probar_fecha_cierre.py tests/probar_cierre_simulado.py \
+                   tests/probar_cierre_enero_2026.py; do
             echo "== $t"; python -W error $t
           done
