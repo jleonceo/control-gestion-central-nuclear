@@ -4,7 +4,7 @@ estado: versión 2 del 03/12/2026, con las diez correcciones de los dos lectores
 fuente: informes/indicadores.json (datos a 31/12/2025, ejecución del 03/12/2026); informes/presupuesto_2026.xlsx y su JSON; ficha del caso, apartados 1, 4 y 6; reglas de negocio 1.9 (R1, R5, R6 y R10)
 ---
 
-# El presupuesto de 2026 necesita 3,4 millones más que la plantilla del presupuesto, sobre todo por el mantenimiento ordinario
+# El presupuesto de 2026 necesita 3,4 millones más que la plantilla del presupuesto sobre todo por el mantenimiento ordinario
 
 Informe para el equipo directivo · datos de enero de 2024 a diciembre de 2025 · cierre de diciembre de 2025 · situación a 31/12/2025
 

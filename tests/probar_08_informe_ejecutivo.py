@@ -178,6 +178,10 @@ def parte_b():
     comprobar("toda la diferencia con el base es amortización" in html, "B12 el anexo dice que la prórroga solo mueve la amortización")
     comprobar(sal["paginas"] <= 3 and sal["pagina_del_anexo"] == 3, f"B8 páginas: {sal['paginas']}, anexo en {sal['pagina_del_anexo']}")
     comprobar(all(v <= sal["topes"][k] for k, v in sal["palabras"].items()), f"B9 palabras dentro de sus topes: {sal['palabras']}")
+    # B13 · Ningún título lleva una coma que lo parta en dos: lo bloquea la puerta de salida de texto
+    titulos = [re.sub(r"<[^>]+>", "", t).strip() for t in re.findall(r"<h[1-4][^>]*>(.*?)</h[1-4]>", html, re.S)]
+    partidos = [t for t in titulos if ", " in t]
+    comprobar(titulos and not partidos, f"B13 ningún título partido por una coma: {partidos}")
 
 
 if __name__ == "__main__":

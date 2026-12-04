@@ -3,7 +3,7 @@
   "version_metodo": "20/11/2026",
   "script": "scripts/04_transformacion_datos.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T12:49:45",
+  "fecha_ejecucion": "2026-12-04T13:29:14",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6",
@@ -391,7 +391,7 @@
     },
     {
       "id": "T-03",
-      "transformacion": "Los presupuestos, de un mes por columna a un mes por fila",
+      "transformacion": "Los presupuestos pasan a un mes por fila",
       "columnas": [
         "hechos_presupuesto_gasto",
         "hechos_presupuesto_proyectos"
@@ -404,7 +404,7 @@
     },
     {
       "id": "T-04",
-      "transformacion": "La operación, la tabla fiscal y el Calendario",
+      "transformacion": "La operación y la tabla fiscal junto al Calendario",
       "columnas": [
         "hechos_operacion",
         "hechos_amortizacion_fiscal",
@@ -1258,16 +1258,16 @@
     "los importes se guardan en euros como número decimal; sus sumas se hacen en céntimos enteros"
   ],
   "segundos": {
-    "lectura": 0.129,
-    "tipos": 0.039,
-    "dimensiones": 0.032,
+    "lectura": 0.151,
+    "tipos": 0.046,
+    "dimensiones": 0.029,
     "presupuestos": 0.036,
-    "extracto": 0.022,
+    "extracto": 0.018,
     "operacion_fiscal_calendario": 0.005,
-    "cifras_y_validaciones": 0.04,
-    "guardar": 0.049,
+    "cifras_y_validaciones": 0.049,
+    "guardar": 0.024,
     "registro": 0.001,
-    "total": 0.353
+    "total": 0.359
   },
   "tipos_diccionario": {
     "iguales": true,

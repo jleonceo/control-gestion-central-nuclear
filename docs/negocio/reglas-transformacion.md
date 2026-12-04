@@ -83,7 +83,7 @@ por el equipo de análisis el 01/12/2026:
   4900000699 y 4900000739 con REC2025-MANT;
 - 801 apuntes a centros, que suman 897.806.169,17 €.
 
-### 3. Los presupuestos, de un mes por columna a un mes por fila
+### 3. Los presupuestos pasan a un mes por fila
 
 Dos tablas nuevas. Las doce columnas de mes, de `ene` a `dic`, pasan a dos: el mes y su importe. Todo lo que no es
 clave pasa a filas, como hace en Power Query «Anular dinamización de otras columnas» (diseño D10). Si llega una columna

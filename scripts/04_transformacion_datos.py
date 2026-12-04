@@ -165,10 +165,10 @@ TRANSFORMACIONES = {
     "extracto": {"id": "T-02", "titulo": "El extracto de los 24 meses en una tabla",
                  "regla": "reglas de transformación §2; diseño D4, D5 y §7.1, pasos 1 a 4; cruce 5",
                  "tablas": ["hechos_extracto"]},
-    "presupuestos": {"id": "T-03", "titulo": "Los presupuestos, de un mes por columna a un mes por fila",
+    "presupuestos": {"id": "T-03", "titulo": "Los presupuestos pasan a un mes por fila",
                      "regla": "reglas de transformación §3; diseño D3, D7, D10 y §7.1, paso 5; cruce 4",
                      "tablas": ["hechos_presupuesto_gasto", "hechos_presupuesto_proyectos"]},
-    "operacion_fiscal_calendario": {"id": "T-04", "titulo": "La operación, la tabla fiscal y el Calendario",
+    "operacion_fiscal_calendario": {"id": "T-04", "titulo": "La operación y la tabla fiscal junto al Calendario",
                                     "regla": "reglas de transformación §4 y §5; diseño D6, §6 y §7.1, pasos 6 y 8",
                                     "tablas": ["hechos_operacion", "hechos_amortizacion_fiscal", "calendario"]},
 }

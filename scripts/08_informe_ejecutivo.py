@@ -288,7 +288,7 @@ def apartados(j, P, pres):
     A = {}
     A["titulo"] = (
         f"<h1>El presupuesto de {anio + 1} necesita {g.numero(dif / 1e6, 1)} millones más que la plantilla del "
-        "presupuesto, sobre todo por el mantenimiento ordinario</h1>"
+        "presupuesto sobre todo por el mantenimiento ordinario</h1>"
         f"<p>Informe para el equipo directivo · datos de {periodo} · cierre de {cierre} · situación a {situacion}</p>")
     A["resumen"] = (
         "<h2>Resumen ejecutivo</h2><ul>"

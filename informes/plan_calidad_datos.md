@@ -163,7 +163,7 @@ Dos valores parecen un código y no lo son. La validez de los centros hasta el 3
 los días de parada, presente en 20 de los 24 meses, significa que ese mes no hubo parada. El script los señalará como
 candidatos por su regla y dirá que la documentación los explica.
 
-## 7. Las reglas que ya deciden, con lo que mirará cada una
+## 7. Las reglas que ya deciden y lo que mirará cada una
 
 Estas reglas se comprueban en los datos; no se aplican ni se preguntan.
 
@@ -293,7 +293,7 @@ las reglas de negocio por la cascada del caso y se comprueba en la ejecución si
 - Si el factor de carga de junio de 2025 es bueno no se puede saber con los datos.
 - Las cifras de este plan son de los datos tal como llegan.
 
-## Lo que se puede decidir ya
+## Siguiente paso
 
 - Dar el visto bueno al plan o acotarlo.
 - Elegir el umbral de columna casi vacía entre las dos lecturas del apartado 11.

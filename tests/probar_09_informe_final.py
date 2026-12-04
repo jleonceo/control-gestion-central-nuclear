@@ -192,6 +192,10 @@ def parte_b():
     # imputa, a su proyecto (revisión final del 04/12/2026)
     comprobar("Esa parte no se imputa a nadie, salvo la de los días de más de la recarga, que va a su proyecto." in html,
               "B15 la página 4 dice que el volumen de los días de más de la recarga va a su proyecto")
+    # B16 · Ningún título lleva una coma que lo parta en dos: lo bloquea la puerta de salida de texto
+    titulos = [html_mod.unescape(re.sub(r"<[^>]+>", "", t)).strip() for t in re.findall(r"<h[1-4][^>]*>(.*?)</h[1-4]>", crudo, re.S)]
+    partidos = [t for t in titulos if ", " in t]
+    comprobar(titulos and not partidos, f"B16 ningún título partido por una coma: {partidos}")
 
 
 if __name__ == "__main__":

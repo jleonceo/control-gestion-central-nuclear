@@ -7,7 +7,7 @@
 - Entrada: los 35 ficheros CSV de data/raw/, leídos como texto en UTF-8, sin la carpeta excel/. Sus huellas son las de informes/calidad-datos.json: sí.
 - Salida: 10 tablas en Parquet en data/processed/.
 - Contexto: reglas de transformación 1.0, diseño del modelo aprobado (informes/modelado-datos.json), reglas de negocio 1.4 y diagnóstico de calidad.
-- Ejecución: 2026-12-04T12:49:45, Python 3.13.15 y pandas 3.0.6.
+- Ejecución: 2026-12-04T13:29:14, Python 3.13.15 y pandas 3.0.6.
 - Fecha de los datos: 2025-12-31.
 
 ## Objetivo
@@ -18,8 +18,8 @@ Rehacer en Python las tablas del modelo de Power BI con las mismas columnas y lo
 
 - **T-01 · Las cuatro dimensiones del modelo** (reglas de transformación §1; diseño D1, D2 y §7.1, paso 7; cruces 1 a 3; ficha R-001). 4 dimensiones; cruces 1 a 3 sin filas de más; 4 clases sin componente.
 - **T-02 · El extracto de los 24 meses en una tabla** (reglas de transformación §2; diseño D4, D5 y §7.1, pasos 1 a 4; cruce 5; ficha R-002). 911 apuntes de 24 ficheros; elemento_pep_liquidado en 4.
-- **T-03 · Los presupuestos, de un mes por columna a un mes por fila** (reglas de transformación §3; diseño D3, D7, D10 y §7.1, paso 5; cruce 4; ficha R-003). presupuesto_gasto_2025 13 → 156 filas; presupuesto_gasto_2026 39 → 468 filas; presupuesto_proyectos 4 → 48 filas.
-- **T-04 · La operación, la tabla fiscal y el Calendario** (reglas de transformación §4 y §5; diseño D6, §6 y §7.1, pasos 6 y 8; ficha R-004). 24 meses de operación, 11 filas fiscales y 1.096 días de Calendario.
+- **T-03 · Los presupuestos pasan a un mes por fila** (reglas de transformación §3; diseño D3, D7, D10 y §7.1, paso 5; cruce 4; ficha R-003). presupuesto_gasto_2025 13 → 156 filas; presupuesto_gasto_2026 39 → 468 filas; presupuesto_proyectos 4 → 48 filas.
+- **T-04 · La operación y la tabla fiscal junto al Calendario** (reglas de transformación §4 y §5; diseño D6, §6 y §7.1, pasos 6 y 8; ficha R-004). 24 meses de operación, 11 filas fiscales y 1.096 días de Calendario.
 
 ## Variables generadas
 

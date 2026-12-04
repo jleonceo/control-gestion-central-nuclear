@@ -81,8 +81,8 @@ la comparación con el presupuesto, porque el de 2025 ya lleva la tarifa nueva. 
 - **Parada de recarga:** días de parada por 550.000 € al día en el presupuesto. Es un supuesto del orden de la recarga
   de Vandellòs II, 24,7 M€ en 46 días, unos 543.478 € al día. El coste por día real sale distinto en cada recarga. Va a
   un proyecto por recarga (CN-07) y se reparte así, como supuesto sin fuente:
-  - **la mitad es mantenimiento que solo conserva:** gasto del año, en el centro de mantenimiento;
-  - **la otra mitad es revisión periódica:** se activa y se amortiza en los 18 meses hasta la siguiente recarga (PGC,
+  - la mitad es mantenimiento que solo conserva: gasto del año, en el centro de mantenimiento;
+  - la otra mitad es revisión periódica: se activa y se amortiza en los 18 meses hasta la siguiente recarga (PGC,
     norma 3.ª g). Al llegar la siguiente, lo que quede se da de baja.
 - **Tasa del CSN:** la cuota de 2022 para un reactor único de más de 500 MW, 5.092.892,06 €, actualizada con un 1,01
   cada año. Quedan 5.195.259,19 € en 2024, 5.247.211,78 € en 2025 y 5.299.683,90 € en 2026. Se reparte en dozavas
@@ -126,9 +126,9 @@ Cada una tiene su motivo. Sin ellas los datos podrían salir imposibles para una
 
 **Tres escenarios para 2026:**
 
-- **base:** cierre el 31/12/2029 e impuesto sobre el valor de la producción al 7 %;
-- **prórroga:** cierre el 31/12/2034, que baja la amortización a 44,4 M€;
-- **prórroga sin el impuesto del 7 %:** la propuesta fiscal del PP.
+- base: cierre el 31/12/2029 e impuesto sobre el valor de la producción al 7 %;
+- prórroga: cierre el 31/12/2034, que baja la amortización a 44,4 M€;
+- prórroga sin el impuesto del 7 %: la propuesta fiscal del PP.
 
 **Sensibilidades:** el factor de carga del 85 % al 95 % y el precio de la energía. En el presupuesto de 2025 se añade
 la de los días de parada.
@@ -182,15 +182,15 @@ leerla, no para analizarla. Hay que recolocarla. Las extracciones de SAP son sim
 
 **Lo que llega:**
 
-- **El real, de SAP:** un fichero por mes con las partidas individuales del gasto, 24 ficheros en una carpeta. Cada fila
+- El real, de SAP: un fichero por mes con las partidas individuales del gasto, 24 ficheros en una carpeta. Cada fila
   es un apunte: fecha, documento, clase de coste, centro de coste o elemento de proyecto, texto e importe. Las columnas
   son las de un extracto de partidas individuales de SAP, que trae las dos.
-- **Los maestros, de SAP:** las clases de coste, con su grupo (variable, escalonado, fijo, tributo o amortización); los
+- Los maestros, de SAP: las clases de coste, con su grupo (variable, escalonado, fijo, tributo o amortización); los
   tres centros de coste con su árbol (CN-07, apartado 4); los proyectos de recarga y de inversión con sus elementos
   PEP. Los códigos son del caso, no del plan contable.
-- **El presupuesto, de la plantilla de Excel:** una fila por clase de coste, centro y escenario, con los doce meses en
+- El presupuesto, de la plantilla de Excel: una fila por clase de coste, centro y escenario, con los doce meses en
   doce columnas. Es la forma en que se lee y se aprueba un presupuesto.
-- **La operación y el mercado:** una fila por mes con los días de parada, el factor de carga, los MWh brutos y el
+- La operación y el mercado: una fila por mes con los días de parada, el factor de carga, los MWh brutos y el
   precio. En una central esto sale del sistema de la planta, no de SAP.
 
 **Lo que hace Power Query, en este orden:**
@@ -234,39 +234,39 @@ que hace cada uno sale de la guía de control de gestión de referencia (apartad
 
 ### 7.2 El control del presupuesto cada mes
 
-- **Real frente a presupuesto**, del mes y acumulado, por partida y por centro.
-- **Lo variable se compara con el presupuesto flexible:** la tarifa por los MWh reales. Así se separa lo que se debe a
+- Real frente a presupuesto, del mes y acumulado, por partida y por centro.
+- Lo variable se compara con el presupuesto flexible: la tarifa por los MWh reales. Así se separa lo que se debe a
   producir distinto (volumen) de lo que se debe a pagar o consumir distinto por MWh (precio o eficiencia).
-- **La parada de 2025:** 42 días reales frente a 35 presupuestados. Se mide en el proyecto de la recarga y se separa lo
+- La parada de 2025: 42 días reales frente a 35 presupuestados. Se mide en el proyecto de la recarga y se separa lo
   que viene de los días de más y lo que viene del coste por día, con la energía que no se vendió.
-- **Qué desviaciones se explican:** las que pasan un umbral en porcentaje y en importe, que fija la empresa. Cada
+- Qué desviaciones se explican: las que pasan un umbral en porcentaje y en importe, que fija la empresa. Cada
   explicación dice qué pasó, si se repetirá y qué se hace. Un favorable también se explica.
-- **La reprevisión:** el real acumulado más el presupuesto de los meses que quedan, reestimado si ya se sabe que
+- La reprevisión: el real acumulado más el presupuesto de los meses que quedan, reestimado si ya se sabe que
   cambia. Se hace al cierre de cada trimestre y se guarda con su fecha.
 
 **Lo que se sabe del umbral (búsqueda del 01/12/2026).** No hay una cifra oficial ni de la industria: cada empresa fija
 la suya. Las fuentes de práctica coinciden en cuatro cosas:
 
-- **se usan las dos condiciones**, un porcentaje y un importe, porque el porcentaje solo salta con partidas pequeñas y
+- se usan las dos condiciones, un porcentaje y un importe, porque el porcentaje solo salta con partidas pequeñas y
   el importe solo no ve cambios grandes en partidas pequeñas;
-- **se fija antes de ver los datos**, porque elegirlo después decide qué desviaciones se miran;
-- **se aplica sobre el presupuesto flexible**, para que la producción distinta no dé desviaciones falsas;
-- **las cifras que se citan son ejemplos**, no normas: 5 % o 5.000 dólares en una guía de Xero; 10 % y 5.000 dólares
+- se fija antes de ver los datos, porque elegirlo después decide qué desviaciones se miran;
+- se aplica sobre el presupuesto flexible, para que la producción distinta no dé desviaciones falsas;
+- las cifras que se citan son ejemplos, no normas: 5 % o 5.000 dólares en una guía de Xero; 10 % y 5.000 dólares
   en la política de la Universidad de Washington; 15 % en la liquidación de 2015 de un consorcio municipal de
   Barcelona.
 
 **El umbral del caso: 5 % y 100.000 € a la vez.** Se pidió el 01/12/2026 uno coherente y explicado. Se aplica así:
 
-- **Se explica** la desviación de una clase de coste y un objeto en un mes cerrado que pase a la vez del 5 % de su
+- Se explica la desviación de una clase de coste y un objeto en un mes cerrado que pase a la vez del 5 % de su
   presupuesto flexible y de 100.000 €, tomada sin signo: el gasto de menos también se explica.
 - **El 5 %** es el porcentaje más citado en las fuentes y el que usó el control presupuestario de Coureval
   (repositorio `control-presupuestario-gestion`).
 - **Los 100.000 €** guardan la proporción de ese proyecto. Allí, 5.000 € eran el 0,34 % del presupuesto de un mes
   (1.468.173 € de mediana). El presupuesto de 2025 de esta central es de unos 38 M€ al mes; su 0,34 % son unos
   130.000 €. Se redondea a la baja, a 100.000 €, para que sea una cifra fácil de recordar y algo más exigente.
-- **La parada se explica siempre**, pase o no el umbral, porque sus días mueven a la vez el gasto de la parada y la
+- La parada se explica siempre, pase o no el umbral, porque sus días mueven a la vez el gasto de la parada y la
   energía que no se vende. Las fuentes de práctica admiten explicar algo por debajo del umbral cuando importa.
-- **Se fija ahora**, antes de generar los datos, como piden las fuentes.
+- Se fija ahora, antes de generar los datos, como piden las fuentes.
 
 Cifras calculadas con código el 01/12/2026: la mediana de Coureval sale del fichero
 [data/raw/presupuesto.csv](https://github.com/jleonceo/control-presupuestario-gestion/blob/main/data/raw/presupuesto.csv) de su repositorio; el gasto
@@ -274,15 +274,15 @@ mensual de esta central, de las variables de los apartados 2.1 a 2.3 para el pre
 
 ### 7.3 El presupuesto del año siguiente
 
-- **Se prepara a finales de 2025 para 2026**, partiendo del real de 2024 y 2025: el factor de carga, el coste por día de
+- Se prepara a finales de 2025 para 2026, partiendo del real de 2024 y 2025: el factor de carga, el coste por día de
   parada y la operación y el mantenimiento.
-- **El calendario de recargas manda:** 2026 no tiene parada.
-- **Lo variable se presupuesta por inductor y tarifa**, partida a partida. La operación y el mantenimiento, sobre el
+- El calendario de recargas manda: 2026 no tiene parada.
+- Lo variable se presupuesta por inductor y tarifa, partida a partida. La operación y el mantenimiento, sobre el
   real de 2025 con la subida del 2 % (reglas de negocio, R10).
-- **Se reparte por meses según cuándo se gasta:** los MWh según las horas de cada mes, el CSN en dozavas partes. Nunca
+- Se reparte por meses según cuándo se gasta: los MWh según las horas de cada mes, el CSN en dozavas partes. Nunca
   el año entre doce.
-- **Lleva los tres escenarios** del apartado 4.
-- **Sale de la plantilla de Excel** con los meses en columnas. Power Query lo gira para compararlo con el real
+- Lleva los tres escenarios del apartado 4.
+- Sale de la plantilla de Excel con los meses en columnas. Power Query lo gira para compararlo con el real
   (apartado 6).
 
 ## Límites

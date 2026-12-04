@@ -49,7 +49,7 @@ sys.path.insert(0, str(CASO / "scripts"))
 import entorno_del_caso  # noqa: E402
 
 # El título del informe es el del ejecutivo: los dos informes dicen lo mismo a la misma dirección
-TITULO = ("El presupuesto de 2026 necesita {millones} millones más que la plantilla del presupuesto, sobre todo por el "
+TITULO = ("El presupuesto de 2026 necesita {millones} millones más que la plantilla del presupuesto sobre todo por el "
           "mantenimiento ordinario")
 LECTOR = ("Informe para el equipo directivo · datos de {periodo} · cierre de {cierre} · situación a {situacion}. "
           "Preparado por control de gestión. En las tablas, F es favorable y D, desfavorable, por su efecto en el gasto "
@@ -501,7 +501,7 @@ def pagina_desviaciones(inf, c, pos, filas):
 def pagina_gestion(inf, c, pos, filas):
     """Página 5: la cifra que mide valor."""
     a = c["anio"]
-    p = inf.pagina(f"De cada 100 € de desviación de {a}, {num(c['pct_gestion'], 2)} dependen de la gestión de la central",
+    p = inf.pagina(f"{num(c['pct_gestion'], 2)} € de cada 100 € de desviación de {a} dependen de la gestión de la central",
                    "resultado", panel="Lo que depende de la gestión")
     p.cifra_clave(eur(c["depende"]), "de desviación que depende de la gestión",
                   f"De {eur(c['total_sin_signo'])} en total, sumadas sin signo")
@@ -738,7 +738,7 @@ def paginas_anexo(inf, c, pos, filas):
         [f"pág. {pos['presupuesto']}", f"Presupuesto de {a + 1} por escenario", RUTA_PRES.relative_to(CASO).as_posix(), f],
         ["Gráficos", "Cada cifra de cada gráfico", RUTA_CSV.relative_to(CASO).as_posix(), f]],
         "informes de trabajo del caso", texto=True)
-    o.apartado("E · Comprobación, datos personales y fuente externa",
+    o.apartado("E · Comprobaciones y fuente externa",
                "Cada cifra se calculó en Python y se comprobó por una segunda vía en Power BI: las 70 cifras coinciden "
                f"al céntimo. El presupuesto de {a + 1} está en Excel con fórmulas, con "
                f"{num(c['celdas_excel'])} celdas cuadradas.",

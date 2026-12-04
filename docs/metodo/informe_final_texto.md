@@ -6,7 +6,7 @@ dueno: persona responsable del proyecto (aprueba) · equipo de análisis de dato
 fuente: informes/indicadores.json e indicadores.md (datos a 31/12/2025, ejecución del 03/12/2026); informes/presupuesto_2026.json; metodo/informe_ejecutivo_texto.md, versión 2; negocio/01_ficha_del_caso.md, reglas-negocio.md y cuestiones-pendientes.md
 ---
 
-# El presupuesto de 2026 necesita 3,4 millones más que la plantilla del presupuesto, sobre todo por el mantenimiento ordinario
+# El presupuesto de 2026 necesita 3,4 millones más que la plantilla del presupuesto sobre todo por el mantenimiento ordinario
 
 Informe para el equipo directivo · datos de enero de 2024 a diciembre de 2025 · cierre de diciembre de 2025 · situación a 31/12/2025.
 Preparado por control de gestión. En las tablas, F es favorable y D, desfavorable, por su efecto en el gasto de la central.
@@ -100,7 +100,7 @@ administración, aunque no cuenta como gestión de la central: sigue al precio d
 
 ## 5 · Lo que depende de la gestión
 
-### De cada 100 € de desviación de 2025, 68,18 dependen de la gestión de la central
+### 68,18 € de cada 100 € de desviación de 2025 dependen de la gestión de la central
 
 **Cifras clave**
 
@@ -298,7 +298,7 @@ desviaciones son de 2025.
 | pág. 7 | Presupuesto de 2026 por escenario | informes/presupuesto_2026.json | 31/12/2025 |
 | Gráficos | Cada cifra de cada gráfico | informes/informe_final_graficos.csv | 31/12/2025 |
 
-### E · Comprobación, datos personales y fuente externa
+### E · Comprobaciones y fuente externa
 
 Cada cifra se calculó en Python y se comprobó por una segunda vía en Power BI: las 70 cifras coinciden al céntimo. El
 presupuesto de 2026 está en Excel con fórmulas, con 1.404 celdas cuadradas.

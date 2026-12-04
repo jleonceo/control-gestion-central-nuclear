@@ -9,7 +9,7 @@ dueno: persona responsable del proyecto (decide) · equipo de análisis de datos
 
 Los PDF que su servidor no deja leer en línea se descargaron para leerlos. No se publican: son documentos de terceros.
 
-## Normas, leídas en su texto
+## Normas leídas en su texto
 
 | Fuente | Qué aporta | Documento |
 |---|---|---|
@@ -21,7 +21,7 @@ Los PDF que su servidor no deja leer en línea se descargaron para leerlos. No s
 | [Instrucción IS-21 del CSN](https://www.csn.es/documents/10182/51367/is-21.pdf/58151921-9289-4039-baf9-cca9803845aa) | proceso de las modificaciones de diseño, autorizaciones, informe anual | CN-04 |
 | [STC 74/2016](https://hj.tribunalconstitucional.es/en/Resolucion/GetDocumentResolucion/24917) y [STC 43/2019](https://hj.tribunalconstitucional.es/HJ/docs/BOE/BOE-A-2019-6199.pdf) | anulación de los dos impuestos catalanes sobre la producción nuclear | CN-03 |
 
-## Empresas y sector, leídos
+## Empresas y sector leídos
 
 | Fuente | Qué aporta | Documento |
 |---|---|---|
@@ -36,7 +36,7 @@ Los PDF que su servidor no deja leer en línea se descargaron para leerlos. No s
 | [Foro Nuclear, Energía 2026](https://www.foronuclear.org/wp-content/uploads/2026/06/Energia_2026.pdf) | propietarios, calendario, producción y factores, combustible, uranio, piscinas | CN-01, CN-02 |
 | [AleaSoft, 30/04/2019](https://aleasoft.com/wp-content/uploads/2019/04/20190430-aleasoft-energia-nuclear-cincuenta-aos-mix-electrico-espaa.pdf) | coste nuclear de 40 a 50 €/MWh | CN-03 |
 
-## Prensa, leída
+## Prensa leída
 
 - Diari de Tarragona: [inicio de la 26.ª recarga de Vandellòs II](https://www.diaridetarragona.com/economia/219487/el-combustible-de-vandellos-ii-para-operar-ano-y-medio-cuesta-casi-25-millones-gn19365517.html), [su final](https://www.diaridetarragona.com/costa/206502/unos-1200-trabajadores-destinados-a-la-27a-recarga-de-combustible-de-la-nuclear-vandellos-ii-gd19923014.html) y [la 29.ª de Ascó II](https://www.diaridetarragona.com/economia/229541/la-central-nuclear-de-asco-ii-inicia-su-29-recarga-de-combustible-con-una-inversion-de-324-millones-de-euros-bm23854014.html).
 - Elecciones del 29/11/2026: [ECOticias](https://www.ecoticias.com/energias-renovables/pp-vox-mayoria-absoluta-provisional-coinciden-alargar), [El Nacional](https://www.elnacional.cat/oneconomia/es/economia/nucleares-millon-pisos-menos-impuestos-planes-economicos-pp-vox_1733261_102.html) y [elDiario.es](https://www.eldiario.es/economia/economia-llega-pp-vox-rebajas-fiscales-ricos-recortes-bajas-medicas-prorroga-nucleares_1_13705967.html) (solo titular y entradilla).

@@ -94,7 +94,7 @@ def construir_extracto(r, t):
 8. **Cómo quedó.** data/processed/hechos_extracto.parquet, un apunte por fila.
 9. **Cómo deshacer.** Borrar ese Parquet; data/raw/ no se tocó.
 
-## R-003 · Los presupuestos, de un mes por columna a un mes por fila
+## R-003 · Los presupuestos pasan a un mes por fila
 
 <!-- transformacion: presupuestos · huella de la regla: e1b56c624ae10f3b -->
 
@@ -160,7 +160,7 @@ def construir_presupuestos(r, t, proyectos):
 8. **Cómo quedó.** data/processed/hechos_presupuesto_gasto.parquet y hechos_presupuesto_proyectos.parquet.
 9. **Cómo deshacer.** Borrar esos dos Parquet; data/raw/ no se tocó.
 
-## R-004 · La operación, la tabla fiscal y el Calendario
+## R-004 · La operación y la tabla fiscal junto al Calendario
 
 <!-- transformacion: operacion_fiscal_calendario · huella de la regla: 693a4badf020fd49 -->
 
