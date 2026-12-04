@@ -763,7 +763,7 @@ Con los datos de hoy el Calendario sale igual, con 731 días de meses cerrados. 
 conservan su huella. En una copia del caso con la entrega de noviembre de 2025, el cierre cuenta 23 meses. Lo comprueba `tests/probar_cierre_simulado.py`. Cómo se hace el cierre de un mes lo
 dice `../metodo/guia_del_cierre.md`.
 
-### 11.8 Lo que añadió la versión 1.1: parámetros, puente y nombres sin año (04/12/2026)
+### 11.8 Lo que añadió la versión 1.1 (04/12/2026)
 
 Hasta la versión 1.1 las fechas de la parada presupuestada y las tarifas del último año cerrado estaban escritas en las
 fórmulas del modelo. Desde ese día las lee de `data/parametros/`, los mismos ficheros que usa Python. El modelo cargado
