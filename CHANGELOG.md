@@ -1,5 +1,32 @@
 # Cambios
 
+## v1.1 · 04/12/2026
+
+Corrige los datos de 2024, cambia cómo se cuenta la cifra que mide valor y deja el cierre preparado para 2026. Sale de
+dos revisiones externas de la versión 1.0.
+
+- **Los datos de 2024.** El impuesto del 7 % se calculaba sobre la base entera. El Real Decreto-ley 8/2023 la redujo
+  a la mitad de enero a marzo y en una cuarta parte de abril a junio. Los extractos de 2024 se rehicieron con esa base:
+  el gasto baja 4.420.158,47 €. Marzo no cambia porque la central estuvo parada. Los extractos de la versión 1.0 quedan
+  en la etiqueta `v1.0`.
+- **Las cifras que cambian.** El MWh de 2025 cuesta 4,07 € más que el de 2024, frente a los 3,45 € de la 1.0, porque
+  2024 sale más barato. La cifra que mide valor pasa de 68,18 € a 46,0 € de cada 100: los días de más de la recarga se
+  contaban dos veces, una desfavorable y otra favorable, y ahora se cuentan en neto. Las reglas de negocio pasan a la
+  versión 1.11.
+- **El cierre de 2026.** Las tarifas y las paradas se leen de `data/parametros/` y no del código, con un ensayo del
+  cierre de enero de 2026. `environment.yml` pide versiones mínimas y los scripts avisan, en lugar de parar, si las
+  versiones no son las del entorno congelado.
+- **Power BI.** Lee los parámetros de los mismos ficheros, añade el puente de la desviación y pasa a 101 medidas, con
+  su diccionario generado por el script nuevo `12_diccionario_medidas.py`.
+- **La integración continua.** Rehace también los dos informes y el diccionario. Compara los JSON quitando solo los
+  campos de fecha y de duración.
+- **El README.** Una portada de una pantalla y el detalle en `docs/`, con dos documentos nuevos: las seis preguntas
+  con sus respuestas y cómo está hecho el repositorio. El total del extracto se separa en gasto y activaciones. El
+  comando de ejecución para si falla un script.
+
+Commits: c19f13a, 8afc69f, 02a81a7, 7d93f40, f29f8fc, 8e93a39, c98a144, 15c6fef, 442e44c, el de los restos de la 1.0
+en `docs/metodo/` y el de esta entrada.
+
 ## v1.0.1 · 04/12/2026
 
 El README ya no dice que no hay datos de personas: con datos ficticios no hace falta decirlo.
