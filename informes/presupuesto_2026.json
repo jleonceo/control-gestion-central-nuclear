@@ -1,0 +1,124 @@
+{
+  "script": "scripts/07_presupuesto_excel.py",
+  "fecha_datos": "2025-12-31",
+  "fecha_ejecucion": "2026-12-04T12:52:16",
+  "entorno": {
+    "python": "3.13.15",
+    "pandas": "3.0.6",
+    "openpyxl": "3.1.5",
+    "libreoffice": "soffice.exe"
+  },
+  "entradas": [
+    {
+      "ruta": "data/processed/hechos_operacion.parquet",
+      "sha256": "bd45269247e9a598a5335321731db57757c10d7959a60963e63a132063f84271",
+      "filas": 24
+    },
+    {
+      "ruta": "data/processed/hechos_extracto.parquet",
+      "sha256": "a3a38057795f53ab866f7ddd7fec77b748d72318b92c9e9f76482c1efcf5c9fd",
+      "filas": 911
+    },
+    {
+      "ruta": "data/processed/dim_activo.parquet",
+      "sha256": "1b04c430a298fc4ed49125caa65cfee21f7c4a12def53928a59d6358d63313fd",
+      "filas": 7
+    },
+    {
+      "ruta": "data/processed/dim_clase_coste.parquet",
+      "sha256": "40d7b19bc36bdd519d3eeeeae8bf477479f518ac259b4b43886450994851b47d",
+      "filas": 17
+    },
+    {
+      "ruta": "data/processed/hechos_presupuesto_gasto.parquet",
+      "sha256": "93f79f640bd79dc764a4d2eeb878720a61565f67eb49bfe1ed1a695663b9e458",
+      "filas": 624
+    },
+    {
+      "ruta": "informes/indicadores.json",
+      "sha256": "eb3274b96583175dba29533fbb750120e8eff7ea188849699a001d639bc90d00",
+      "filas": 468
+    }
+  ],
+  "resultado": {
+    "estado": "OK",
+    "riesgo": "bajo",
+    "resumen": "Libro con fórmulas vivas recalculado por LibreOffice: las 1404 celdas cuadran con indicadores.json al céntimo. Totales: 4 · Base, 480.226.508,44 €; 5 · Prórroga, 424.670.952,88 €; 6 · Prórroga sin impuesto, 393.530.804,92 €.",
+    "siguiente": "la segunda vía en Power BI",
+    "artefactos": [
+      "informes/presupuesto_2026.xlsx",
+      "informes/presupuesto_2026.json"
+    ]
+  },
+  "validaciones": {
+    "sin_errores_de_calculo": true,
+    "todas_las_celdas_de_mes_con_formula": true,
+    "mismas_formulas_en_los_tres_escenarios": true,
+    "cada_fila_con_inductor_y_formula_en_palabras": true,
+    "cuadra_celda_a_celda_con_indicadores": true,
+    "totales_cuadran_con_la_pregunta_6": true,
+    "factor_de_carga_igual_al_del_06": true,
+    "cuota_de_la_revision_igual_a_la_del_06": true,
+    "sin_resultados_escritos": true
+  },
+  "cuadre": {
+    "celdas_comparadas": 1404,
+    "celdas_esperadas": 1404,
+    "diferencia_maxima": 4.6566128730773926e-09,
+    "distintas": [],
+    "errores": [],
+    "sin_formula": [],
+    "sin_texto": [],
+    "totales": {
+      "base": {
+        "libro": 480226508.436686,
+        "indicadores": 480226508.43668646
+      },
+      "prorroga": {
+        "libro": 424670952.881131,
+        "indicadores": 424670952.88113093
+      },
+      "prorroga_sin_ivpee": {
+        "libro": 393530804.919799,
+        "indicadores": 393530804.9197993
+      }
+    },
+    "factor_carga_libro": 0.902232258064516
+  },
+  "libro": {
+    "hojas": [
+      "Cómo leer",
+      "1 · Hipótesis",
+      "2 · Datos de partida",
+      "3 · Producción 2026",
+      "4 · Base",
+      "5 · Prórroga",
+      "6 · Prórroga sin impuesto",
+      "7 · Escenarios",
+      "8 · Plantilla que llega"
+    ],
+    "clases": [
+      "CL04",
+      "CL01",
+      "CL02",
+      "CL03",
+      "CL05",
+      "CL06",
+      "CL07",
+      "CL08",
+      "CL09",
+      "CL11",
+      "CL12",
+      "CL13",
+      "CL14"
+    ],
+    "revision_vigente": "REV2025",
+    "activos_amortizados": [
+      "INST",
+      "INV2024",
+      "INV2025",
+      "INVPRE"
+    ]
+  },
+  "segundos": 3.171
+}

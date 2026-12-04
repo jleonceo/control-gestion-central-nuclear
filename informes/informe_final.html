@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El presupuesto de 2026 necesita 3,4 millones más que la plantilla del presupuesto, sobre todo por el mantenimiento ordinario</title>
+<style>
+/* Hoja de estilos de los informes de los casos de uso. Valores de reglas_de_salida.md §7 (E1 a E8).
+   informe.py la mete dentro del HTML: el informe no carga nada de fuera.
+   Plantilla copiada el 04/10/2026 de fuentes con licencia abierta: la ficha de gráficos de la ONS (título, subtítulo,
+   dibujo y fuente en su propia línea debajo), la escala de espacios de GOV.UK (30 px entre bloques), los huecos del CSS
+   de Observable Framework (4 px bajo el título, 16 antes del dibujo) y las tablas del Gobierno británico (sin rayas
+   entre filas). */
+
+/* E1: fondo siempre blanco. E3: texto #0b0b0b. */
+html, body { margin: 0; background: #ffffff; color: #0b0b0b; }
+
+/* E4: letra. E5: texto a 15 px con interlineado 1,5. TB2: cifras de ancho fijo. */
+body { font-family: "Segoe UI", system-ui, sans-serif; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+
+/* S1: panel fijo a la izquierda con la lista de páginas; compacto para que quepa entero en 650 px. */
+nav { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; box-sizing: border-box; padding: 24px 16px; border-right: 1px solid #e1e0d9; overflow-y: auto; background: #ffffff; }
+.informe-titulo { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+.informe-fecha { font-size: 13px; color: #52514e; margin: 0 0 12px; }
+nav button { display: block; width: 100%; text-align: left; font: 15px "Segoe UI", system-ui, sans-serif; line-height: 1.3; color: #0b0b0b; background: #ffffff; border: 0; padding: 3px 0; cursor: pointer; }
+nav button[aria-current="page"] { font-weight: 700; text-decoration: underline; }
+/* S2: las páginas de cada pregunta, los límites y la decisión van juntas bajo su rótulo, sin número delante. */
+nav .grupo { font-size: 13px; font-weight: 700; color: #52514e; margin: 8px 0 0; }
+nav button.sub { padding-left: 12px; }
+
+/* Zona de las páginas. */
+main { margin-left: 240px; padding: 24px 40px 0; max-width: 1100px; }
+/* Un solo ancho para todo lo de la página, el de dos gráficos en fila. */
+.pagina { max-width: 1024px; }
+/* El documento acaba donde acaba el contenido: sin margen debajo del último bloque, la página no se desplaza. */
+.pagina > :last-child { margin-bottom: 0; }
+
+/* E5: título de página 28 px y sección 20 px, en negrita. */
+h1 { font-size: 28px; font-weight: 700; line-height: 1.25; margin: 0 0 12px; }
+h2 { font-size: 20px; font-weight: 700; line-height: 1.3; margin: 20px 0 8px; }
+
+/* T2: párrafos cortos, unos 75 caracteres por línea. */
+.pagina p { max-width: 75ch; margin: 0 0 12px; }
+
+/* S2: la pregunta que contesta la página, debajo del título, en negro y seminegrita para que se vea. */
+.pagina p.pregunta { color: #0b0b0b; font-weight: 600; }
+
+/* C1 y C2: cifras clave en fila, sin icono, borde ni fondo. E5: número a 28 px en negrita, etiqueta a 13.
+   Cuatro casillas iguales: con dos o tres cifras quedan juntas a la izquierda. */
+.cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin: 15px 0 30px; }
+.cifra-clave p { margin: 0; }
+.cifra-clave .numero { font-size: 28px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.cifra-clave .etiqueta { font-size: 13px; }
+.cifra-clave .contexto { font-size: 13px; color: #52514e; }
+
+/* G1 y G2, como la ficha de gráficos de la ONS: título que dice la conclusión a 20 px, subtítulo con la medida a 16,
+   el dibujo y la fuente en su propia línea debajo, a 13. 30 px entre bloques (GOV.UK). G7: el SVG va dentro. */
+.grafico { margin: 30px 0; }
+.g-titulo { font-size: 20px; font-weight: 700; line-height: 1.3; margin: 0 0 4px; }
+.g-subtitulo { font-size: 16px; color: #52514e; line-height: 1.5; margin: 0 0 16px; }
+.g-fuente { font-size: 13px; color: #52514e; line-height: 1.5; margin: 8px 0 0; }
+.grafico svg { display: block; max-width: 100%; height: auto; }
+
+/* S3: dos gráficos lado a lado, de 500 px cada uno; con el mismo subtítulo y la misma fuente, van una vez. */
+.fila-bloque { margin: 30px 0; }
+.fila { display: grid; grid-template-columns: repeat(2, minmax(0, 500px)); gap: 24px; }
+.fila .grafico { margin: 0; }
+
+/* Texto con un solo gráfico o una sola tabla: el texto a la izquierda y lo otro a la derecha, con el ancho que le
+   pone informe.py en --ancho-otro. */
+.lado { display: grid; grid-template-columns: minmax(0, 1fr) var(--ancho-otro); gap: 32px; align-items: start; margin: 30px 0; }
+.lado .grafico { margin: 0; }
+.lado table { margin-top: 0; }
+.lado .fuente { margin-bottom: 0; }
+/* Un apartado que abre la columna de texto empieza a la altura del gráfico o de la tabla de al lado. */
+.lado-texto > h2:first-child { margin-top: 0; }
+
+/* TB2 y TB4, como las tablas del Gobierno británico: números y sus cabeceras a la derecha, una línea bajo la cabecera
+   y sobre el total, sin rayas entre filas, total en negrita. E5: tabla a 13 px. */
+table { border-collapse: collapse; font-size: 13px; margin: 30px 0 0; }
+th { text-align: left; font-weight: 700; padding: 6px 16px 6px 0; border-bottom: 1px solid #0b0b0b; vertical-align: bottom; }
+td { text-align: left; padding: 6px 16px 6px 0; vertical-align: top; }
+th.num, td.num { text-align: right; }
+tr.total td { font-weight: 700; border-top: 1px solid #0b0b0b; }
+/* Una tabla sin cifras es texto para leer: a 15 px y a todo el ancho. */
+table.texto { font-size: 15px; width: 100%; }
+table.texto td:first-child { font-weight: 600; }
+
+/* F1: la fuente debajo de la tabla, a 13 px. */
+.fuente { font-size: 13px; color: #52514e; margin: 8px 0 30px; }
+
+/* G20: la etiqueta de cada valor al pasar el ratón o con el tabulador. Fondo blanco, borde fino, sin sombra (E6, E8).
+   Los valores reciben el ratón aunque su marca no se vea (los puntos de una línea). */
+svg g.dato { pointer-events: all; }
+svg g.dato:focus { outline: 2px solid #0b0b0b; }
+.etiqueta-dato { position: fixed; z-index: 10; max-width: 320px; padding: 4px 8px; font-size: 13px; line-height: 1.4; color: #0b0b0b; background: #ffffff; border: 1px solid #0b0b0b; pointer-events: none; }
+.etiqueta-dato[hidden] { display: none; }
+
+/* En una ventana estrecha, lo lado a lado y los gráficos en fila van uno debajo de otro, y las cifras, de dos en dos. */
+@media (max-width: 1180px) {
+  .lado { grid-template-columns: 1fr; }
+  .fila { grid-template-columns: 1fr; }
+  .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Al imprimir, sin panel, con todas las páginas y cada una en su hoja. */
+@media print {
+  nav { display: none; }
+  .etiqueta-dato { display: none; }
+  main { margin-left: 0; }
+  section[hidden] { display: block; }
+  section + section { break-before: page; }
+}
+</style>
+</head>
+<body>
+<nav><p class="informe-titulo">El presupuesto de 2026 necesita 3,4 millones más que la plantilla del presupuesto, sobre todo por el mantenimiento ordinario</p><p class="informe-fecha">Informe para el equipo directivo · datos de enero de 2024 a diciembre de 2025 · cierre de diciembre de 2025 · situación a 31/12/2025. Preparado por control de gestión. En las tablas, F es favorable y D, desfavorable, por su efecto en el gasto de la central.</p><button data-pagina="p1" aria-current="page">1. Resumen</button><button data-pagina="p2">2. La recarga</button><button data-pagina="p3">3. El mantenimiento ordinario</button><button data-pagina="p4">4. Las desviaciones</button><button data-pagina="p5">5. Lo que depende de la gestión</button><button data-pagina="p6">6. El coste del MWh</button><button data-pagina="p7">7. El presupuesto de 2026</button><button data-pagina="p8">8. El cierre de cada mes</button><button data-pagina="p9">9. Proyectos y amortización</button><button data-pagina="p10">10. Límites</button><button data-pagina="p11">11. Decisiones</button><p class="grupo">Anexo</p><button data-pagina="p12" class="sub">Las preguntas</button><button data-pagina="p13" class="sub">Periodos y términos</button><button data-pagina="p14" class="sub">Método</button><button data-pagina="p15" class="sub">Origen y comprobación</button></nav>
+<main>
+<section id="p1" class="pagina"><h1>La recarga y el mantenimiento ordinario se pasaron de su presupuesto en 2025 y piden cambiar el de 2026</h1><div class="cifras"><div class="cifra-clave"><p class="numero">4.480.000 €</p><p class="etiqueta">De más en la recarga de 2025 (desfavorable)</p><p class="contexto">42 días de parada frente a 35</p></div><div class="cifra-clave"><p class="numero">3.000.321 €</p><p class="etiqueta">De más en el mantenimiento ordinario de 2025 (desfavorable)</p><p class="contexto">Los doce meses por encima de su presupuesto</p></div><div class="cifra-clave"><p class="numero">68,18 €</p><p class="etiqueta">De cada 100 € de desviación de 2025 dependen de la gestión de la central</p><p class="contexto">Desviaciones sumadas sin signo, por partida, centro y mes</p></div><div class="cifra-clave"><p class="numero">480.226.508 €</p><p class="etiqueta">De presupuesto de 2026 en el escenario base</p><p class="contexto">3.366.212 € más que la plantilla del presupuesto</p></div></div><h2>Análisis ejecutivo</h2><p>La central gastó en 2025 un 0,4 % más de lo presupuestado. Esa cifra neta tapa el sobrecoste del mantenimiento ordinario y el de la recarga, de la que la mitad va a gasto y la otra mitad se activa. La plantilla del presupuesto de 2026 parte del presupuesto de mantenimiento ordinario de 2025, que no se cumplió ningún mes. Los 24 meses de 2024 y 2025 quedan cerrados y cuadrados con SAP.</p><h2>Próximo paso</h2><p>Equipo directivo: aprueba las cuatro decisiones de la página 11. La primera es el presupuesto de 2026.</p></section><section id="p2" class="pagina" hidden><h1>La recarga de 2025 costó 4.480.000 € más de lo previsto sobre todo porque duró una semana más</h1><h2>Métricas clave</h2><div class="lado" style="--ancho-otro: 480px"><div class="lado-texto"><table><thead><tr><th>Recarga de 2025</th><th class="num">Euros</th></tr></thead><tbody><tr><td>Presupuesto del proyecto</td><td class="num">19.250.000</td></tr><tr><td>Coste real del proyecto</td><td class="num">23.730.000</td></tr></tbody></table><div class="fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div></div><div class="lado-otro"><div class="grafico"><div class="g-subtitulo">Desviación de la recarga de 2025 partida en días de más y coste por día, en euros.</div><svg role="img" aria-label="Desviación de la recarga de 2025 partida en días de más y coste por día, en euros." xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="106" viewBox="0 0 480 106" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g51dff3_figure_1">
+  <g id="g51dff3_patch_1">
+   <path d="M 0 106 
+L 480 106 
+L 480 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g51dff3_axes_1">
+   <g id="g51dff3_patch_2">
+    <path d="M 154.015625 102 
+L 458.198125 102 
+L 458.198125 4 
+L 154.015625 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g51dff3_dato0" class="dato" tabindex="0"><title>Por los siete días de más · desviación: 3.850.000 €</title>
+    <path d="M 154.015625 45.748414 
+L 407.501042 45.748414 
+L 407.501042 8.454545 
+L 154.015625 8.454545 
+z
+" clip-path="url(#g51dff3_pb986bc2091)" style="fill: #eb6834"/>
+   </g>
+   <g id="g51dff3_dato1" class="dato" tabindex="0"><title>Por el coste por día · desviación: 630.000 €</title>
+    <path d="M 154.015625 97.545455 
+L 195.495057 97.545455 
+L 195.495057 60.251586 
+L 154.015625 60.251586 
+z
+" clip-path="url(#g51dff3_pb986bc2091)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g51dff3_matplotlib.axis_1">
+    <g id="g51dff3_ytick_1">
+     <g id="g51dff3_line2d_1"/>
+     <g id="g51dff3_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="150.515625" y="32.007964" transform="rotate(-0 150.515625 32.007964)">Por los siete días de más</text>
+     </g>
+    </g>
+    <g id="g51dff3_ytick_2">
+     <g id="g51dff3_line2d_2"/>
+     <g id="g51dff3_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="150.515625" y="83.805004" transform="rotate(-0 150.515625 83.805004)">Por el coste por día</text>
+     </g>
+    </g>
+   </g>
+   <g id="g51dff3_patch_3">
+    <path d="M 154.015625 102 
+L 154.015625 4 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g51dff3_text_3">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="410.035896" y="30.465738" transform="rotate(-0 410.035896 30.465738)">3.850.000 €</text>
+   </g>
+   <g id="g51dff3_text_4">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="198.029911" y="82.262778" transform="rotate(-0 198.029911 82.262778)">630.000 €</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g51dff3_pb986bc2091">
+   <rect x="154.015625" y="4" width="304.1825" height="98"/>
+  </clipPath>
+ </defs>
+</svg>
+<div class="g-fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div></div></div></div><h2>Análisis ejecutivo</h2><p>La recarga es la parada para cambiar el combustible, cada 18 meses. Se presupuestaron 35 días a 550.000 € y fueron 42 días a 565.000 €. En esos siete días se dejaron de producir 151.200 MWh, que valían 8.130.024 € a precio de mercado: se dan aparte porque no son gasto de la central.</p><h2>Próximo paso</h2><p>Revisa los 35 días previstos y el coste por día antes de presupuestar la próxima recarga.</p></section><section id="p3" class="pagina" hidden><h1>El mantenimiento ordinario se pasó de su presupuesto los doce meses de 2025</h1><div class="cifras"><div class="cifra-clave"><p class="numero">38.000.321 €</p><p class="etiqueta">De gasto en mantenimiento ordinario en 2025</p><p class="contexto">Frente a 35.000.000 € presupuestados</p></div><div class="cifra-clave"><p class="numero">8,6 %</p><p class="etiqueta">Por encima del presupuesto (desfavorable)</p><p class="contexto">En el año</p></div><div class="cifra-clave"><p class="numero">12 de 12</p><p class="etiqueta">Meses pasan el umbral de explicación</p><p class="contexto"></p></div></div><div class="lado" style="--ancho-otro: 640px"><div class="lado-texto"><h2>Análisis ejecutivo</h2><p>El mantenimiento ordinario es un gasto fijo: no depende de cuánto produce la central. Su desviación mensual va de 162.808 € en agosto a 317.369 € en marzo. Una desviación pasa el umbral de explicación cuando supera a la vez el 5 % de su presupuesto flexible y 100.000 €; en un gasto fijo, el flexible es su presupuesto.</p><h2>Próximo paso</h2><p>Pide al jefe de mantenimiento que explique el exceso de 2025 y si seguirá en 2026.</p></div><div class="lado-otro"><div class="grafico"><div class="g-subtitulo">Desviación de cada mes de 2025 del mantenimiento ordinario frente a su presupuesto, en miles de euros. El umbral de explicación es de 145.833 € cada mes.</div><svg role="img" aria-label="Desviación de cada mes de 2025 del mantenimiento ordinario frente a su presupuesto, en miles de euros. El umbral de explicación es de 145.833 € cada mes." xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="230" viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g0552ac_figure_1">
+  <g id="g0552ac_patch_1">
+   <path d="M 0 230 
+L 640 230 
+L 640 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g0552ac_axes_1">
+   <g id="g0552ac_patch_2">
+    <path d="M 4 209.5 
+L 636 209.5 
+L 636 4 
+L 4 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g0552ac_dato0" class="dato" tabindex="0"><title>ene · miles de euros: 228</title>
+    <path d="M 32.727273 209.5 
+L 62.445141 209.5 
+L 62.445141 95.824912 
+L 32.727273 95.824912 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_dato1" class="dato" tabindex="0"><title>feb · miles de euros: 286</title>
+    <path d="M 82.257053 209.5 
+L 111.974922 209.5 
+L 111.974922 66.857029 
+L 82.257053 66.857029 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_dato2" class="dato" tabindex="0"><title>mar · miles de euros: 317</title>
+    <path d="M 131.786834 209.5 
+L 161.504702 209.5 
+L 161.504702 51.423077 
+L 131.786834 51.423077 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_dato3" class="dato" tabindex="0"><title>abr · miles de euros: 246</title>
+    <path d="M 181.316614 209.5 
+L 211.034483 209.5 
+L 211.034483 87.010442 
+L 181.316614 87.010442 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_dato4" class="dato" tabindex="0"><title>may · miles de euros: 244</title>
+    <path d="M 230.846395 209.5 
+L 260.564263 209.5 
+L 260.564263 88.027134 
+L 230.846395 88.027134 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_dato5" class="dato" tabindex="0"><title>jun · miles de euros: 241</title>
+    <path d="M 280.376176 209.5 
+L 310.094044 209.5 
+L 310.094044 89.498827 
+L 280.376176 89.498827 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_dato6" class="dato" tabindex="0"><title>jul · miles de euros: 250</title>
+    <path d="M 329.905956 209.5 
+L 359.623824 209.5 
+L 359.623824 84.80604 
+L 329.905956 84.80604 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_dato7" class="dato" tabindex="0"><title>ago · miles de euros: 163</title>
+    <path d="M 379.435737 209.5 
+L 409.153605 209.5 
+L 409.153605 128.4077 
+L 379.435737 128.4077 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_dato8" class="dato" tabindex="0"><title>sep · miles de euros: 268</title>
+    <path d="M 428.965517 209.5 
+L 458.683386 209.5 
+L 458.683386 76.256725 
+L 428.965517 76.256725 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_dato9" class="dato" tabindex="0"><title>oct · miles de euros: 181</title>
+    <path d="M 478.495298 209.5 
+L 508.213166 209.5 
+L 508.213166 119.390833 
+L 478.495298 119.390833 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_dato10" class="dato" tabindex="0"><title>nov · miles de euros: 265</title>
+    <path d="M 528.025078 209.5 
+L 557.742947 209.5 
+L 557.742947 77.491504 
+L 528.025078 77.491504 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_dato11" class="dato" tabindex="0"><title>dic · miles de euros: 311</title>
+    <path d="M 577.554859 209.5 
+L 607.272727 209.5 
+L 607.272727 54.589257 
+L 577.554859 54.589257 
+z
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g0552ac_matplotlib.axis_1">
+    <g id="g0552ac_xtick_1">
+     <g id="g0552ac_line2d_1"/>
+     <g id="g0552ac_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="47.586207" y="222.464355" transform="rotate(-0 47.586207 222.464355)">ene</text>
+     </g>
+    </g>
+    <g id="g0552ac_xtick_2">
+     <g id="g0552ac_line2d_2"/>
+     <g id="g0552ac_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="97.115987" y="222.762187" transform="rotate(-0 97.115987 222.762187)">feb</text>
+     </g>
+    </g>
+    <g id="g0552ac_xtick_3">
+     <g id="g0552ac_line2d_3"/>
+     <g id="g0552ac_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="146.645768" y="222.464355" transform="rotate(-0 146.645768 222.464355)">mar</text>
+     </g>
+    </g>
+    <g id="g0552ac_xtick_4">
+     <g id="g0552ac_line2d_4"/>
+     <g id="g0552ac_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="196.175549" y="222.624062" transform="rotate(-0 196.175549 222.624062)">abr</text>
+     </g>
+    </g>
+    <g id="g0552ac_xtick_5">
+     <g id="g0552ac_line2d_5"/>
+     <g id="g0552ac_text_5">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="245.705329" y="222.464355" transform="rotate(-0 245.705329 222.464355)">may</text>
+     </g>
+    </g>
+    <g id="g0552ac_xtick_6">
+     <g id="g0552ac_line2d_6"/>
+     <g id="g0552ac_text_6">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="295.23511" y="222.502187" transform="rotate(-0 295.23511 222.502187)">jun</text>
+     </g>
+    </g>
+    <g id="g0552ac_xtick_7">
+     <g id="g0552ac_line2d_7"/>
+     <g id="g0552ac_text_7">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="344.76489" y="222.624062" transform="rotate(-0 344.76489 222.624062)">jul</text>
+     </g>
+    </g>
+    <g id="g0552ac_xtick_8">
+     <g id="g0552ac_line2d_8"/>
+     <g id="g0552ac_text_8">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="394.294671" y="222.464355" transform="rotate(-0 394.294671 222.464355)">ago</text>
+     </g>
+    </g>
+    <g id="g0552ac_xtick_9">
+     <g id="g0552ac_line2d_9"/>
+     <g id="g0552ac_text_9">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="443.824451" y="222.464355" transform="rotate(-0 443.824451 222.464355)">sep</text>
+     </g>
+    </g>
+    <g id="g0552ac_xtick_10">
+     <g id="g0552ac_line2d_10"/>
+     <g id="g0552ac_text_10">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="493.354232" y="222.464355" transform="rotate(-0 493.354232 222.464355)">oct</text>
+     </g>
+    </g>
+    <g id="g0552ac_xtick_11">
+     <g id="g0552ac_line2d_11"/>
+     <g id="g0552ac_text_11">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="542.884013" y="222.464355" transform="rotate(-0 542.884013 222.464355)">nov</text>
+     </g>
+    </g>
+    <g id="g0552ac_xtick_12">
+     <g id="g0552ac_line2d_12"/>
+     <g id="g0552ac_text_12">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="592.413793" y="222.624062" transform="rotate(-0 592.413793 222.624062)">dic</text>
+     </g>
+    </g>
+   </g>
+   <g id="g0552ac_line2d_13">
+    <path d="M 4 209.5 
+L 636 209.5 
+" clip-path="url(#g0552ac_p8dbb4226a4)" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="g0552ac_text_13">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="47.586207" y="88.346764" transform="rotate(-0 47.586207 88.346764)">228</text>
+   </g>
+   <g id="g0552ac_text_14">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="97.115987" y="59.378882" transform="rotate(-0 97.115987 59.378882)">286</text>
+   </g>
+   <g id="g0552ac_text_15">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="146.645768" y="43.944929" transform="rotate(-0 146.645768 43.944929)">317</text>
+   </g>
+   <g id="g0552ac_text_16">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="196.175549" y="79.532294" transform="rotate(-0 196.175549 79.532294)">246</text>
+   </g>
+   <g id="g0552ac_text_17">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="245.705329" y="80.548986" transform="rotate(-0 245.705329 80.548986)">244</text>
+   </g>
+   <g id="g0552ac_text_18">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="295.23511" y="82.02068" transform="rotate(-0 295.23511 82.02068)">241</text>
+   </g>
+   <g id="g0552ac_text_19">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="344.76489" y="77.327892" transform="rotate(-0 344.76489 77.327892)">250</text>
+   </g>
+   <g id="g0552ac_text_20">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="394.294671" y="120.929553" transform="rotate(-0 394.294671 120.929553)">163</text>
+   </g>
+   <g id="g0552ac_text_21">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="443.824451" y="68.778578" transform="rotate(-0 443.824451 68.778578)">268</text>
+   </g>
+   <g id="g0552ac_text_22">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="493.354232" y="111.912685" transform="rotate(-0 493.354232 111.912685)">181</text>
+   </g>
+   <g id="g0552ac_text_23">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="542.884013" y="70.013357" transform="rotate(-0 542.884013 70.013357)">265</text>
+   </g>
+   <g id="g0552ac_text_24">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="592.413793" y="47.11111" transform="rotate(-0 592.413793 47.11111)">311</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g0552ac_p8dbb4226a4">
+   <rect x="4" y="4" width="632" height="205.5"/>
+  </clipPath>
+ </defs>
+</svg>
+<div class="g-fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div></div></div></div></section><section id="p4" class="pagina" hidden><h1>A sus responsables se les piden 13 de las 16 desviaciones de 2025 que pasan el umbral</h1><h2>Métricas clave</h2><table><thead><tr><th>Desviaciones de 2025 que pasan el umbral</th><th class="num">Número</th><th>A quién se piden</th></tr></thead><tbody><tr><td>Mantenimiento ordinario, de enero a diciembre</td><td class="num">12</td><td>Jefe de mantenimiento</td></tr><tr><td>Impuesto del 7 %, mayo</td><td class="num">1</td><td>Director de administración</td></tr><tr><td>Recarga, de octubre a diciembre</td><td class="num">3</td><td>Se explican en el proyecto de la recarga</td></tr><tr class="total"><td>Total</td><td class="num">16</td><td></td></tr></tbody></table><div class="fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div><h2>Análisis ejecutivo</h2><p>Se revisaron 156 combinaciones de partida, centro y mes frente al presupuesto flexible. La central produjo 6.989.844 MWh frente a 7.128.000 presupuestados. Por eso el gasto que sigue a la producción quedó 3.682.684 € por debajo (favorable). Esa parte no se imputa a nadie, salvo la de los días de más de la recarga, que va a su proyecto. El impuesto del 7 % pagó 297.383 € más por el precio de la energía (desfavorable). Lo explica el director de administración, aunque no cuenta como gestión de la central: sigue al precio de mercado.</p><h2>Próximo paso</h2><p>Pide a cada responsable que explique sus desviaciones; las de la recarga, en su proyecto.</p></section><section id="p5" class="pagina" hidden><h1>De cada 100 € de desviación de 2025, 68,18 dependen de la gestión de la central</h1><div class="cifras"><div class="cifra-clave"><p class="numero">12.782.376 €</p><p class="etiqueta">De desviación que depende de la gestión</p><p class="contexto">De 18.749.135 € en total, sumadas sin signo</p></div><div class="cifra-clave"><p class="numero">65,94 €</p><p class="etiqueta">De cada 100 sin las desviaciones pequeñas de los gastos fijos</p><p class="contexto">Las que no pasan el umbral</p></div><div class="cifra-clave"><p class="numero">5.200.070 €</p><p class="etiqueta">De desviación por producir una cantidad distinta de la prevista, que no depende de la gestión</p><p class="contexto"></p></div><div class="cifra-clave"><p class="numero">1.887.201 €</p><p class="etiqueta">De desviación neta del gasto de 2025 (desfavorable)</p><p class="contexto">457.343.219 € frente a 455.456.018 €</p></div></div><div class="lado" style="--ancho-otro: 640px"><div class="lado-texto"><h2>Análisis ejecutivo</h2><p>Cada desviación se toma sin signo por partida, centro y mes, para que un mes favorable no tape uno desfavorable. La cifra mide cuánto se movió el gasto, no cuánto se pasó. La desviación de volumen de las partidas que siguen a la producción en los días de más de la recarga, 4.069.472 €, cuenta como gestión: el Organismo Internacional de Energía Atómica pone bajo el control de la planta la energía perdida por alargar una parada programada.</p><h2>Próximo paso</h2><p>Pide explicaciones solo por la parte que depende de la gestión, con la de producir distinto al lado.</p></div><div class="lado-otro"><div class="grafico"><div class="g-subtitulo">Desviación de 2025 sin signo por tipo, en euros, separando lo que depende de la gestión.</div><svg role="img" aria-label="Desviación de 2025 sin signo por tipo, en euros, separando lo que depende de la gestión." xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="182" viewBox="0 0 640 182" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g2c6609_figure_1">
+  <g id="g2c6609_patch_1">
+   <path d="M 0 182 
+L 640 182 
+L 640 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g2c6609_axes_1">
+   <g id="g2c6609_patch_2">
+    <path d="M 285.125 178 
+L 623.639605 178 
+L 623.639605 4 
+L 285.125 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g2c6609_dato0" class="dato" tabindex="0"><title>Recarga y volumen de sus días de más, gestión · desviación sin signo: 8.549.472 €</title>
+    <path d="M 285.125 42.524927 
+L 567.220504 42.524927 
+L 567.220504 11.909091 
+L 285.125 11.909091 
+z
+" clip-path="url(#g2c6609_pa3161c5f98)" style="fill: #eb6834"/>
+   </g>
+   <g id="g2c6609_dato1" class="dato" tabindex="0"><title>Gastos fijos, gestión · desviación sin signo: 4.232.904 €</title>
+    <path d="M 285.125 85.046921 
+L 424.792456 85.046921 
+L 424.792456 54.431085 
+L 285.125 54.431085 
+z
+" clip-path="url(#g2c6609_pa3161c5f98)" style="fill: #eb6834"/>
+   </g>
+   <g id="g2c6609_dato2" class="dato" tabindex="0"><title>Producir distinto, no depende · desviación sin signo: 5.200.070 €</title>
+    <path d="M 285.125 127.568915 
+L 456.704759 127.568915 
+L 456.704759 96.953079 
+L 285.125 96.953079 
+z
+" clip-path="url(#g2c6609_pa3161c5f98)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g2c6609_dato3" class="dato" tabindex="0"><title>Tarifas y precio de mercado, no depende · desviación sin signo: 766.689 €</title>
+    <path d="M 285.125 170.090909 
+L 310.422401 170.090909 
+L 310.422401 139.475073 
+L 285.125 139.475073 
+z
+" clip-path="url(#g2c6609_pa3161c5f98)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g2c6609_matplotlib.axis_1">
+    <g id="g2c6609_ytick_1">
+     <g id="g2c6609_line2d_1"/>
+     <g id="g2c6609_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="281.625" y="32.123493" transform="rotate(-0 281.625 32.123493)">Recarga y volumen de sus días de más, gestión</text>
+     </g>
+    </g>
+    <g id="g2c6609_ytick_2">
+     <g id="g2c6609_line2d_2"/>
+     <g id="g2c6609_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="281.625" y="74.645487" transform="rotate(-0 281.625 74.645487)">Gastos fijos, gestión</text>
+     </g>
+    </g>
+    <g id="g2c6609_ytick_3">
+     <g id="g2c6609_line2d_3"/>
+     <g id="g2c6609_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="281.625" y="117.073028" transform="rotate(-0 281.625 117.073028)">Producir distinto, no depende</text>
+     </g>
+    </g>
+    <g id="g2c6609_ytick_4">
+     <g id="g2c6609_line2d_4"/>
+     <g id="g2c6609_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="281.625" y="159.664085" transform="rotate(-0 281.625 159.664085)">Tarifas y precio de mercado, no depende</text>
+     </g>
+    </g>
+   </g>
+   <g id="g2c6609_patch_3">
+    <path d="M 285.125 178 
+L 285.125 4 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g2c6609_text_5">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="570.041459" y="30.581267" transform="rotate(-0 570.041459 30.581267)">8.549.472 €</text>
+   </g>
+   <g id="g2c6609_text_6">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="427.613411" y="73.103261" transform="rotate(-0 427.613411 73.103261)">4.232.904 €</text>
+   </g>
+   <g id="g2c6609_text_7">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="459.525714" y="115.625255" transform="rotate(-0 459.525714 115.625255)">5.200.070 €</text>
+   </g>
+   <g id="g2c6609_text_8">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="313.243356" y="158.147249" transform="rotate(-0 313.243356 158.147249)">766.689 €</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g2c6609_pa3161c5f98">
+   <rect x="285.125" y="4" width="338.514605" height="174"/>
+  </clipPath>
+ </defs>
+</svg>
+<div class="g-fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div></div></div></div></section><section id="p6" class="pagina" hidden><h1>El MWh costó 3,45 € más en 2025 que en 2024 sobre todo por gastar más</h1><h2>Métricas clave</h2><table><thead><tr><th>Coste por MWh</th><th class="num">2024, €/MWh</th><th class="num">2025, €/MWh</th><th class="num">Diferencia, €/MWh</th></tr></thead><tbody><tr><td>Combustible</td><td class="num">6,10</td><td class="num">6,10</td><td class="num">0,00</td></tr><tr><td>Tributos</td><td class="num">26,07</td><td class="num">27,23</td><td class="num">1,16</td></tr><tr><td>Operación y mantenimiento</td><td class="num">16,67</td><td class="num">17,83</td><td class="num">1,16</td></tr><tr><td>Amortización</td><td class="num">13,14</td><td class="num">14,27</td><td class="num">1,13</td></tr><tr class="total"><td>Total</td><td class="num">61,98</td><td class="num">65,43</td><td class="num">3,45</td></tr></tbody></table><div class="fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div><h2>Análisis ejecutivo</h2><p>Gastar más explica 2,41 € de la subida. La central produjo menos en 2025 que en 2024: eso explica el 1,04 € que falta. Visto por partidas, la tarifa de Enresa, la empresa pública de los residuos radiactivos, pasó de 9,22 a 10,26 € por MWh con el cambio de julio de 2024. Son dos formas de repartir la misma subida, no dos subidas. Marzo de 2024 estuvo entero en parada y no tiene coste por MWh propio.</p><h2>Próximo paso</h2><p>Usa el coste por MWh de 2025 como referencia al seguir el de 2026.</p></section><section id="p7" class="pagina" hidden><h1>El presupuesto de 2026 que proponemos supera a la plantilla en los tres escenarios</h1><h2>Métricas clave</h2><table><thead><tr><th>Escenario de 2026</th><th class="num">Propuesto, euros</th><th class="num">Plantilla, euros</th><th class="num">Diferencia, euros</th></tr></thead><tbody><tr><td>Base, cierre de la central en 2029</td><td class="num">480.226.508</td><td class="num">476.860.297</td><td class="num">3.366.212</td></tr><tr><td>Prórroga, cierre en 2034</td><td class="num">424.670.953</td><td class="num">421.304.741</td><td class="num">3.366.212</td></tr><tr><td>Prórroga sin el impuesto del 7 %</td><td class="num">393.530.805</td><td class="num">390.241.639</td><td class="num">3.289.166</td></tr></tbody></table><div class="fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div><h2>Análisis ejecutivo</h2><p>Casi toda la diferencia del escenario base, 3.060.327 €, es de mantenimiento ordinario: es el exceso de 2025, 3.000.321 €, con un 2 % más. La plantilla queda un 6,1 % por debajo del real de 2025. 2026 no tiene recarga y se prevén 7.903.555 MWh. Entre escenarios solo cambian la amortización y el impuesto del 7 %. La amortización no sale de caja.</p><h2>Próximo paso</h2><p>Aprueba el presupuesto de 2026 del escenario base en lugar de la plantilla.</p></section><section id="p8" class="pagina" hidden><h1>Los 24 meses de 2024 y 2025 quedan cerrados y cuadrados con SAP</h1><h2>Métricas clave</h2><table><thead><tr><th>Comprobación del cierre</th><th class="num">Meses que pasan</th><th class="num">Meses en que no aplica</th></tr></thead><tbody><tr><td>El extracto cuadra con su fichero de SAP</td><td class="num">24</td><td class="num">0</td></tr><tr><td>Están los gastos que se devengan cada mes</td><td class="num">24</td><td class="num">0</td></tr><tr><td>Ningún gasto va sin centro ni proyecto</td><td class="num">24</td><td class="num">0</td></tr><tr><td>Las recargas terminadas están liquidadas</td><td class="num">21</td><td class="num">3</td></tr><tr><td>La revisión anterior se da de baja en su recarga</td><td class="num">2</td><td class="num">22</td></tr><tr><td>Las inversiones terminadas están activadas</td><td class="num">13</td><td class="num">11</td></tr></tbody></table><div class="fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div><h2>Análisis ejecutivo</h2><p>Ningún mes falla una comprobación. Los 911 apuntes de los 24 extractos suman 980.311.169 €, lo mismo que los ficheros de SAP. Una comprobación no aplica en los meses sin el hecho que revisa, como una recarga terminada.</p><h2>Próximo paso</h2><p>Cierra cada mes con el extracto, la plantilla del presupuesto y la operación de la planta.</p></section><section id="p9" class="pagina" hidden><h1>Ningún proyecto queda con saldo y la amortización cuadra con la tabla fiscal</h1><div class="cifras"><div class="cifra-clave"><p class="numero">0 de 168</p><p class="etiqueta">Combinaciones de elemento de proyecto y mes quedan con saldo a fin de mes</p><p class="contexto"></p></div><div class="cifra-clave"><p class="numero">11 de 11</p><p class="etiqueta">Pares de activo y año cuadran con la tabla de amortización fiscal</p><p class="contexto"></p></div><div class="cifra-clave"><p class="numero">699.387,50 €</p><p class="etiqueta">Más de ajuste fiscal en 2024 y 2025 al prorratear las revisiones por meses</p><p class="contexto">Sobre 30.662.456 € de la tabla</p></div></div><div class="lado" style="--ancho-otro: 640px"><div class="lado-texto"><h2>Análisis ejecutivo</h2><p>La tabla fiscal aplica el 3 % del año entero a las revisiones que solo están unos meses en servicio. Con el prorrateo por meses, el ajuste sube; la tabla no se toca. La cifra vale mientras sigan sin resolver tres puntos fiscales: si el 3 % vale para las revisiones, si cabe otro método de la ley y cómo se deduce lo que queda de una revisión al darla de baja.</p><h2>Próximo paso</h2><p>Resuelve los tres puntos fiscales abiertos antes de usar esta subida.</p></div><div class="lado-otro"><div class="grafico"><div class="g-subtitulo">Subida del ajuste fiscal por revisión y año, en euros.</div><svg role="img" aria-label="Subida del ajuste fiscal por revisión y año, en euros." xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="182" viewBox="0 0 640 182" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="ga6e243_figure_1">
+  <g id="ga6e243_patch_1">
+   <path d="M 0 182 
+L 640 182 
+L 640 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="ga6e243_axes_1">
+   <g id="ga6e243_patch_2">
+    <path d="M 159.125 178 
+L 636 178 
+L 636 4 
+L 159.125 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="ga6e243_dato0" class="dato" tabindex="0"><title>Revisión de 2022, en 2024 · subida del ajuste: 216.563 €</title>
+    <path d="M 159.125 42.524927 
+L 449.259126 42.524927 
+L 449.259126 11.909091 
+L 159.125 11.909091 
+z
+" clip-path="url(#ga6e243_p70bffdca8c)" style="fill: #2a78d6"/>
+   </g>
+   <g id="ga6e243_dato1" class="dato" tabindex="0"><title>Revisión de 2024, en 2024 · subida del ajuste: 106.400 €</title>
+    <path d="M 159.125 85.046921 
+L 301.671706 85.046921 
+L 301.671706 54.431085 
+L 159.125 54.431085 
+z
+" clip-path="url(#ga6e243_p70bffdca8c)" style="fill: #2a78d6"/>
+   </g>
+   <g id="ga6e243_dato2" class="dato" tabindex="0"><title>Revisión de 2024, en 2025 · subida del ajuste: 79.800 €</title>
+    <path d="M 159.125 127.568915 
+L 266.035029 127.568915 
+L 266.035029 96.953079 
+L 159.125 96.953079 
+z
+" clip-path="url(#ga6e243_p70bffdca8c)" style="fill: #2a78d6"/>
+   </g>
+   <g id="ga6e243_dato3" class="dato" tabindex="0"><title>Revisión de 2025, en 2025 · subida del ajuste: 296.625 €</title>
+    <path d="M 159.125 170.090909 
+L 556.520833 170.090909 
+L 556.520833 139.475073 
+L 159.125 139.475073 
+z
+" clip-path="url(#ga6e243_p70bffdca8c)" style="fill: #2a78d6"/>
+   </g>
+   <g id="ga6e243_matplotlib.axis_1">
+    <g id="ga6e243_ytick_1">
+     <g id="ga6e243_line2d_1"/>
+     <g id="ga6e243_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="155.625" y="32.123493" transform="rotate(-0 155.625 32.123493)">Revisión de 2022, en 2024</text>
+     </g>
+    </g>
+    <g id="ga6e243_ytick_2">
+     <g id="ga6e243_line2d_2"/>
+     <g id="ga6e243_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="155.625" y="74.645487" transform="rotate(-0 155.625 74.645487)">Revisión de 2024, en 2024</text>
+     </g>
+    </g>
+    <g id="ga6e243_ytick_3">
+     <g id="ga6e243_line2d_3"/>
+     <g id="ga6e243_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="155.625" y="117.167481" transform="rotate(-0 155.625 117.167481)">Revisión de 2024, en 2025</text>
+     </g>
+    </g>
+    <g id="ga6e243_ytick_4">
+     <g id="ga6e243_line2d_4"/>
+     <g id="ga6e243_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="155.625" y="159.689476" transform="rotate(-0 155.625 159.689476)">Revisión de 2025, en 2025</text>
+     </g>
+    </g>
+   </g>
+   <g id="ga6e243_patch_3">
+    <path d="M 159.125 178 
+L 159.125 4 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="ga6e243_text_5">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="453.233084" y="30.581267" transform="rotate(-0 453.233084 30.581267)">216.563 €</text>
+   </g>
+   <g id="ga6e243_text_6">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="305.645664" y="73.103261" transform="rotate(-0 305.645664 73.103261)">106.400 €</text>
+   </g>
+   <g id="ga6e243_text_7">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="270.008988" y="115.625255" transform="rotate(-0 270.008988 115.625255)">79.800 €</text>
+   </g>
+   <g id="ga6e243_text_8">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="560.494792" y="158.147249" transform="rotate(-0 560.494792 158.147249)">296.625 €</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="ga6e243_p70bffdca8c">
+   <rect x="159.125" y="4" width="476.875" height="174"/>
+  </clipPath>
+ </defs>
+</svg>
+<div class="g-fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div></div></div></div></section><section id="p10" class="pagina" hidden><h1>Seis límites pueden cambiar estas decisiones</h1><table class="texto"><thead><tr><th>Decisión a la que afecta</th><th>Límite</th></tr></thead><tbody><tr><td>Presupuesto de 2026: impuesto del 7 %</td><td>El precio de la energía de 2026 es el de la plantilla; si la empresa da otra previsión, cambia el impuesto</td></tr><tr><td>Presupuesto de 2026: impuesto del 7 %</td><td>Las fuentes no dan el tipo del impuesto en la segunda mitad de 2026; se usa el 7 %</td></tr><tr><td>Próxima recarga</td><td>Los datos no dicen por qué se alargó la de 2025; se toma como causa propia de la central</td></tr><tr><td>Próxima recarga</td><td>La de 2024 no se puede partir en días y coste por día: sus días presupuestados no constan</td></tr><tr><td>Plan del mantenimiento ordinario</td><td>Son supuestos el reparto del gasto entre centros y el de la recarga entre gasto y activo</td></tr><tr><td>Ajuste fiscal</td><td>Tres puntos fiscales abiertos; si cambia uno, cambia la subida de 699.387,50 €</td></tr></tbody></table><div class="fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div><h2>Análisis ejecutivo</h2><p>La parte que depende de la gestión puede subir sin que nada mejore: si la central produce lo presupuestado, toda la desviación pasa a ser de gestión. Por eso va siempre con la de producir distinto al lado.</p><h2>Próximo paso</h2><p>Si la empresa da otra previsión del precio de la energía de 2026, recalcula el impuesto del 7 %.</p></section><section id="p11" class="pagina" hidden><h1>Cuatro decisiones para el equipo directivo</h1><p>El equipo directivo aprueba estas cuatro decisiones, por este orden.</p><table><thead><tr><th>Decisión</th><th>Quién</th><th>Plazo</th><th>Por qué</th></tr></thead><tbody><tr><td>Aprobar el presupuesto de 2026 que proponemos, 480.226.508 € en el escenario base, en lugar de la plantilla del presupuesto</td><td>Dirección económico-financiera</td><td>Pendiente de la dirección económico-financiera</td><td>3.366.212 € más que la plantilla, casi todo de mantenimiento ordinario (pág. 7)</td></tr><tr><td>Pedir a mantenimiento el plan de su gasto ordinario: que explique el exceso de 2025 y si seguirá en 2026</td><td>Jefe de mantenimiento</td><td>Pendiente de la dirección económico-financiera</td><td>3.000.321 € de más, los doce meses sobre el umbral (pág. 3)</td></tr><tr><td>Presupuestar la próxima recarga con los días reales, revisando los 35 días previstos y el coste por día</td><td>Jefe de mantenimiento</td><td>Pendiente de la dirección económico-financiera</td><td>3.850.000 € por los siete días de más (pág. 2)</td></tr><tr><td>Adoptar el cierre mensual con los ficheros de SAP, sin trabajo a mano</td><td>Control de gestión</td><td>Pendiente de la dirección económico-financiera</td><td>24 meses cerrados y cuadrados (pág. 8)</td></tr></tbody></table><div class="fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div></section><section id="p12" class="pagina" hidden><h1>Anexo</h1><h2>A · Las seis preguntas y la cifra que mide valor</h2><table><thead><tr><th>Pregunta</th><th>Respuesta</th><th>Qué se recomienda</th></tr></thead><tbody><tr><td>1. Cierre de cada mes</td><td>Los 24 meses cuadran con SAP y pasan las seis comprobaciones</td><td>Adoptar el cierre mensual con los ficheros de SAP</td></tr><tr><td>2. Proyectos y amortización</td><td>Ningún proyecto con saldo; la amortización cuadra; el ajuste fiscal sube 699.387,50 € con el prorrateo</td><td>Ninguna decisión hasta resolver los tres puntos fiscales</td></tr><tr><td>3. Desviaciones de 2025</td><td>16 de 156 pasan el umbral; al centro se le piden 13</td><td>Pedir a mantenimiento el plan de su gasto ordinario</td></tr><tr><td>4. Recarga de 2025</td><td>4.480.000 € de más (desfavorable): 3.850.000 € por los días y 630.000 € por el coste por día</td><td>Presupuestar la próxima recarga con los días reales</td></tr><tr><td>5. Coste del MWh</td><td>61,98 € en 2024 y 65,43 € en 2025</td><td>Ninguna decisión: sirve de referencia</td></tr><tr><td>6. Presupuesto de 2026</td><td>480.226.508 € en el escenario base, 3.366.212 € más que la plantilla</td><td>Aprobar el presupuesto de 2026 que proponemos</td></tr><tr><td>7. Lo que depende de la gestión</td><td>68,18 € de cada 100 € de desviación de 2025</td><td>Pedir explicaciones solo por esa parte</td></tr></tbody></table><div class="fuente">Fuente: control de gestión de la Central Nuclear Meridiana, datos a 31/12/2025</div></section><section id="p13" class="pagina" hidden><h1>Anexo</h1><h2>B · Periodos y términos</h2><p>De enero de 2024 a diciembre de 2025, los 24 meses cerrados. Solo 2025 tiene presupuesto de gasto, así que las desviaciones son de 2025.</p><table class="texto"><thead><tr><th>Término</th><th>Definición</th></tr></thead><tbody><tr><td>Recarga</td><td>La parada para cambiar el combustible, cada 18 meses</td></tr><tr><td>Revisión</td><td>La parte del coste de la recarga que se activa y se amortiza hasta la recarga siguiente</td></tr><tr><td>Plantilla del presupuesto</td><td>La hoja de Excel con la que la central presupuesta cada año, un mes por columna</td></tr><tr><td>Escenario base</td><td>Cierre de la central en 2029 y el impuesto del 7 %</td></tr><tr><td>Presupuesto flexible</td><td>El presupuesto con el gasto que sigue a la producción ajustado a los MWh producidos</td></tr><tr><td>Umbral de explicación</td><td>Más del 5 % del presupuesto flexible y más de 100.000 € a la vez</td></tr><tr><td>Enresa</td><td>La empresa pública de los residuos radiactivos, que cobra por cada MWh</td></tr></tbody></table><div class="fuente">Fuente: reglas de negocio del caso</div></section><section id="p14" class="pagina" hidden><h1>Anexo</h1><h2>C · Cómo se calcula cada pregunta</h2><table class="texto"><thead><tr><th>Pregunta</th><th>Cómo se calcula</th></tr></thead><tbody><tr><td>1. Cierre</td><td>Seis comprobaciones por mes: el extracto frente a su fichero de SAP, los gastos que se devengan cada mes, el objeto de cada gasto, las recargas liquidadas, la baja de la revisión anterior y las inversiones activadas</td></tr><tr><td>2. Proyectos y amortización</td><td>Saldo de cada elemento de proyecto a fin de mes; amortización del extracto frente a la tabla fiscal; el máximo fiscal prorrateado por los meses en servicio de cada revisión</td></tr><tr><td>3. Desviaciones</td><td>Real frente al presupuesto flexible por partida, centro y mes; la desviación se parte en volumen, precio y gasto de los fijos</td></tr><tr><td>4. Recarga</td><td>Días de más por el coste por día presupuestado; días reales por la diferencia de coste por día; la energía no producida, aparte, al precio real del mes</td></tr><tr><td>5. Coste del MWh</td><td>Gasto del año entre los MWh del año, por componente; la parte de la subida que viene de producir menos se mide con el gasto de 2024; la de gastar más, con los MWh de 2025</td></tr><tr><td>6. Presupuesto de 2026</td><td>Lo variable, por MWh y tarifa; la operación y el mantenimiento, el real de cada mes de 2025 con un 2 % más; la amortización, con la fecha de cierre de cada escenario</td></tr><tr><td>7. Lo que depende de la gestión</td><td>Desviaciones sin signo por partida, centro y mes; dependen las de gasto, la de la recarga y la energía de sus días de más; no dependen las de producir distinto ni las de tarifas fijadas por la norma o el mercado</td></tr></tbody></table><div class="fuente">Fuente: planteamientos y reglas de negocio del caso</div></section><section id="p15" class="pagina" hidden><h1>Anexo</h1><h2>D · Origen de cada cifra</h2><table class="texto"><thead><tr><th>Páginas</th><th>Cifra</th><th>De dónde sale</th><th>Fecha de los datos</th></tr></thead><tbody><tr><td>pág. 1 a 9</td><td>Cada cifra de las seis preguntas y la que mide valor</td><td>informes/indicadores.json</td><td>31/12/2025</td></tr><tr><td>pág. 7</td><td>Presupuesto de 2026 por escenario</td><td>informes/presupuesto_2026.json</td><td>31/12/2025</td></tr><tr><td>Gráficos</td><td>Cada cifra de cada gráfico</td><td>informes/informe_final_graficos.csv</td><td>31/12/2025</td></tr></tbody></table><div class="fuente">Fuente: informes de trabajo del caso</div><h2>E · Comprobación, datos personales y fuente externa</h2><p>Cada cifra se calculó en Python y se comprobó por una segunda vía en Power BI: las 70 cifras coinciden al céntimo. El presupuesto de 2026 está en Excel con fórmulas, con 1.404 celdas cuadradas.</p><p>No hay datos personales. Los responsables aparecen por su cargo.</p><p>[1] Organismo Internacional de Energía Atómica, glosario de PRIS: la energía perdida por alargar una parada programada está bajo el control de la dirección de la planta.</p></section>
+</main>
+<div class="etiqueta-dato" role="tooltip" hidden></div>
+<script>
+function mostrar(id) {
+  var boton = document.querySelector('nav button[data-pagina="' + id + '"]');
+  if (!boton) { return; }
+  document.querySelectorAll('section.pagina').forEach(function (pagina) { pagina.hidden = pagina.id !== id; });
+  document.querySelectorAll('nav button').forEach(function (otro) { otro.removeAttribute('aria-current'); });
+  boton.setAttribute('aria-current', 'page');
+  boton.scrollIntoView({block: 'nearest'});
+}
+document.querySelectorAll('nav button').forEach(function (boton) {
+  boton.addEventListener('click', function () {
+    mostrar(boton.dataset.pagina);
+    history.replaceState(null, '', '#' + boton.dataset.pagina);
+    window.scrollTo(0, 0);
+  });
+});
+if (location.hash) { mostrar(location.hash.slice(1)); }
+
+// G20: cada valor de un gráfico enseña su etiqueta con el ratón y con el tabulador. El texto pasa del <title> a
+// aria-label, para que el navegador no saque además su propia etiqueta y el lector de pantalla lo siga leyendo.
+var caja = document.querySelector('.etiqueta-dato');
+document.querySelectorAll('svg g.dato').forEach(function (dato) {
+  var titulo = dato.querySelector('title');
+  if (!titulo) { return; }
+  dato.dataset.etiqueta = titulo.textContent;
+  dato.setAttribute('aria-label', titulo.textContent);
+  titulo.remove();
+});
+function enseñar(dato, x, y) {
+  caja.textContent = dato.dataset.etiqueta;
+  caja.hidden = false;
+  var ancho = caja.offsetWidth, alto = caja.offsetHeight;
+  // Al lado del ratón; si no cabe a la derecha o abajo, al otro lado
+  var izquierda = x + 12 + ancho > window.innerWidth ? x - 12 - ancho : x + 12;
+  var arriba = y + 12 + alto > window.innerHeight ? y - 12 - alto : y + 12;
+  caja.style.left = Math.max(0, izquierda) + 'px';
+  caja.style.top = Math.max(0, arriba) + 'px';
+}
+function esconder() { caja.hidden = true; }
+document.addEventListener('mouseover', function (e) {
+  var dato = e.target.closest ? e.target.closest('g.dato') : null;
+  if (dato && dato.dataset.etiqueta) { enseñar(dato, e.clientX, e.clientY); } else { esconder(); }
+});
+document.addEventListener('mousemove', function (e) {
+  var dato = e.target.closest ? e.target.closest('g.dato') : null;
+  if (dato && dato.dataset.etiqueta) { enseñar(dato, e.clientX, e.clientY); }
+});
+document.addEventListener('focusin', function (e) {
+  var dato = e.target.closest ? e.target.closest('g.dato') : null;
+  if (!dato || !dato.dataset.etiqueta) { esconder(); return; }
+  var r = dato.getBoundingClientRect();
+  enseñar(dato, r.right, r.top);
+});
+document.addEventListener('focusout', esconder);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { esconder(); } });
+</script>
+</body>
+</html>

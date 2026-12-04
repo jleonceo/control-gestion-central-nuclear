@@ -1,0 +1,31 @@
+{
+  "fecha_datos": "2025-12-31",
+  "fecha_ejecucion": "2026-12-04T12:50:02",
+  "paginas_sin_anexo": 11,
+  "paginas_anexo": 4,
+  "decisiones": 4,
+  "cifras_de_graficos": 22,
+  "cifras_del_texto_en_el_html": 64,
+  "altos": {
+    "Resumen": 481,
+    "La recarga": 605,
+    "El mantenimiento ordinario": 562,
+    "Las desviaciones": 643,
+    "Lo que depende de la gestión": 608,
+    "El coste del MWh": 608,
+    "El presupuesto de 2026": 544,
+    "El cierre de cada mes": 617,
+    "Proyectos y amortización": 541,
+    "Límites": 634,
+    "Decisiones": 389,
+    "Las preguntas": 536,
+    "Periodos y términos": 492,
+    "Método": 596,
+    "Origen y comprobación": 524
+  },
+  "artefactos": [
+    "informes/informe_final.html",
+    "informes/informe_final_graficos.csv"
+  ],
+  "estado": "OK"
+}

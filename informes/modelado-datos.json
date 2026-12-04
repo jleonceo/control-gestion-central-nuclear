@@ -1,0 +1,1919 @@
+{
+  "metodo": "modelado-datos",
+  "version_metodo": "20/11/2026",
+  "script": "scripts/03_modelado_datos.py",
+  "fecha_datos": "2025-12-31",
+  "fecha_ejecucion": "2026-12-04T12:49:44",
+  "entorno": {
+    "python": "3.13.15",
+    "pandas": "3.0.6",
+    "numpy": "2.5.3"
+  },
+  "entradas": [
+    {
+      "ruta": "data/raw/activos_fijos.csv",
+      "sha256": "399765c914f750829e42f6421f870824d5bb2cf4d55d8743bcfbb96a17d7f787",
+      "filas": 7,
+      "columnas": 8
+    },
+    {
+      "ruta": "data/raw/amortizacion_fiscal.csv",
+      "sha256": "9a19156f1b9ca7e5dc77dfe7e00a0eea340a0cb02190baee5ad559c7e29dac8b",
+      "filas": 11,
+      "columnas": 6
+    },
+    {
+      "ruta": "data/raw/centros_coste.csv",
+      "sha256": "7282abbd8c8beaed98342a746e6c6bfabecc8673a882e46e27346c6999010c05",
+      "filas": 3,
+      "columnas": 7
+    },
+    {
+      "ruta": "data/raw/clases_coste.csv",
+      "sha256": "4b5617f115fcc073e4c58ea5199e5e75cb4acf578aadb157c62e01f2f9d48fc3",
+      "filas": 17,
+      "columnas": 5
+    },
+    {
+      "ruta": "data/raw/elementos_pep.csv",
+      "sha256": "2da03fcb731b69123dec8223d0f545236f07d201f32bd5d108733fdab7c4c347",
+      "filas": 7,
+      "columnas": 5
+    },
+    {
+      "ruta": "data/raw/extracto_202401.csv",
+      "sha256": "40f3bad8e829bad984b5bba9faf080842d729a37e574b0fb285b1733f588212d",
+      "filas": 40,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202402.csv",
+      "sha256": "fce48cb62bed2b486537ce3d78a1540dd5923b209c9d28bfaf041c9e3a52abbb",
+      "filas": 33,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202403.csv",
+      "sha256": "3822f840c0c0a61570db3d2b81c3ab275ee52aa4f83903afbb1895973269af81",
+      "filas": 45,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202404.csv",
+      "sha256": "71ecaf5c42d65acbd913f482f13e330ce837427904733d176eb91820bf47e645",
+      "filas": 45,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202405.csv",
+      "sha256": "19161ebdba13cf3af67748e3ad93b61dfc4cdf91b799b2a43446af56a3857026",
+      "filas": 36,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202406.csv",
+      "sha256": "565b7dc0516da7e125856fdcb712596c1ebad6d7070e9cf651b2d3160b4b594c",
+      "filas": 39,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202407.csv",
+      "sha256": "e39e4351e29f5d14e9b9c61322cf0a12e1fa098a629f7526713d047e7173d69e",
+      "filas": 40,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202408.csv",
+      "sha256": "3b048dca503a8ef5cacebabaa032cd9d50d7335e3d6da5167797254be8f3a9e8",
+      "filas": 32,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202409.csv",
+      "sha256": "93ee12338011c21d20149983abc6651ea28a89e00d628c992983786123cb3cd2",
+      "filas": 34,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202410.csv",
+      "sha256": "1dcacd8564416e22cba42d860a42dc8269318b50dbeb79f9da54c840449428fa",
+      "filas": 31,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202411.csv",
+      "sha256": "e16800cb365798c2506f6c7e8c064c4c4cf315efa5c1e523d9b5d1617fd18b48",
+      "filas": 35,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202412.csv",
+      "sha256": "9c4c8a7f3326a8de6c841d90a8fc548a0c5f5561a05dfbb835000088ec818a41",
+      "filas": 30,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202501.csv",
+      "sha256": "408fa42a8bde2b7d0fea96d470652a9ea78e076876bf6098a6261e5b40a9817d",
+      "filas": 34,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202502.csv",
+      "sha256": "87cd3f538746e02171c322531e612de99b6be1838b67a794408b322cd4b78b22",
+      "filas": 38,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202503.csv",
+      "sha256": "85ff1c675b8f6985ca1a7653a1a1bfbfd062bc01637ab6d1f7eb7474018e3fb9",
+      "filas": 36,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202504.csv",
+      "sha256": "766b4dd5f528065a6bfa88d9977e0296d5178c537dbe4a41f232280f01c06804",
+      "filas": 38,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202505.csv",
+      "sha256": "3ee9fdc826ef3a2165f3df2690afbedfdc285cd2c03798a75e904c75ec5717c6",
+      "filas": 38,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202506.csv",
+      "sha256": "d2ff0841cb3d0a55b7d2ef33e461ff39024ab1031efa95ca3e583e81147e7fdd",
+      "filas": 40,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202507.csv",
+      "sha256": "1017601a7144a99c34fe1ccdb76355ee2e1345b3cacac8973d0b77b1c4853558",
+      "filas": 38,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202508.csv",
+      "sha256": "9ef829946bedccfab200e0e55f96adef84211e0dc478f14ea786a7814d77bda5",
+      "filas": 35,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202509.csv",
+      "sha256": "280f83d33cc0960312fca3e24f8cb2ed65513fd5b8c71efec310e6d65f28d914",
+      "filas": 48,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202510.csv",
+      "sha256": "2c797d272d73112e526b41a5992ec0f45a14e51f7e8a5813ff1af3929796c054",
+      "filas": 49,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202511.csv",
+      "sha256": "81081eac72384c4aed46083f55dc9807e3bf314013775310cea30dab259e972e",
+      "filas": 42,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202512.csv",
+      "sha256": "bb12a62dbfd6719d3fa79130426853db91b81bfcf82103df08b1d79831ee72a1",
+      "filas": 35,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/jerarquia_centros.csv",
+      "sha256": "151ad482262b4369e13ab7f84af4667a16adaa943bf471741df2ea94cc1fff17",
+      "filas": 6,
+      "columnas": 4
+    },
+    {
+      "ruta": "data/raw/operacion_mensual.csv",
+      "sha256": "dd1d8002349442def8e29984c8f6eee2012f1ceafdb8149ee9b82a5cdea0ebc9",
+      "filas": 24,
+      "columnas": 7
+    },
+    {
+      "ruta": "data/raw/presupuesto_gasto_2025.csv",
+      "sha256": "8aaec344122a5d73abe74ce97326d381614baa6744d4fa66ba96256344d4b1f0",
+      "filas": 13,
+      "columnas": 15
+    },
+    {
+      "ruta": "data/raw/presupuesto_gasto_2026.csv",
+      "sha256": "2479692899f55c46d26433327c6fb283d8fe9047fb66a32032ad6fd54a014769",
+      "filas": 39,
+      "columnas": 15
+    },
+    {
+      "ruta": "data/raw/presupuesto_proyectos.csv",
+      "sha256": "08d94a70ae9313fe4bef0457c70175f56a2a699ef1389a6c6154aaa24a75357a",
+      "filas": 4,
+      "columnas": 14
+    },
+    {
+      "ruta": "data/raw/proyectos.csv",
+      "sha256": "d03f30c9abec4447f9c324c42e07c217cca0ed99abae83d69c66fb2a541fb694",
+      "filas": 5,
+      "columnas": 7
+    }
+  ],
+  "resultado": {
+    "estado": "OK",
+    "riesgo": "bajo",
+    "resumen": "Diseño aprobado y sus 27 afirmaciones se cumplen. Quedan 0 decisiones pendientes.",
+    "artefactos": [
+      "informes/modelado-datos.json",
+      "informes/modelado-datos.md"
+    ],
+    "siguiente": "reglas de transformación; construir el Calendario en data/processed/calendario.parquet"
+  },
+  "pendientes": [],
+  "diseno": "docs/modelo/modelo-datos.md",
+  "aprobado": {
+    "aprobado": true,
+    "fecha": "2026-12-01",
+    "quien": "la dirección económico-financiera"
+  },
+  "tablas": [
+    {
+      "tabla": "jerarquia_centros",
+      "modelo": "dim_centro_coste (se aplana dentro)",
+      "tipo": "dimension",
+      "origen": "SAP",
+      "utilidad": "agrupa los centros en Explotación y Estructura",
+      "grano": "una fila es un nodo del árbol de centros: la raíz, un nodo que agrupa o un centro",
+      "clave_grano": [
+        "nodo"
+      ],
+      "filas": 6,
+      "columnas": 4,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "nodo": "clave",
+        "nodo_padre": "clave",
+        "nombre": "atributo",
+        "tipo": "atributo"
+      }
+    },
+    {
+      "tabla": "centros_coste",
+      "modelo": "dim_centro_coste",
+      "tipo": "dimension",
+      "origen": "SAP",
+      "utilidad": "a quién se pide cada explicación (preguntas 1, 3 y 5)",
+      "grano": "una fila es un centro de coste, una hoja del árbol",
+      "clave_grano": [
+        "centro_coste"
+      ],
+      "filas": 3,
+      "columnas": 7,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "centro_coste": "clave",
+        "nombre": "atributo",
+        "nodo_padre": "clave",
+        "responsable": "atributo",
+        "valido_desde": "atributo",
+        "valido_hasta": "atributo",
+        "centro_beneficio": "atributo"
+      }
+    },
+    {
+      "tabla": "clases_coste",
+      "modelo": "dim_clase_coste",
+      "tipo": "dimension",
+      "origen": "SAP",
+      "utilidad": "el grupo de cada gasto decide si se flexibiliza y a qué componente del MWh va (preguntas 3, 5, 6)",
+      "grano": "una fila es una clase de coste",
+      "clave_grano": [
+        "clase_coste"
+      ],
+      "filas": 17,
+      "columnas": 5,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "clase_coste": "clave",
+        "nombre": "atributo",
+        "grupo": "atributo",
+        "tributo": "atributo",
+        "inductor": "atributo"
+      }
+    },
+    {
+      "tabla": "proyectos",
+      "modelo": "dim_elemento_pep (se aplana dentro)",
+      "tipo": "dimension",
+      "origen": "SAP",
+      "utilidad": "estado, fechas y presupuesto de vida de cada proyecto (preguntas 2 y 4)",
+      "grano": "una fila es un proyecto: una recarga o la inversión de un año",
+      "clave_grano": [
+        "proyecto"
+      ],
+      "filas": 5,
+      "columnas": 7,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "proyecto": "clave",
+        "nombre": "atributo",
+        "tipo": "atributo",
+        "estado": "atributo",
+        "fecha_liberacion": "atributo",
+        "fecha_fin": "atributo",
+        "presupuesto": "medida"
+      }
+    },
+    {
+      "tabla": "elementos_pep",
+      "modelo": "dim_elemento_pep",
+      "tipo": "dimension",
+      "origen": "SAP",
+      "utilidad": "a dónde se liquida cada parte del proyecto (preguntas 2 y 4)",
+      "grano": "una fila es un elemento de proyecto",
+      "clave_grano": [
+        "elemento_pep"
+      ],
+      "filas": 7,
+      "columnas": 5,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "elemento_pep": "clave",
+        "proyecto": "clave",
+        "nombre": "atributo",
+        "receptor": "atributo",
+        "porcentaje": "atributo"
+      }
+    },
+    {
+      "tabla": "activos_fijos",
+      "modelo": "dim_activo",
+      "tipo": "dimension",
+      "origen": "SAP",
+      "utilidad": "la base de la amortización (preguntas 2 y 6)",
+      "grano": "una fila es un activo: la instalación, una inversión o la revisión de una recarga",
+      "clave_grano": [
+        "activo"
+      ],
+      "filas": 7,
+      "columnas": 8,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "activo": "clave",
+        "nombre": "atributo",
+        "clase": "atributo",
+        "fecha_alta": "atributo",
+        "coste": "medida",
+        "pendiente_1_1_2024": "medida",
+        "fecha_fin_amortizacion": "atributo",
+        "fiscal_acumulada_1_1_2024": "medida"
+      }
+    },
+    {
+      "tabla": "amortizacion_fiscal",
+      "modelo": "hechos_amortizacion_fiscal",
+      "tipo": "hechos",
+      "origen": "cálculo fiscal",
+      "utilidad": "la amortización contable, la fiscal y su ajuste (pregunta 2)",
+      "grano": "una fila es un activo en un año",
+      "clave_grano": [
+        "activo",
+        "ejercicio"
+      ],
+      "filas": 11,
+      "columnas": 6,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "activo": "clave",
+        "ejercicio": "clave",
+        "contable": "medida",
+        "fiscal_maxima": "medida",
+        "fiscal": "medida",
+        "ajuste": "medida"
+      }
+    },
+    {
+      "tabla": "operacion_mensual",
+      "modelo": "hechos_operacion",
+      "tipo": "hechos",
+      "origen": "datos de operación de la planta",
+      "utilidad": "los MWh, los días de parada y el precio de la energía (preguntas 1, 3, 4, 5 y 6)",
+      "grano": "una fila es un mes de operación de la planta",
+      "clave_grano": [
+        "mes"
+      ],
+      "filas": 24,
+      "columnas": 7,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "mes": "clave",
+        "dias_parada": "medida",
+        "horas_disponibles": "medida",
+        "factor_carga": "medida",
+        "mwh_brutos": "medida",
+        "precio_eur_mwh": "medida",
+        "valor_energia": "medida"
+      }
+    },
+    {
+      "tabla": "presupuesto_gasto_2025",
+      "modelo": "hechos_presupuesto_gasto (con 2026)",
+      "tipo": "hechos",
+      "origen": "plantilla de Excel del presupuesto",
+      "utilidad": "la comparación de cada mes de 2025 (pregunta 3)",
+      "grano": "una fila es un escenario, una clase y un centro, con los doce meses de 2025 en columnas",
+      "clave_grano": [
+        "escenario",
+        "clase_coste",
+        "centro_coste"
+      ],
+      "filas": 13,
+      "columnas": 15,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "escenario": "atributo",
+        "clase_coste": "clave",
+        "centro_coste": "clave",
+        "ene": "medida",
+        "feb": "medida",
+        "mar": "medida",
+        "abr": "medida",
+        "may": "medida",
+        "jun": "medida",
+        "jul": "medida",
+        "ago": "medida",
+        "sep": "medida",
+        "oct": "medida",
+        "nov": "medida",
+        "dic": "medida"
+      }
+    },
+    {
+      "tabla": "presupuesto_gasto_2026",
+      "modelo": "hechos_presupuesto_gasto (con 2025)",
+      "tipo": "hechos",
+      "origen": "plantilla de Excel del presupuesto",
+      "utilidad": "la referencia del presupuesto de 2026 (pregunta 6)",
+      "grano": "una fila es un escenario, una clase y un centro, con los doce meses de 2026 en columnas",
+      "clave_grano": [
+        "escenario",
+        "clase_coste",
+        "centro_coste"
+      ],
+      "filas": 39,
+      "columnas": 15,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "escenario": "atributo",
+        "clase_coste": "clave",
+        "centro_coste": "clave",
+        "ene": "medida",
+        "feb": "medida",
+        "mar": "medida",
+        "abr": "medida",
+        "may": "medida",
+        "jun": "medida",
+        "jul": "medida",
+        "ago": "medida",
+        "sep": "medida",
+        "oct": "medida",
+        "nov": "medida",
+        "dic": "medida"
+      }
+    },
+    {
+      "tabla": "presupuesto_proyectos",
+      "modelo": "hechos_presupuesto_proyectos",
+      "tipo": "hechos",
+      "origen": "plantilla de Excel del presupuesto",
+      "utilidad": "el presupuesto de la recarga de 2025 y de la inversión (pregunta 4)",
+      "grano": "una fila es un elemento de proyecto, con los doce meses del año del proyecto en columnas",
+      "clave_grano": [
+        "proyecto",
+        "elemento_pep"
+      ],
+      "filas": 4,
+      "columnas": 14,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "proyecto": "clave",
+        "elemento_pep": "clave",
+        "ene": "medida",
+        "feb": "medida",
+        "mar": "medida",
+        "abr": "medida",
+        "may": "medida",
+        "jun": "medida",
+        "jul": "medida",
+        "ago": "medida",
+        "sep": "medida",
+        "oct": "medida",
+        "nov": "medida",
+        "dic": "medida"
+      }
+    },
+    {
+      "tabla": "extracto",
+      "modelo": "hechos_extracto",
+      "tipo": "hechos",
+      "origen": "SAP",
+      "utilidad": "el real de cada clase, centro y mes; el coste de cada proyecto; liquidaciones, bajas, amortizaciones y activaciones (preguntas 1 a 6)",
+      "grano": "una fila es un apunte del extracto de SAP",
+      "clave_grano": [
+        "id_apunte"
+      ],
+      "filas": 911,
+      "columnas": 17,
+      "columnas_faltan": [],
+      "columnas_sobran": [],
+      "clave_unica": true,
+      "filas_repetidas": 0,
+      "papel_columnas": {
+        "id_apunte": "clave",
+        "sociedad": "atributo",
+        "area_costes": "atributo",
+        "ejercicio": "atributo",
+        "periodo": "atributo",
+        "documento": "atributo",
+        "posicion": "atributo",
+        "fecha_contabilizacion": "clave",
+        "clase_coste": "clave",
+        "centro_coste": "clave",
+        "elemento_pep": "clave",
+        "proyecto": "atributo",
+        "activo": "clave",
+        "texto": "atributo",
+        "importe": "medida",
+        "moneda": "atributo",
+        "origen": "atributo"
+      }
+    }
+  ],
+  "unicidad_extra": {
+    "documento_posicion": {
+      "tabla": "extracto",
+      "clave": [
+        "documento",
+        "posicion"
+      ],
+      "filas_repetidas": 0
+    }
+  },
+  "escenarios": {
+    "presupuesto_gasto_2025": [
+      "base"
+    ],
+    "presupuesto_gasto_2026": [
+      "base",
+      "prorroga",
+      "prorroga_sin_ivpee"
+    ]
+  },
+  "relaciones": [
+    {
+      "id": "R01",
+      "desde": "hechos_extracto",
+      "hacia": "dim_clase_coste",
+      "clave_desde": [
+        "clase_coste"
+      ],
+      "clave_hacia": [
+        "clase_coste"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "reglas de negocio §4 (cada clase tiene un grupo) y diccionario de la organización (data/raw/diccionario.md, columna Relación y clave primaria)",
+      "motivo": "repartir el real por clase y por grupo (variable, fijo...)",
+      "maestro": "dim_clase_coste",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": {
+        "tabla": "extracto",
+        "columna": "clase_coste",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "lado_hacia": {
+        "tabla": "clases_coste",
+        "columna": "clase_coste",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "mismo_tipo": true
+    },
+    {
+      "id": "R02",
+      "desde": "hechos_extracto",
+      "hacia": "dim_centro_coste",
+      "clave_desde": [
+        "centro_coste"
+      ],
+      "clave_hacia": [
+        "centro_coste"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "reglas de negocio §3 (un apunte, un solo objeto) y diccionario de la organización (data/raw/diccionario.md, columna Relación y clave primaria)",
+      "motivo": "el gasto es lo que llega a los tres centros (reglas de negocio §5)",
+      "maestro": "dim_centro_coste",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": {
+        "tabla": "extracto",
+        "columna": "centro_coste",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 110
+      },
+      "lado_hacia": {
+        "tabla": "centros_coste",
+        "columna": "centro_coste",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "mismo_tipo": true
+    },
+    {
+      "id": "R03",
+      "desde": "hechos_extracto",
+      "hacia": "dim_elemento_pep",
+      "clave_desde": [
+        "elemento_pep"
+      ],
+      "clave_hacia": [
+        "elemento_pep"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "reglas de negocio §3 y CN-07 §4 (cada apunte va a una hoja de uno de los dos árboles) y diccionario de la organización (data/raw/diccionario.md, columna Relación y clave primaria)",
+      "motivo": "el coste de cada proyecto y su saldo (preguntas 2 y 4)",
+      "maestro": "dim_elemento_pep",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": {
+        "tabla": "extracto",
+        "columna": "elemento_pep",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 829
+      },
+      "lado_hacia": {
+        "tabla": "elementos_pep",
+        "columna": "elemento_pep",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "mismo_tipo": true
+    },
+    {
+      "id": "R04",
+      "desde": "hechos_extracto",
+      "hacia": "dim_activo",
+      "clave_desde": [
+        "activo"
+      ],
+      "clave_hacia": [
+        "activo"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "reglas de negocio §3 y §5 (amortización, baja, activación) y diccionario de la organización (data/raw/diccionario.md, columna Relación y clave primaria)",
+      "motivo": "la amortización, la baja y la activación de cada activo (pregunta 2)",
+      "maestro": "dim_activo",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": {
+        "tabla": "extracto",
+        "columna": "activo",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 801
+      },
+      "lado_hacia": {
+        "tabla": "activos_fijos",
+        "columna": "activo",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "mismo_tipo": true
+    },
+    {
+      "id": "R05",
+      "desde": "hechos_extracto",
+      "hacia": "Calendario",
+      "clave_desde": [
+        "fecha_contabilizacion"
+      ],
+      "clave_hacia": [
+        "fecha"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "reglas de negocio §5 (cada apunte vale en su fecha de contabilización)",
+      "motivo": "el mes de cada apunte",
+      "maestro": "Calendario",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": {
+        "tabla": "extracto",
+        "columna": "fecha_contabilizacion",
+        "tipos": [
+          "fecha"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "lado_hacia": null,
+      "mismo_tipo": true
+    },
+    {
+      "id": "R07",
+      "desde": "hechos_operacion",
+      "hacia": "Calendario",
+      "clave_desde": [
+        "mes"
+      ],
+      "clave_hacia": [
+        "fecha"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "diccionario: mes es el primer día del mes",
+      "motivo": "los MWh y los días del mes junto al gasto del mes",
+      "maestro": "Calendario",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": {
+        "tabla": "operacion_mensual",
+        "columna": "mes",
+        "tipos": [
+          "fecha"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "lado_hacia": null,
+      "mismo_tipo": true
+    },
+    {
+      "id": "R08",
+      "desde": "hechos_presupuesto_gasto",
+      "hacia": "dim_clase_coste",
+      "clave_desde": [
+        "clase_coste"
+      ],
+      "clave_hacia": [
+        "clase_coste"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "reglas de negocio §6 (el presupuesto de gasto es por clase, centro y mes) y diccionario de la organización (data/raw/diccionario.md, columna Relación y clave primaria)",
+      "motivo": "comparar con el real por clase",
+      "maestro": "dim_clase_coste",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": {
+        "tabla": "presupuesto_gasto_2025+2026",
+        "columna": "clase_coste",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "lado_hacia": {
+        "tabla": "clases_coste",
+        "columna": "clase_coste",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "mismo_tipo": true
+    },
+    {
+      "id": "R09",
+      "desde": "hechos_presupuesto_gasto",
+      "hacia": "dim_centro_coste",
+      "clave_desde": [
+        "centro_coste"
+      ],
+      "clave_hacia": [
+        "centro_coste"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "reglas de negocio §6 y R1 (la desviación se explica por clase, centro y mes) y diccionario de la organización (data/raw/diccionario.md, columna Relación y clave primaria)",
+      "motivo": "comparar con el real por centro; falta en el listado de partida",
+      "maestro": "dim_centro_coste",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": {
+        "tabla": "presupuesto_gasto_2025+2026",
+        "columna": "centro_coste",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "lado_hacia": {
+        "tabla": "centros_coste",
+        "columna": "centro_coste",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "mismo_tipo": true
+    },
+    {
+      "id": "R10",
+      "desde": "hechos_presupuesto_gasto",
+      "hacia": "Calendario",
+      "clave_desde": [
+        "fecha_mes"
+      ],
+      "clave_hacia": [
+        "fecha"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "reglas de negocio §6 (por mes); la fecha se forma con el año de la tabla y la columna del mes",
+      "motivo": "comparar con el real del mismo mes",
+      "maestro": "Calendario",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": null,
+      "lado_hacia": null,
+      "mismo_tipo": null
+    },
+    {
+      "id": "R11",
+      "desde": "hechos_presupuesto_proyectos",
+      "hacia": "dim_elemento_pep",
+      "clave_desde": [
+        "elemento_pep"
+      ],
+      "clave_hacia": [
+        "elemento_pep"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "reglas de negocio §3 (cada elemento con su presupuesto) y diccionario de la organización (data/raw/diccionario.md, columna Relación y clave primaria)",
+      "motivo": "el presupuesto de la recarga frente a su coste (pregunta 4); falta en el listado de partida",
+      "maestro": "dim_elemento_pep",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": {
+        "tabla": "presupuesto_proyectos",
+        "columna": "elemento_pep",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "lado_hacia": {
+        "tabla": "elementos_pep",
+        "columna": "elemento_pep",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "mismo_tipo": true
+    },
+    {
+      "id": "R12",
+      "desde": "hechos_presupuesto_proyectos",
+      "hacia": "Calendario",
+      "clave_desde": [
+        "fecha_mes"
+      ],
+      "clave_hacia": [
+        "fecha"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "diccionario: los meses son del año del proyecto",
+      "motivo": "el presupuesto del proyecto mes a mes",
+      "maestro": "Calendario",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": null,
+      "lado_hacia": null,
+      "mismo_tipo": null
+    },
+    {
+      "id": "R13",
+      "desde": "hechos_amortizacion_fiscal",
+      "hacia": "dim_activo",
+      "clave_desde": [
+        "activo"
+      ],
+      "clave_hacia": [
+        "activo"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "reglas R9 (por activo y año) y diccionario de la organización (data/raw/diccionario.md, columna Relación y clave primaria)",
+      "motivo": "la amortización de cada activo",
+      "maestro": "dim_activo",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": {
+        "tabla": "amortizacion_fiscal",
+        "columna": "activo",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "lado_hacia": {
+        "tabla": "activos_fijos",
+        "columna": "activo",
+        "tipos": [
+          "texto"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "mismo_tipo": true
+    },
+    {
+      "id": "R14",
+      "desde": "hechos_amortizacion_fiscal",
+      "hacia": "Calendario",
+      "clave_desde": [
+        "fecha_ejercicio"
+      ],
+      "clave_hacia": [
+        "fecha"
+      ],
+      "cardinalidad": "N:1",
+      "activa": "sí",
+      "procedencia": "reglas de negocio §5 (el ejercicio es el año natural); la fecha es el 31/12 del ejercicio",
+      "motivo": "comparar la tabla fiscal con la amortización del extracto del mismo año",
+      "maestro": "Calendario",
+      "filtro": "único, de la dimensión a los hechos",
+      "lado_desde": {
+        "tabla": "amortizacion_fiscal",
+        "columna": "ejercicio",
+        "tipos": [
+          "entero"
+        ],
+        "espacios": false,
+        "vacios": 0
+      },
+      "lado_hacia": null,
+      "mismo_tipo": true
+    }
+  ],
+  "fechas": [
+    {
+      "tabla": "extracto",
+      "minimo": "2024-01-02",
+      "maximo": "2025-12-31",
+      "fuera_del_calendario": 0,
+      "con_calendario": "sí",
+      "columna": "fecha_contabilizacion"
+    },
+    {
+      "tabla": "operacion_mensual",
+      "minimo": "2024-01-01",
+      "maximo": "2025-12-01",
+      "fuera_del_calendario": 0,
+      "con_calendario": "sí"
+    },
+    {
+      "tabla": "presupuesto_gasto_2025",
+      "minimo": "2025-01-01",
+      "maximo": "2025-12-01",
+      "fuera_del_calendario": 0,
+      "con_calendario": "sí"
+    },
+    {
+      "tabla": "presupuesto_gasto_2026",
+      "minimo": "2026-01-01",
+      "maximo": "2026-12-01",
+      "fuera_del_calendario": 0,
+      "con_calendario": "sí"
+    },
+    {
+      "tabla": "presupuesto_proyectos",
+      "minimo": "2025-01-01",
+      "maximo": "2026-12-01",
+      "fuera_del_calendario": 0,
+      "con_calendario": "sí"
+    },
+    {
+      "tabla": "amortizacion_fiscal",
+      "minimo": "2024-12-31",
+      "maximo": "2025-12-31",
+      "fuera_del_calendario": 0,
+      "con_calendario": "sí"
+    },
+    {
+      "tabla": "centros_coste",
+      "columna": "valido_desde",
+      "minimo": "1988-01-01",
+      "maximo": "1988-01-01",
+      "fuera_del_calendario": 3,
+      "con_calendario": "no: es un atributo"
+    },
+    {
+      "tabla": "centros_coste",
+      "columna": "valido_hasta",
+      "minimo": "9999-12-31",
+      "maximo": "9999-12-31",
+      "fuera_del_calendario": 3,
+      "con_calendario": "no: es un atributo"
+    },
+    {
+      "tabla": "proyectos",
+      "columna": "fecha_liberacion",
+      "minimo": "2024-01-01",
+      "maximo": "2026-01-01",
+      "fuera_del_calendario": 0,
+      "con_calendario": "no: es un atributo"
+    },
+    {
+      "tabla": "proyectos",
+      "columna": "fecha_fin",
+      "minimo": "2024-04-30",
+      "maximo": "2026-12-31",
+      "fuera_del_calendario": 0,
+      "con_calendario": "no: es un atributo"
+    },
+    {
+      "tabla": "activos_fijos",
+      "columna": "fecha_alta",
+      "minimo": "1988-01-01",
+      "maximo": "2025-12-31",
+      "fuera_del_calendario": 3,
+      "con_calendario": "no: es un atributo"
+    },
+    {
+      "tabla": "activos_fijos",
+      "columna": "fecha_fin_amortizacion",
+      "minimo": "2024-04-30",
+      "maximo": "2029-12-31",
+      "fuera_del_calendario": 5,
+      "con_calendario": "no: es un atributo"
+    }
+  ],
+  "calendario": {
+    "periodo": "dia",
+    "desde": "2024-01-01",
+    "hasta": "2026-12-31",
+    "columnas": [
+      "fecha",
+      "anio",
+      "mes",
+      "primer_dia_mes",
+      "mes_cerrado"
+    ],
+    "motivo": "del primer día del real al último mes del presupuesto de 2026 (diseño del modelo)",
+    "dias": 1096,
+    "meses": 36,
+    "meses_cerrados": 24,
+    "meses_abiertos": 12,
+    "primer_mes_cerrado": "2024-01",
+    "ultimo_mes_cerrado": "2025-12",
+    "meses_del_real": 24,
+    "meses_del_real_que_faltan": [],
+    "primer_periodo_completo": true,
+    "ultimo_periodo_completo": true,
+    "apuntes_fuera_del_mes_de_su_fichero": 0,
+    "hechos_dentro": true,
+    "fichero": null
+  },
+  "dimensiones": {
+    "arbol_centros": {
+      "raices": 1,
+      "centros": 3,
+      "centros_con_nodo_bajo_la_raiz": 3,
+      "nodos_con_apuntes": [],
+      "se_puede_aplanar": true
+    },
+    "elemento_y_proyecto": {
+      "apuntes_con_elemento": 82,
+      "apuntes_con_proyecto_distinto_del_de_su_elemento": 0,
+      "presupuesto_sumado_por_proyecto": "130150000.00",
+      "presupuesto_sumado_por_elemento_al_aplanar": "170300000.00"
+    },
+    "anio_de_cada_proyecto_presupuestado": {
+      "REC2025": {
+        "liberacion": "2025",
+        "fin": "2025",
+        "igual": true
+      },
+      "INV2025": {
+        "liberacion": "2025",
+        "fin": "2025",
+        "igual": true
+      },
+      "INV2026": {
+        "liberacion": "2026",
+        "fin": "2026",
+        "igual": true
+      }
+    }
+  },
+  "claves_propias": {
+    "codigo_proyecto_y_activo": {
+      "codigos": [
+        "INV2024",
+        "INV2025"
+      ],
+      "apuntes_como_activo": 36,
+      "importe_como_activo": "66000000.00",
+      "apuntes_como_proyecto": 48,
+      "importe_como_proyecto": "0.00",
+      "apuntes_con_activo_y_elemento": 0,
+      "por_codigo": [
+        {
+          "codigo": "INV2024",
+          "apuntes_como_activo": 24,
+          "importe_como_activo": "36000000.00",
+          "apuntes_como_proyecto": 24,
+          "importe_como_proyecto": "0.00"
+        },
+        {
+          "codigo": "INV2025",
+          "apuntes_como_activo": 12,
+          "importe_como_activo": "30000000.00",
+          "apuntes_como_proyecto": 24,
+          "importe_como_proyecto": "0.00"
+        }
+      ],
+      "si_se_mezclaran": {
+        "apuntes": 84,
+        "importe_de_mas": "66000000.00"
+      }
+    },
+    "mantenimiento_en_parada": {
+      "apuntes": 4,
+      "importe": "22505000.00",
+      "con_su_liquidacion": 4,
+      "detalle": [
+        {
+          "id_apunte": "114",
+          "documento": "4900000101",
+          "mes": "2024-03",
+          "importe": "8680000.00",
+          "liquidaciones_en_el_documento": 1,
+          "elemento_pep_liquidado": "REC2024-MANT",
+          "proyecto": "REC2024",
+          "encaja": true
+        },
+        {
+          "id_apunte": "159",
+          "documento": "4900000141",
+          "mes": "2024-04",
+          "importe": "1960000.00",
+          "liquidaciones_en_el_documento": 1,
+          "elemento_pep_liquidado": "REC2024-MANT",
+          "proyecto": "REC2024",
+          "encaja": true
+        },
+        {
+          "id_apunte": "780",
+          "documento": "4900000699",
+          "mes": "2025-09",
+          "importe": "4520000.00",
+          "liquidaciones_en_el_documento": 1,
+          "elemento_pep_liquidado": "REC2025-MANT",
+          "proyecto": "REC2025",
+          "encaja": true
+        },
+        {
+          "id_apunte": "829",
+          "documento": "4900000739",
+          "mes": "2025-10",
+          "importe": "7345000.00",
+          "liquidaciones_en_el_documento": 1,
+          "elemento_pep_liquidado": "REC2025-MANT",
+          "proyecto": "REC2025",
+          "encaja": true
+        }
+      ]
+    }
+  },
+  "power_query": {
+    "paso_a_filas": [
+      {
+        "tabla": "presupuesto_gasto_2025",
+        "claves": [
+          "escenario",
+          "clase_coste",
+          "centro_coste"
+        ],
+        "filas_antes": 13,
+        "filas_despues": 156,
+        "filas_despues_otras_columnas": 156,
+        "suma_antes": "455456018.10",
+        "suma": "455456018.10",
+        "suma_otras_columnas": "455456018.10",
+        "suma_cuadra": true,
+        "las_dos_formas_iguales": true,
+        "suma_por_escenario": {
+          "base": "455456018.10"
+        },
+        "celdas_de_mes_vacias": 0,
+        "columnas_que_no_son_ni_clave_ni_mes": []
+      },
+      {
+        "tabla": "presupuesto_gasto_2026",
+        "claves": [
+          "escenario",
+          "clase_coste",
+          "centro_coste"
+        ],
+        "filas_antes": 39,
+        "filas_despues": 468,
+        "filas_despues_otras_columnas": 468,
+        "suma_antes": "1288406676.42",
+        "suma": "1288406676.42",
+        "suma_otras_columnas": "1288406676.42",
+        "suma_cuadra": true,
+        "las_dos_formas_iguales": true,
+        "suma_por_escenario": {
+          "base": "476860296.70",
+          "prorroga": "421304741.14",
+          "prorroga_sin_ivpee": "390241638.58"
+        },
+        "celdas_de_mes_vacias": 0,
+        "columnas_que_no_son_ni_clave_ni_mes": []
+      },
+      {
+        "tabla": "presupuesto_proyectos",
+        "claves": [
+          "proyecto",
+          "elemento_pep"
+        ],
+        "filas_antes": 4,
+        "filas_despues": 48,
+        "filas_despues_otras_columnas": 48,
+        "suma_antes": "79250000.00",
+        "suma": "79250000.00",
+        "suma_otras_columnas": "79250000.00",
+        "suma_cuadra": true,
+        "las_dos_formas_iguales": true,
+        "suma_por_escenario": null,
+        "celdas_de_mes_vacias": 0,
+        "columnas_que_no_son_ni_clave_ni_mes": []
+      }
+    ],
+    "vacios": {
+      "por_tabla": {
+        "jerarquia_centros": {
+          "nodo": 0,
+          "nodo_padre": 1,
+          "nombre": 0,
+          "tipo": 0
+        },
+        "centros_coste": {
+          "centro_coste": 0,
+          "nombre": 0,
+          "nodo_padre": 0,
+          "responsable": 0,
+          "valido_desde": 0,
+          "valido_hasta": 0,
+          "centro_beneficio": 0
+        },
+        "clases_coste": {
+          "clase_coste": 0,
+          "nombre": 0,
+          "grupo": 0,
+          "tributo": 0,
+          "inductor": 0
+        },
+        "proyectos": {
+          "proyecto": 0,
+          "nombre": 0,
+          "tipo": 0,
+          "estado": 0,
+          "fecha_liberacion": 0,
+          "fecha_fin": 0,
+          "presupuesto": 0
+        },
+        "elementos_pep": {
+          "elemento_pep": 0,
+          "proyecto": 0,
+          "nombre": 0,
+          "receptor": 0,
+          "porcentaje": 0
+        },
+        "activos_fijos": {
+          "activo": 0,
+          "nombre": 0,
+          "clase": 0,
+          "fecha_alta": 0,
+          "coste": 0,
+          "pendiente_1_1_2024": 4,
+          "fecha_fin_amortizacion": 0,
+          "fiscal_acumulada_1_1_2024": 4
+        },
+        "amortizacion_fiscal": {
+          "activo": 0,
+          "ejercicio": 0,
+          "contable": 0,
+          "fiscal_maxima": 0,
+          "fiscal": 0,
+          "ajuste": 0
+        },
+        "operacion_mensual": {
+          "mes": 0,
+          "dias_parada": 0,
+          "horas_disponibles": 0,
+          "factor_carga": 0,
+          "mwh_brutos": 0,
+          "precio_eur_mwh": 0,
+          "valor_energia": 0
+        },
+        "presupuesto_gasto_2025": {
+          "escenario": 0,
+          "clase_coste": 0,
+          "centro_coste": 0,
+          "ene": 0,
+          "feb": 0,
+          "mar": 0,
+          "abr": 0,
+          "may": 0,
+          "jun": 0,
+          "jul": 0,
+          "ago": 0,
+          "sep": 0,
+          "oct": 0,
+          "nov": 0,
+          "dic": 0
+        },
+        "presupuesto_gasto_2026": {
+          "escenario": 0,
+          "clase_coste": 0,
+          "centro_coste": 0,
+          "ene": 0,
+          "feb": 0,
+          "mar": 0,
+          "abr": 0,
+          "may": 0,
+          "jun": 0,
+          "jul": 0,
+          "ago": 0,
+          "sep": 0,
+          "oct": 0,
+          "nov": 0,
+          "dic": 0
+        },
+        "presupuesto_proyectos": {
+          "proyecto": 0,
+          "elemento_pep": 0,
+          "ene": 0,
+          "feb": 0,
+          "mar": 0,
+          "abr": 0,
+          "may": 0,
+          "jun": 0,
+          "jul": 0,
+          "ago": 0,
+          "sep": 0,
+          "oct": 0,
+          "nov": 0,
+          "dic": 0
+        },
+        "extracto": {
+          "id_apunte": 0,
+          "sociedad": 0,
+          "area_costes": 0,
+          "ejercicio": 0,
+          "periodo": 0,
+          "documento": 0,
+          "posicion": 0,
+          "fecha_contabilizacion": 0,
+          "clase_coste": 0,
+          "centro_coste": 110,
+          "elemento_pep": 829,
+          "proyecto": 829,
+          "activo": 801,
+          "texto": 0,
+          "importe": 0,
+          "moneda": 0,
+          "origen": 0
+        }
+      },
+      "total": 2578,
+      "iguales_que_calidad": true,
+      "motivo_si_null": null
+    },
+    "extracto": {
+      "ficheros": 24,
+      "filas": 911,
+      "suma_importe": "980311169.17"
+    }
+  },
+  "exclusiones": [
+    {
+      "id": "EX-01",
+      "que_sale": "los meses posteriores a la fecha de referencia, que no tienen real, con sus filas del presupuesto de gasto",
+      "de_que_calculo": "ejecución y desviaciones (preguntas 3 y 6)",
+      "como": "fuera de la comparación; no son un gasto de cero ni una desviación del −100 %",
+      "por_que": "reglas de negocio §5: solo se comparan meses cerrados, los de la fecha de referencia o anteriores",
+      "recuperable": "sí, cuando llegue el real de esos meses",
+      "meses": 12,
+      "registros": 468,
+      "importe": "1288406676.42",
+      "apuntes_reales_en_esos_meses": 0,
+      "unidad": "filas del presupuesto de gasto pasado a filas, de los meses sin real"
+    },
+    {
+      "id": "EX-02",
+      "que_sale": "los apuntes a centros de 2024",
+      "de_que_calculo": "desviaciones de gasto (pregunta 3)",
+      "como": "entran en el gasto, el cierre y el coste por MWh; no en las desviaciones",
+      "por_que": "reglas de negocio §7, población: las desviaciones, solo en 2025, el único año con presupuesto de gasto",
+      "recuperable": "no: no hay presupuesto de gasto de 2024",
+      "meses": 12,
+      "registros": 386,
+      "importe": "440462949.68",
+      "unidad": "apuntes a centros"
+    },
+    {
+      "id": "EX-03",
+      "que_sale": "los meses sin MWh",
+      "de_que_calculo": "coste por MWh del mes (pregunta 5)",
+      "como": "sin cifra mensual; su gasto entra en el acumulado del año",
+      "por_que": "reglas de negocio §6: un mes sin MWh no tiene coste por MWh; reglas de negocio §7, población",
+      "recuperable": "no: el mes no produjo",
+      "meses": [
+        "2024-03"
+      ],
+      "registros": 29,
+      "importe": "29589598.39",
+      "unidad": "apuntes a centros del mes"
+    },
+    {
+      "id": "EX-04",
+      "que_sale": "los apuntes que no van a un centro: cargos y liquidaciones de proyectos y activaciones",
+      "de_que_calculo": "gasto del mes, desviaciones y coste por MWh (preguntas 3, 5 y 6)",
+      "como": "fuera del gasto; entran en los proyectos (preguntas 2 y 4) y en los activos (pregunta 2)",
+      "por_que": "reglas de negocio §5: el gasto es la suma de los apuntes a los tres centros; lo cargado a un proyecto no es gasto hasta que se liquida; la activación es balance",
+      "recuperable": "no hace falta: se cuentan en su pregunta",
+      "registros": 110,
+      "importe": "82505000.00",
+      "por_origen": {
+        "activacion": 28,
+        "factura": 50,
+        "liquidacion": 32
+      },
+      "unidad": "apuntes"
+    },
+    {
+      "id": "EX-05",
+      "que_sale": "los pares de activo y mes cerrado sin apunte de amortización",
+      "de_que_calculo": "amortización de cada activo (preguntas 2 y 6)",
+      "como": "el activo no entra ese mes",
+      "por_que": "reglas de negocio §7, población: los activos, los que tienen amortización en el mes; las bajas, en el mes de baja",
+      "recuperable": "no hace falta: ese mes no le toca amortizar (R9)",
+      "registros": 88,
+      "por_activo": {
+        "INST": 0,
+        "INVPRE": 0,
+        "INV2024": 12,
+        "INV2025": 24,
+        "REV2022": 22,
+        "REV2024": 8,
+        "REV2025": 22
+      },
+      "meses_cerrados": 24,
+      "unidad": "pares de activo y mes"
+    },
+    {
+      "id": "EX-06",
+      "que_sale": "los proyectos sin apuntes",
+      "de_que_calculo": "liquidación y desviación de proyectos (preguntas 2 y 4)",
+      "como": "sin real; su presupuesto mensual no entra en ninguna desviación cerrada",
+      "por_que": "reglas de negocio §3: un proyecto creado no admite apuntes; reglas de negocio §7, población: los proyectos, con todos sus apuntes",
+      "recuperable": "sí, cuando se libere y reciba apuntes",
+      "proyectos": [
+        "INV2026"
+      ],
+      "registros": 1,
+      "filas_de_presupuesto": 12,
+      "importe": "30000000.00",
+      "unidad": "proyectos"
+    }
+  ],
+  "forma_entrega": "tablas_separadas",
+  "plan_cruces": [
+    {
+      "orden": 1,
+      "fase": "transformacion",
+      "pregunta": "todas",
+      "partida": "centros_coste",
+      "se_une": "jerarquia_centros",
+      "clave_partida": [
+        "nodo_padre"
+      ],
+      "clave_une": [
+        "nodo"
+      ],
+      "cardinalidad": "N:1",
+      "tipo_cruce": "left",
+      "magnitudes_control": [],
+      "filas_esperadas": "las de centros_coste",
+      "agregar_antes": null,
+      "para": "el nombre del nodo de cada centro, al aplanar dim_centro_coste"
+    },
+    {
+      "orden": 2,
+      "fase": "transformacion",
+      "pregunta": "todas",
+      "partida": "resultado del cruce 1",
+      "se_une": "jerarquia_centros",
+      "clave_partida": [
+        "nodo_padre del nodo"
+      ],
+      "clave_une": [
+        "nodo"
+      ],
+      "cardinalidad": "N:1",
+      "tipo_cruce": "left",
+      "magnitudes_control": [],
+      "filas_esperadas": "las de centros_coste",
+      "agregar_antes": null,
+      "para": "la raíz de cada centro, al aplanar dim_centro_coste"
+    },
+    {
+      "orden": 3,
+      "fase": "transformacion",
+      "pregunta": "2 y 4",
+      "partida": "elementos_pep",
+      "se_une": "proyectos",
+      "clave_partida": [
+        "proyecto"
+      ],
+      "clave_une": [
+        "proyecto"
+      ],
+      "cardinalidad": "N:1",
+      "tipo_cruce": "left",
+      "magnitudes_control": [
+        "porcentaje"
+      ],
+      "filas_esperadas": "las de elementos_pep",
+      "agregar_antes": null,
+      "para": "los datos del proyecto en cada elemento, al aplanar dim_elemento_pep"
+    },
+    {
+      "orden": 4,
+      "fase": "transformacion",
+      "pregunta": "4",
+      "partida": "presupuesto_proyectos pasado a filas",
+      "se_une": "proyectos",
+      "clave_partida": [
+        "proyecto"
+      ],
+      "clave_une": [
+        "proyecto"
+      ],
+      "cardinalidad": "N:1",
+      "tipo_cruce": "left",
+      "magnitudes_control": [
+        "importe"
+      ],
+      "filas_esperadas": "las del paso a filas",
+      "agregar_antes": null,
+      "para": "el año del proyecto, con el que se forma la fecha del mes"
+    },
+    {
+      "orden": 5,
+      "fase": "transformacion",
+      "pregunta": "3 y 4",
+      "partida": "extracto",
+      "se_une": "liquidaciones de los documentos con mantenimiento en parada",
+      "clave_partida": [
+        "documento"
+      ],
+      "clave_une": [
+        "documento"
+      ],
+      "cardinalidad": "N:1",
+      "tipo_cruce": "left",
+      "magnitudes_control": [
+        "importe"
+      ],
+      "filas_esperadas": "las del extracto",
+      "agregar_antes": "de los apuntes de liquidación (CL20), solo los de documentos que tienen un apunte CL11, con su documento y su elemento_pep; la columna nueva se rellena solo en los apuntes CL11",
+      "para": "elemento_pep_liquidado: la recarga de cada apunte de mantenimiento en parada"
+    },
+    {
+      "orden": 6,
+      "fase": "analisis",
+      "pregunta": "3",
+      "partida": "presupuesto de gasto de 2025 pasado a filas",
+      "se_une": "real de 2025 a centros, agregado",
+      "clave_partida": [
+        "clase_coste",
+        "centro_coste",
+        "mes"
+      ],
+      "clave_une": [
+        "clase_coste",
+        "centro_coste",
+        "mes"
+      ],
+      "cardinalidad": "1:1",
+      "tipo_cruce": "left",
+      "magnitudes_control": [
+        "presupuesto",
+        "real"
+      ],
+      "filas_esperadas": "las del presupuesto de 2025 pasado a filas",
+      "agregar_antes": "extracto, apuntes con centro de 2025: suma de importe por clase, centro y mes",
+      "para": "la desviación frente al estático, en su grano (reglas de negocio §6, R1)"
+    },
+    {
+      "orden": 7,
+      "fase": "analisis",
+      "pregunta": "3",
+      "partida": "presupuesto de gasto de 2025 pasado a filas",
+      "se_une": "operacion_mensual",
+      "clave_partida": [
+        "mes"
+      ],
+      "clave_une": [
+        "mes"
+      ],
+      "cardinalidad": "N:1",
+      "tipo_cruce": "left",
+      "magnitudes_control": [
+        "presupuesto"
+      ],
+      "filas_esperadas": "las del presupuesto",
+      "agregar_antes": null,
+      "para": "los MWh y el precio reales del mes, para el presupuesto flexible (R3)"
+    },
+    {
+      "orden": 8,
+      "fase": "analisis",
+      "pregunta": "1 y 5",
+      "partida": "real a centros agregado por clase y mes",
+      "se_une": "operacion_mensual",
+      "clave_partida": [
+        "mes"
+      ],
+      "clave_une": [
+        "mes"
+      ],
+      "cardinalidad": "N:1",
+      "tipo_cruce": "left",
+      "magnitudes_control": [
+        "importe"
+      ],
+      "filas_esperadas": "las del real agregado",
+      "agregar_antes": "extracto, apuntes con centro: suma de importe por clase y mes",
+      "para": "los devengos de cada mes con MWh (R8) y el coste por MWh (reglas de negocio §6)"
+    },
+    {
+      "orden": 9,
+      "fase": "analisis",
+      "pregunta": "2",
+      "partida": "amortizacion_fiscal",
+      "se_une": "amortización del extracto agregada",
+      "clave_partida": [
+        "activo",
+        "ejercicio"
+      ],
+      "clave_une": [
+        "activo",
+        "ejercicio"
+      ],
+      "cardinalidad": "1:1",
+      "tipo_cruce": "left",
+      "magnitudes_control": [
+        "contable",
+        "importe"
+      ],
+      "filas_esperadas": "las de amortizacion_fiscal",
+      "agregar_antes": "extracto, apuntes CL12 y CL13: suma de importe por activo y ejercicio",
+      "para": "la amortización del extracto frente a la contable de la tabla fiscal (R9)"
+    },
+    {
+      "orden": 10,
+      "fase": "analisis",
+      "pregunta": "4",
+      "partida": "presupuesto_proyectos pasado a filas",
+      "se_une": "cargos del extracto a elementos, agregados",
+      "clave_partida": [
+        "elemento_pep",
+        "mes"
+      ],
+      "clave_une": [
+        "elemento_pep",
+        "mes"
+      ],
+      "cardinalidad": "1:1",
+      "tipo_cruce": "left",
+      "magnitudes_control": [
+        "presupuesto",
+        "real"
+      ],
+      "filas_esperadas": "las del presupuesto de proyectos pasado a filas",
+      "agregar_antes": "extracto, apuntes a elementos sin las liquidaciones (CL10 y CL15): suma por elemento y mes",
+      "para": "el coste de la recarga de 2025 frente a su presupuesto (R6)"
+    }
+  ],
+  "huellas": {
+    "iguales": true,
+    "ficheros": 35,
+    "iguales_que_calidad": true
+  },
+  "teoria_aplicada": [
+    {
+      "apartado": "granularidad y cardinalidad",
+      "para": "la cardinalidad de cada relación sale del negocio y del diccionario, no de los datos; los hechos de grano distinto se llevan al grano común"
+    },
+    {
+      "apartado": "cambiar el nivel",
+      "para": "flujos que se suman (importes, MWh, días) frente a niveles que no (factor de carga, precio, coste y pendiente de un activo)"
+    },
+    {
+      "apartado": "regularizar una serie",
+      "para": "un mes sin real en 2026 no es un cero; marzo de 2024 sí es un cero real de MWh"
+    },
+    {
+      "apartado": "apilar registros",
+      "para": "los 24 extractos y los presupuestos de 2025 y 2026 se apilan, con las mismas columnas"
+    }
+  ],
+  "datos_personales": "No existe docs/fuentes/proteccion-datos.json: los datos no pasaron por la protección porque no hay datos personales (reglas de negocio §9). Los responsables de los centros van por su cargo. Este diseño no usa ni deja ninguna columna de datos personales.",
+  "limites": [
+    "el script comprueba el grano y los tipos de las claves; si las claves casan entre tablas lo mide integracion-datos (y ya lo contó el diagnóstico de calidad en sus cruces)",
+    "en pandas, a diferencia de SQL, las claves vacías se emparejan entre sí al cruzar: el plan dice qué se hace con ellas antes de cruzar",
+    "un maestro que cambia con el tiempo se modela con la versión que hay, no con la vigente en la fecha de cada hecho",
+    "lo que hace Power Query no se ejecuta aquí: las cifras del paso a filas y de los vacíos son las que Power Query tiene que repetir"
+  ],
+  "validacion": {
+    "comprobaciones": [
+      {
+        "comprobacion": "clave del grano única en jerarquia_centros (nodo)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "clave del grano única en centros_coste (centro_coste)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "clave del grano única en clases_coste (clase_coste)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "clave del grano única en proyectos (proyecto)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "clave del grano única en elementos_pep (elemento_pep)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "clave del grano única en activos_fijos (activo)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "clave del grano única en amortizacion_fiscal (activo, ejercicio)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "clave del grano única en operacion_mensual (mes)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "clave del grano única en presupuesto_gasto_2025 (escenario, clase_coste, centro_coste)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "clave del grano única en presupuesto_gasto_2026 (escenario, clase_coste, centro_coste)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "clave del grano única en presupuesto_proyectos (proyecto, elemento_pep)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "clave del grano única en extracto (id_apunte)",
+        "cumple": true
+      },
+      {
+        "comprobacion": "documento y posición únicos en el extracto",
+        "cumple": true
+      },
+      {
+        "comprobacion": "mismo tipo y sin espacios en las claves de cada relación",
+        "cumple": true
+      },
+      {
+        "comprobacion": "cada fecha de los hechos dentro del calendario",
+        "cumple": true
+      },
+      {
+        "comprobacion": "cada apunte en el mes de su fichero",
+        "cumple": true
+      },
+      {
+        "comprobacion": "ningún mes del real falta",
+        "cumple": true
+      },
+      {
+        "comprobacion": "los presupuestos suman lo mismo al pasarlos a filas, de las dos formas",
+        "cumple": true
+      },
+      {
+        "comprobacion": "ninguna celda de mes vacía, que Power Query perdería al pasar a filas",
+        "cumple": true
+      },
+      {
+        "comprobacion": "el árbol de centros tiene tres niveles y los nodos no reciben apuntes",
+        "cumple": true
+      },
+      {
+        "comprobacion": "el proyecto de cada apunte es el de su elemento",
+        "cumple": true
+      },
+      {
+        "comprobacion": "cada proyecto presupuestado empieza y acaba en el mismo año",
+        "cumple": true
+      },
+      {
+        "comprobacion": "ningún apunte lleva elemento de proyecto y activo a la vez",
+        "cumple": true
+      },
+      {
+        "comprobacion": "cada apunte de mantenimiento en parada tiene una sola liquidación en su documento, por el importe contrario",
+        "cumple": true
+      },
+      {
+        "comprobacion": "las huellas de data/raw/ son iguales antes y después",
+        "cumple": true
+      },
+      {
+        "comprobacion": "las huellas de data/raw/ son las de entradas en calidad-datos.json",
+        "cumple": true
+      },
+      {
+        "comprobacion": "las celdas vacías por columna son las de calidad-datos.json",
+        "cumple": true
+      }
+    ],
+    "fallos": []
+  }
+}

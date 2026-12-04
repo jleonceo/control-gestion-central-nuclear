@@ -1,0 +1,1978 @@
+{
+  "metodo": "transformacion-datos",
+  "version_metodo": "20/11/2026",
+  "script": "scripts/04_transformacion_datos.py",
+  "fecha_datos": "2025-12-31",
+  "fecha_ejecucion": "2026-12-04T12:49:45",
+  "entorno": {
+    "python": "3.13.15",
+    "pandas": "3.0.6",
+    "numpy": "2.5.3",
+    "pyarrow": "24.0.0"
+  },
+  "entradas": [
+    {
+      "ruta": "data/raw/activos_fijos.csv",
+      "sha256": "399765c914f750829e42f6421f870824d5bb2cf4d55d8743bcfbb96a17d7f787",
+      "filas": 7,
+      "columnas": 8
+    },
+    {
+      "ruta": "data/raw/amortizacion_fiscal.csv",
+      "sha256": "9a19156f1b9ca7e5dc77dfe7e00a0eea340a0cb02190baee5ad559c7e29dac8b",
+      "filas": 11,
+      "columnas": 6
+    },
+    {
+      "ruta": "data/raw/centros_coste.csv",
+      "sha256": "7282abbd8c8beaed98342a746e6c6bfabecc8673a882e46e27346c6999010c05",
+      "filas": 3,
+      "columnas": 7
+    },
+    {
+      "ruta": "data/raw/clases_coste.csv",
+      "sha256": "4b5617f115fcc073e4c58ea5199e5e75cb4acf578aadb157c62e01f2f9d48fc3",
+      "filas": 17,
+      "columnas": 5
+    },
+    {
+      "ruta": "data/raw/elementos_pep.csv",
+      "sha256": "2da03fcb731b69123dec8223d0f545236f07d201f32bd5d108733fdab7c4c347",
+      "filas": 7,
+      "columnas": 5
+    },
+    {
+      "ruta": "data/raw/extracto_202401.csv",
+      "sha256": "40f3bad8e829bad984b5bba9faf080842d729a37e574b0fb285b1733f588212d",
+      "filas": 40,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202402.csv",
+      "sha256": "fce48cb62bed2b486537ce3d78a1540dd5923b209c9d28bfaf041c9e3a52abbb",
+      "filas": 33,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202403.csv",
+      "sha256": "3822f840c0c0a61570db3d2b81c3ab275ee52aa4f83903afbb1895973269af81",
+      "filas": 45,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202404.csv",
+      "sha256": "71ecaf5c42d65acbd913f482f13e330ce837427904733d176eb91820bf47e645",
+      "filas": 45,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202405.csv",
+      "sha256": "19161ebdba13cf3af67748e3ad93b61dfc4cdf91b799b2a43446af56a3857026",
+      "filas": 36,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202406.csv",
+      "sha256": "565b7dc0516da7e125856fdcb712596c1ebad6d7070e9cf651b2d3160b4b594c",
+      "filas": 39,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202407.csv",
+      "sha256": "e39e4351e29f5d14e9b9c61322cf0a12e1fa098a629f7526713d047e7173d69e",
+      "filas": 40,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202408.csv",
+      "sha256": "3b048dca503a8ef5cacebabaa032cd9d50d7335e3d6da5167797254be8f3a9e8",
+      "filas": 32,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202409.csv",
+      "sha256": "93ee12338011c21d20149983abc6651ea28a89e00d628c992983786123cb3cd2",
+      "filas": 34,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202410.csv",
+      "sha256": "1dcacd8564416e22cba42d860a42dc8269318b50dbeb79f9da54c840449428fa",
+      "filas": 31,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202411.csv",
+      "sha256": "e16800cb365798c2506f6c7e8c064c4c4cf315efa5c1e523d9b5d1617fd18b48",
+      "filas": 35,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202412.csv",
+      "sha256": "9c4c8a7f3326a8de6c841d90a8fc548a0c5f5561a05dfbb835000088ec818a41",
+      "filas": 30,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202501.csv",
+      "sha256": "408fa42a8bde2b7d0fea96d470652a9ea78e076876bf6098a6261e5b40a9817d",
+      "filas": 34,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202502.csv",
+      "sha256": "87cd3f538746e02171c322531e612de99b6be1838b67a794408b322cd4b78b22",
+      "filas": 38,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202503.csv",
+      "sha256": "85ff1c675b8f6985ca1a7653a1a1bfbfd062bc01637ab6d1f7eb7474018e3fb9",
+      "filas": 36,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202504.csv",
+      "sha256": "766b4dd5f528065a6bfa88d9977e0296d5178c537dbe4a41f232280f01c06804",
+      "filas": 38,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202505.csv",
+      "sha256": "3ee9fdc826ef3a2165f3df2690afbedfdc285cd2c03798a75e904c75ec5717c6",
+      "filas": 38,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202506.csv",
+      "sha256": "d2ff0841cb3d0a55b7d2ef33e461ff39024ab1031efa95ca3e583e81147e7fdd",
+      "filas": 40,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202507.csv",
+      "sha256": "1017601a7144a99c34fe1ccdb76355ee2e1345b3cacac8973d0b77b1c4853558",
+      "filas": 38,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202508.csv",
+      "sha256": "9ef829946bedccfab200e0e55f96adef84211e0dc478f14ea786a7814d77bda5",
+      "filas": 35,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202509.csv",
+      "sha256": "280f83d33cc0960312fca3e24f8cb2ed65513fd5b8c71efec310e6d65f28d914",
+      "filas": 48,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202510.csv",
+      "sha256": "2c797d272d73112e526b41a5992ec0f45a14e51f7e8a5813ff1af3929796c054",
+      "filas": 49,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202511.csv",
+      "sha256": "81081eac72384c4aed46083f55dc9807e3bf314013775310cea30dab259e972e",
+      "filas": 42,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/extracto_202512.csv",
+      "sha256": "bb12a62dbfd6719d3fa79130426853db91b81bfcf82103df08b1d79831ee72a1",
+      "filas": 35,
+      "columnas": 17
+    },
+    {
+      "ruta": "data/raw/jerarquia_centros.csv",
+      "sha256": "151ad482262b4369e13ab7f84af4667a16adaa943bf471741df2ea94cc1fff17",
+      "filas": 6,
+      "columnas": 4
+    },
+    {
+      "ruta": "data/raw/operacion_mensual.csv",
+      "sha256": "dd1d8002349442def8e29984c8f6eee2012f1ceafdb8149ee9b82a5cdea0ebc9",
+      "filas": 24,
+      "columnas": 7
+    },
+    {
+      "ruta": "data/raw/presupuesto_gasto_2025.csv",
+      "sha256": "8aaec344122a5d73abe74ce97326d381614baa6744d4fa66ba96256344d4b1f0",
+      "filas": 13,
+      "columnas": 15
+    },
+    {
+      "ruta": "data/raw/presupuesto_gasto_2026.csv",
+      "sha256": "2479692899f55c46d26433327c6fb283d8fe9047fb66a32032ad6fd54a014769",
+      "filas": 39,
+      "columnas": 15
+    },
+    {
+      "ruta": "data/raw/presupuesto_proyectos.csv",
+      "sha256": "08d94a70ae9313fe4bef0457c70175f56a2a699ef1389a6c6154aaa24a75357a",
+      "filas": 4,
+      "columnas": 14
+    },
+    {
+      "ruta": "data/raw/proyectos.csv",
+      "sha256": "d03f30c9abec4447f9c324c42e07c217cca0ed99abae83d69c66fb2a541fb694",
+      "filas": 5,
+      "columnas": 7
+    }
+  ],
+  "resultado": {
+    "estado": "OK",
+    "riesgo": "bajo",
+    "resumen": "Las diez tablas del modelo quedan en data/processed/ con 28 validaciones en verde y los cinco cruces sin filas de más.",
+    "artefactos": [
+      "informes/transformacion-datos.json",
+      "informes/transformacion-datos.md",
+      "data/processed/dim_clase_coste.parquet",
+      "data/processed/dim_centro_coste.parquet",
+      "data/processed/dim_elemento_pep.parquet",
+      "data/processed/dim_activo.parquet",
+      "data/processed/hechos_extracto.parquet",
+      "data/processed/hechos_presupuesto_gasto.parquet",
+      "data/processed/hechos_presupuesto_proyectos.parquet",
+      "data/processed/hechos_operacion.parquet",
+      "data/processed/hechos_amortizacion_fiscal.parquet",
+      "data/processed/calendario.parquet"
+    ],
+    "siguiente": "el modelo en Power BI, que se cuadra contra estas tablas"
+  },
+  "pendientes": [],
+  "salidas": [
+    {
+      "tabla": "dim_clase_coste",
+      "ruta": "data/processed/dim_clase_coste.parquet",
+      "sha256": "40d7b19bc36bdd519d3eeeeae8bf477479f518ac259b4b43886450994851b47d",
+      "filas": 17,
+      "columnas": 6,
+      "que_es_una_fila": "una clase de coste",
+      "clave": [
+        "clase_coste"
+      ]
+    },
+    {
+      "tabla": "dim_centro_coste",
+      "ruta": "data/processed/dim_centro_coste.parquet",
+      "sha256": "d22a6c6f9cc2a3f6d37aaed5f42cd435abb68d23c7a93ea2a1eddbcfed23c350",
+      "filas": 3,
+      "columnas": 10,
+      "que_es_una_fila": "un centro de coste, con su nodo y su raíz del árbol",
+      "clave": [
+        "centro_coste"
+      ]
+    },
+    {
+      "tabla": "dim_elemento_pep",
+      "ruta": "data/processed/dim_elemento_pep.parquet",
+      "sha256": "c8f0c77da3ab9a2eaffe63ecedd9b76d406b0f8244598b849a3425f57d871c27",
+      "filas": 7,
+      "columnas": 11,
+      "que_es_una_fila": "un elemento de proyecto, con los datos de su proyecto",
+      "clave": [
+        "elemento_pep"
+      ]
+    },
+    {
+      "tabla": "dim_activo",
+      "ruta": "data/processed/dim_activo.parquet",
+      "sha256": "1b04c430a298fc4ed49125caa65cfee21f7c4a12def53928a59d6358d63313fd",
+      "filas": 7,
+      "columnas": 8,
+      "que_es_una_fila": "un activo",
+      "clave": [
+        "activo"
+      ]
+    },
+    {
+      "tabla": "hechos_extracto",
+      "ruta": "data/processed/hechos_extracto.parquet",
+      "sha256": "a3a38057795f53ab866f7ddd7fec77b748d72318b92c9e9f76482c1efcf5c9fd",
+      "filas": 911,
+      "columnas": 18,
+      "que_es_una_fila": "un apunte del extracto de SAP",
+      "clave": [
+        "id_apunte"
+      ]
+    },
+    {
+      "tabla": "hechos_presupuesto_gasto",
+      "ruta": "data/processed/hechos_presupuesto_gasto.parquet",
+      "sha256": "93f79f640bd79dc764a4d2eeb878720a61565f67eb49bfe1ed1a695663b9e458",
+      "filas": 624,
+      "columnas": 5,
+      "que_es_una_fila": "un escenario, una clase de coste y un centro en un mes",
+      "clave": [
+        "escenario",
+        "clase_coste",
+        "centro_coste",
+        "fecha_mes"
+      ]
+    },
+    {
+      "tabla": "hechos_presupuesto_proyectos",
+      "ruta": "data/processed/hechos_presupuesto_proyectos.parquet",
+      "sha256": "08816904f754c62c7543705554ace1de1dc5ede84afd3f4b376c0adfcb576c5c",
+      "filas": 48,
+      "columnas": 4,
+      "que_es_una_fila": "un elemento de proyecto en un mes",
+      "clave": [
+        "proyecto",
+        "elemento_pep",
+        "fecha_mes"
+      ]
+    },
+    {
+      "tabla": "hechos_operacion",
+      "ruta": "data/processed/hechos_operacion.parquet",
+      "sha256": "bd45269247e9a598a5335321731db57757c10d7959a60963e63a132063f84271",
+      "filas": 24,
+      "columnas": 7,
+      "que_es_una_fila": "un mes de operación de la planta",
+      "clave": [
+        "mes"
+      ]
+    },
+    {
+      "tabla": "hechos_amortizacion_fiscal",
+      "ruta": "data/processed/hechos_amortizacion_fiscal.parquet",
+      "sha256": "1c662d9978f7f042de546be75fc9d7917757adfee79f5992d28d03fa06aa8dd3",
+      "filas": 11,
+      "columnas": 7,
+      "que_es_una_fila": "un activo en un ejercicio fiscal",
+      "clave": [
+        "activo",
+        "ejercicio"
+      ]
+    },
+    {
+      "tabla": "calendario",
+      "ruta": "data/processed/calendario.parquet",
+      "sha256": "b04cf0a886e56d4b5cd022084de58a47c96be434139e56212411f00c3ab521a8",
+      "filas": 1096,
+      "columnas": 5,
+      "que_es_una_fila": "un día",
+      "clave": [
+        "fecha"
+      ]
+    }
+  ],
+  "transformaciones": [
+    {
+      "id": "T-01",
+      "transformacion": "Las cuatro dimensiones del modelo",
+      "columnas": [
+        "dim_clase_coste",
+        "dim_centro_coste",
+        "dim_elemento_pep",
+        "dim_activo"
+      ],
+      "regla": "reglas de transformación §1; diseño D1, D2 y §7.1, paso 7; cruces 1 a 3",
+      "ficha": "R-001",
+      "ficha_nueva": false,
+      "huella_regla": "a34b360deb27db5a",
+      "resultado": "4 dimensiones; cruces 1 a 3 sin filas de más; 4 clases sin componente."
+    },
+    {
+      "id": "T-02",
+      "transformacion": "El extracto de los 24 meses en una tabla",
+      "columnas": [
+        "hechos_extracto"
+      ],
+      "regla": "reglas de transformación §2; diseño D4, D5 y §7.1, pasos 1 a 4; cruce 5",
+      "ficha": "R-002",
+      "ficha_nueva": false,
+      "huella_regla": "04492be8928252af",
+      "resultado": "911 apuntes de 24 ficheros; elemento_pep_liquidado en 4."
+    },
+    {
+      "id": "T-03",
+      "transformacion": "Los presupuestos, de un mes por columna a un mes por fila",
+      "columnas": [
+        "hechos_presupuesto_gasto",
+        "hechos_presupuesto_proyectos"
+      ],
+      "regla": "reglas de transformación §3; diseño D3, D7, D10 y §7.1, paso 5; cruce 4",
+      "ficha": "R-003",
+      "ficha_nueva": false,
+      "huella_regla": "e1b56c624ae10f3b",
+      "resultado": "presupuesto_gasto_2025 13 → 156 filas; presupuesto_gasto_2026 39 → 468 filas; presupuesto_proyectos 4 → 48 filas."
+    },
+    {
+      "id": "T-04",
+      "transformacion": "La operación, la tabla fiscal y el Calendario",
+      "columnas": [
+        "hechos_operacion",
+        "hechos_amortizacion_fiscal",
+        "calendario"
+      ],
+      "regla": "reglas de transformación §4 y §5; diseño D6, §6 y §7.1, pasos 6 y 8",
+      "ficha": "R-004",
+      "ficha_nueva": false,
+      "huella_regla": "693a4badf020fd49",
+      "resultado": "24 meses de operación, 11 filas fiscales y 1.096 días de Calendario."
+    }
+  ],
+  "variables_generadas": [
+    {
+      "tabla": "dim_clase_coste",
+      "columna": "componente_mwh",
+      "formula": "diccionario de clase a componente del script (reglas de negocio §6)",
+      "columnas_origen": [
+        "clase_coste"
+      ],
+      "unidad": null,
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "dim_centro_coste",
+      "columna": "nombre_nodo",
+      "formula": "nombre del nodo padre del centro (cruce 1)",
+      "columnas_origen": [
+        "nodo"
+      ],
+      "unidad": null,
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "dim_centro_coste",
+      "columna": "raiz",
+      "formula": "padre del nodo del centro (cruce 2)",
+      "columnas_origen": [
+        "nodo"
+      ],
+      "unidad": null,
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "dim_centro_coste",
+      "columna": "nombre_raiz",
+      "formula": "nombre de la raíz (cruce 2)",
+      "columnas_origen": [
+        "nodo"
+      ],
+      "unidad": null,
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "dim_elemento_pep",
+      "columna": "nombre_proyecto, tipo_proyecto, estado, fecha_liberacion, fecha_fin",
+      "formula": "datos del proyecto del elemento (cruce 3)",
+      "columnas_origen": [
+        "proyecto"
+      ],
+      "unidad": null,
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "dim_elemento_pep",
+      "columna": "presupuesto_vida_proyecto",
+      "formula": "presupuesto del proyecto entero; no se suma por elementos (D2)",
+      "columnas_origen": [
+        "proyecto"
+      ],
+      "unidad": "EUR",
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "hechos_extracto",
+      "columna": "fichero",
+      "formula": "nombre del fichero del que sale el apunte",
+      "columnas_origen": [
+        "fichero de origen"
+      ],
+      "unidad": null,
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "hechos_extracto",
+      "columna": "elemento_pep_liquidado",
+      "formula": "en un CL11, elemento de la CL20 de su documento (cruce 5); vacío en el resto",
+      "columnas_origen": [
+        "clase_coste",
+        "documento",
+        "elemento_pep"
+      ],
+      "unidad": null,
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "hechos_presupuesto_gasto",
+      "columna": "fecha_mes",
+      "formula": "primer día del mes, con el año del fichero",
+      "columnas_origen": [
+        "mes",
+        "fichero"
+      ],
+      "unidad": null,
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "hechos_presupuesto_gasto",
+      "columna": "importe",
+      "formula": "celda del mes",
+      "columnas_origen": [
+        "ene … dic"
+      ],
+      "unidad": "EUR",
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "hechos_presupuesto_proyectos",
+      "columna": "fecha_mes",
+      "formula": "primer día del mes, con el año de la liberación del proyecto (cruce 4)",
+      "columnas_origen": [
+        "mes",
+        "proyecto"
+      ],
+      "unidad": null,
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "hechos_presupuesto_proyectos",
+      "columna": "importe",
+      "formula": "celda del mes",
+      "columnas_origen": [
+        "ene … dic"
+      ],
+      "unidad": "EUR",
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "hechos_amortizacion_fiscal",
+      "columna": "fecha_ejercicio",
+      "formula": "31 de diciembre del ejercicio (D6)",
+      "columnas_origen": [
+        "ejercicio"
+      ],
+      "unidad": null,
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "calendario",
+      "columna": "fecha, anio, mes, primer_dia_mes",
+      "formula": "un día por fila y sus partes",
+      "columnas_origen": [
+        "desde y hasta del diseño"
+      ],
+      "unidad": null,
+      "informacion_posterior": false,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    },
+    {
+      "tabla": "calendario",
+      "columna": "mes_cerrado",
+      "formula": "el mes acaba en la fecha de referencia o antes",
+      "columnas_origen": [
+        "primer_dia_mes"
+      ],
+      "unidad": null,
+      "informacion_posterior": true,
+      "sale_del_objetivo": false,
+      "suma_de_otras": false
+    }
+  ],
+  "cambios_granularidad": [
+    {
+      "tabla": "presupuesto_gasto_2025",
+      "antes": "una fila por escenario, clase_coste, centro_coste, con los meses en columnas",
+      "despues": "una fila por escenario, clase_coste, centro_coste y mes",
+      "filas_antes": 13,
+      "filas_despues": 156,
+      "columnas_a_filas": 12,
+      "celdas_de_mes_vacias": 0,
+      "sumas_control": [
+        {
+          "magnitud": "importe",
+          "antes": "455456018.10",
+          "despues": "455456018.10",
+          "coincide": true
+        }
+      ]
+    },
+    {
+      "tabla": "presupuesto_gasto_2026",
+      "antes": "una fila por escenario, clase_coste, centro_coste, con los meses en columnas",
+      "despues": "una fila por escenario, clase_coste, centro_coste y mes",
+      "filas_antes": 39,
+      "filas_despues": 468,
+      "columnas_a_filas": 12,
+      "celdas_de_mes_vacias": 0,
+      "sumas_control": [
+        {
+          "magnitud": "importe",
+          "antes": "1288406676.42",
+          "despues": "1288406676.42",
+          "coincide": true
+        }
+      ]
+    },
+    {
+      "tabla": "presupuesto_proyectos",
+      "antes": "una fila por proyecto, elemento_pep, con los meses en columnas",
+      "despues": "una fila por proyecto, elemento_pep y mes",
+      "filas_antes": 4,
+      "filas_despues": 48,
+      "columnas_a_filas": 12,
+      "celdas_de_mes_vacias": 0,
+      "sumas_control": [
+        {
+          "magnitud": "importe",
+          "antes": "79250000.00",
+          "despues": "79250000.00",
+          "coincide": true
+        }
+      ]
+    }
+  ],
+  "cruces": [
+    {
+      "orden": 1,
+      "partida": "centros_coste",
+      "se_une": "jerarquia_centros",
+      "clave": [
+        "nodo_padre",
+        "nodo"
+      ],
+      "columnas_del_script": [
+        "nodo",
+        "nodo"
+      ],
+      "tipo_cruce": "left",
+      "cardinalidad_esperada": "N:1",
+      "cardinalidad_observada": "N:1",
+      "maestro_unico_sin_nulos": true,
+      "repetidas_maestro": {
+        "claves": 0,
+        "filas": 0,
+        "ejemplos": []
+      },
+      "claves_nulas": {
+        "partida": 0,
+        "se_une": 0
+      },
+      "formato": {
+        "partida": {
+          "tipo": "str",
+          "con_espacios": 0
+        },
+        "se_une": {
+          "tipo": "str",
+          "con_espacios": 0
+        }
+      },
+      "formato_igual": true,
+      "huerfanas_partida": {
+        "claves": 0,
+        "filas": 0,
+        "peso": [],
+        "ejemplos": []
+      },
+      "huerfanas_maestro": {
+        "claves": 4
+      },
+      "sin_pareja": "pendiente",
+      "filas_antes": 3,
+      "filas_despues": 3,
+      "indicador": {
+        "both": 3,
+        "left_only": 0,
+        "right_only": 0
+      },
+      "sumas_control": [],
+      "error_validate": null,
+      "hecho": true,
+      "motivo_parada": null
+    },
+    {
+      "orden": 2,
+      "partida": "resultado del cruce 1",
+      "se_une": "jerarquia_centros",
+      "clave": [
+        "nodo_padre del nodo",
+        "nodo"
+      ],
+      "columnas_del_script": [
+        "padre_del_nodo",
+        "raiz"
+      ],
+      "tipo_cruce": "left",
+      "cardinalidad_esperada": "N:1",
+      "cardinalidad_observada": "N:1",
+      "maestro_unico_sin_nulos": true,
+      "repetidas_maestro": {
+        "claves": 0,
+        "filas": 0,
+        "ejemplos": []
+      },
+      "claves_nulas": {
+        "partida": 0,
+        "se_une": 0
+      },
+      "formato": {
+        "partida": {
+          "tipo": "str",
+          "con_espacios": 0
+        },
+        "se_une": {
+          "tipo": "str",
+          "con_espacios": 0
+        }
+      },
+      "formato_igual": true,
+      "huerfanas_partida": {
+        "claves": 0,
+        "filas": 0,
+        "peso": [],
+        "ejemplos": []
+      },
+      "huerfanas_maestro": {
+        "claves": 5
+      },
+      "sin_pareja": "pendiente",
+      "filas_antes": 3,
+      "filas_despues": 3,
+      "indicador": {
+        "both": 3,
+        "left_only": 0,
+        "right_only": 0
+      },
+      "sumas_control": [],
+      "error_validate": null,
+      "hecho": true,
+      "motivo_parada": null
+    },
+    {
+      "orden": 3,
+      "partida": "elementos_pep",
+      "se_une": "proyectos",
+      "clave": [
+        "proyecto",
+        "proyecto"
+      ],
+      "columnas_del_script": [
+        "proyecto",
+        "proyecto"
+      ],
+      "tipo_cruce": "left",
+      "cardinalidad_esperada": "N:1",
+      "cardinalidad_observada": "N:1",
+      "maestro_unico_sin_nulos": true,
+      "repetidas_maestro": {
+        "claves": 0,
+        "filas": 0,
+        "ejemplos": []
+      },
+      "claves_nulas": {
+        "partida": 0,
+        "se_une": 0
+      },
+      "formato": {
+        "partida": {
+          "tipo": "str",
+          "con_espacios": 0
+        },
+        "se_une": {
+          "tipo": "str",
+          "con_espacios": 0
+        }
+      },
+      "formato_igual": true,
+      "huerfanas_partida": {
+        "claves": 0,
+        "filas": 0,
+        "peso": [
+          {
+            "magnitud": "porcentaje",
+            "pct": 0.0
+          }
+        ],
+        "ejemplos": []
+      },
+      "huerfanas_maestro": {
+        "claves": 0
+      },
+      "sin_pareja": "pendiente",
+      "filas_antes": 7,
+      "filas_despues": 7,
+      "indicador": {
+        "both": 7,
+        "left_only": 0,
+        "right_only": 0
+      },
+      "sumas_control": [
+        {
+          "magnitud": "porcentaje",
+          "antes": 500.0,
+          "despues": 500.0,
+          "coincide": true
+        }
+      ],
+      "error_validate": null,
+      "hecho": true,
+      "motivo_parada": null
+    },
+    {
+      "orden": 4,
+      "partida": "presupuesto_proyectos pasado a filas",
+      "se_une": "proyectos",
+      "clave": [
+        "proyecto",
+        "proyecto"
+      ],
+      "columnas_del_script": [
+        "proyecto",
+        "proyecto"
+      ],
+      "tipo_cruce": "left",
+      "cardinalidad_esperada": "N:1",
+      "cardinalidad_observada": "N:1",
+      "maestro_unico_sin_nulos": true,
+      "repetidas_maestro": {
+        "claves": 0,
+        "filas": 0,
+        "ejemplos": []
+      },
+      "claves_nulas": {
+        "partida": 0,
+        "se_une": 0
+      },
+      "formato": {
+        "partida": {
+          "tipo": "str",
+          "con_espacios": 0
+        },
+        "se_une": {
+          "tipo": "str",
+          "con_espacios": 0
+        }
+      },
+      "formato_igual": true,
+      "huerfanas_partida": {
+        "claves": 0,
+        "filas": 0,
+        "peso": [
+          {
+            "magnitud": "importe",
+            "pct": 0.0
+          }
+        ],
+        "ejemplos": []
+      },
+      "huerfanas_maestro": {
+        "claves": 2
+      },
+      "sin_pareja": "pendiente",
+      "filas_antes": 48,
+      "filas_despues": 48,
+      "indicador": {
+        "both": 48,
+        "left_only": 0,
+        "right_only": 0
+      },
+      "sumas_control": [
+        {
+          "magnitud": "importe",
+          "antes": 79250000.0,
+          "despues": 79250000.0,
+          "coincide": true
+        }
+      ],
+      "error_validate": null,
+      "hecho": true,
+      "motivo_parada": null
+    },
+    {
+      "orden": 5,
+      "partida": "extracto",
+      "se_une": "liquidaciones de los documentos con mantenimiento en parada",
+      "clave": [
+        "documento",
+        "documento"
+      ],
+      "columnas_del_script": [
+        "documento",
+        "documento"
+      ],
+      "tipo_cruce": "left",
+      "cardinalidad_esperada": "N:1",
+      "cardinalidad_observada": "N:1",
+      "maestro_unico_sin_nulos": true,
+      "repetidas_maestro": {
+        "claves": 0,
+        "filas": 0,
+        "ejemplos": []
+      },
+      "claves_nulas": {
+        "partida": 0,
+        "se_une": 0
+      },
+      "formato": {
+        "partida": {
+          "tipo": "str",
+          "con_espacios": 0
+        },
+        "se_une": {
+          "tipo": "str",
+          "con_espacios": 0
+        }
+      },
+      "formato_igual": true,
+      "huerfanas_partida": {
+        "claves": 806,
+        "filas": 903,
+        "peso": [
+          {
+            "magnitud": "importe",
+            "pct": 100.0
+          }
+        ],
+        "ejemplos": [
+          "4900000001",
+          "4900000002",
+          "4900000003",
+          "4900000004",
+          "4900000005",
+          "4900000006",
+          "4900000007",
+          "4900000008",
+          "4900000009",
+          "4900000010"
+        ]
+      },
+      "huerfanas_maestro": {
+        "claves": 0
+      },
+      "sin_pareja": "esperada: solo los documentos con mantenimiento en parada tienen pareja",
+      "filas_antes": 911,
+      "filas_despues": 911,
+      "indicador": {
+        "both": 8,
+        "left_only": 903,
+        "right_only": 0
+      },
+      "sumas_control": [
+        {
+          "magnitud": "importe",
+          "antes": 980311169.17,
+          "despues": 980311169.17,
+          "coincide": true
+        }
+      ],
+      "error_validate": null,
+      "hecho": true,
+      "motivo_parada": null
+    }
+  ],
+  "validaciones": [
+    {
+      "validacion": "dim_clase_coste tiene las filas de clases_coste (17 y 17)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "dim_centro_coste tiene las filas de centros_coste (3 y 3)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "dim_elemento_pep tiene las filas de elementos_pep (7 y 7)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "dim_activo tiene las filas de activos_fijos (7 y 7)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "clave de dim_clase_coste (clase_coste) sin repetidas (0 filas repetidas)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "clave de dim_centro_coste (centro_coste) sin repetidas (0 filas repetidas)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "clave de dim_elemento_pep (elemento_pep) sin repetidas (0 filas repetidas)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "clave de dim_activo (activo) sin repetidas (0 filas repetidas)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "clave de hechos_extracto (id_apunte) sin repetidas (0 filas repetidas)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "clave de hechos_presupuesto_gasto (escenario, clase_coste, centro_coste, fecha_mes) sin repetidas (0 filas repetidas)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "clave de hechos_presupuesto_proyectos (proyecto, elemento_pep, fecha_mes) sin repetidas (0 filas repetidas)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "clave de hechos_operacion (mes) sin repetidas (0 filas repetidas)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "clave de hechos_amortizacion_fiscal (activo, ejercicio) sin repetidas (0 filas repetidas)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "clave de calendario (fecha) sin repetidas (0 filas repetidas)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "el árbol de cada centro tiene un nodo de tipo nodo y una raíz de tipo raíz",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "ningún apunte a un centro cae en una clase sin componente (0 apuntes)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "el extracto tiene las filas de sus 24 ficheros (911 y 911)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "ningún importe ni magnitud cambia al ponerle su tipo",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "las celdas vacías quedan vacías: cada columna tiene tantos nulos como celdas vacías traía",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "presupuesto_gasto_2025 pasado a filas: 13 × 12 = 156 filas y la suma de 455.456.018,10 € sin cambiar",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "presupuesto_gasto_2026 pasado a filas: 39 × 12 = 468 filas y la suma de 1.288.406.676,42 € sin cambiar",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "presupuesto_proyectos pasado a filas: 4 × 12 = 48 filas y la suma de 79.250.000,00 € sin cambiar",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "ninguna fecha_mes vacía ({'hechos_presupuesto_gasto': 0, 'hechos_presupuesto_proyectos': 0})",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "fecha_ejercicio es el 31 de diciembre de su ejercicio",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "el Calendario no tiene huecos ni días repetidos",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "cada fecha de los hechos está en el Calendario (0 fuera)",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "las huellas de data/raw/ son iguales antes y después",
+      "resultado": "pasa"
+    },
+    {
+      "validacion": "los tipos del script son los del diccionario del origen",
+      "resultado": "pasa"
+    }
+  ],
+  "pendiente_modelo": [],
+  "particion": null,
+  "exclusiones": [
+    {
+      "id": "EX-01",
+      "que_sale": "los meses posteriores a la fecha de referencia, que no tienen real, con sus filas del presupuesto de gasto",
+      "de_que_calculo": "ejecución y desviaciones (preguntas 3 y 6)",
+      "como": "fuera de la comparación; no son un gasto de cero ni una desviación del −100 %",
+      "recuperable": "sí, cuando llegue el real de esos meses",
+      "unidad": "filas del presupuesto de gasto pasado a filas, de los meses sin real",
+      "registros": 468,
+      "importe": "1288406676.42",
+      "meses": 12,
+      "apuntes_reales_en_esos_meses": 0,
+      "registros_modelado": 468,
+      "importe_modelado": "1288406676.42",
+      "coincide": true
+    },
+    {
+      "id": "EX-02",
+      "que_sale": "los apuntes a centros de 2024",
+      "de_que_calculo": "desviaciones de gasto (pregunta 3)",
+      "como": "entran en el gasto, el cierre y el coste por MWh; no en las desviaciones",
+      "recuperable": "no: no hay presupuesto de gasto de 2024",
+      "unidad": "apuntes a centros",
+      "registros": 386,
+      "importe": "440462949.68",
+      "meses": 12,
+      "registros_modelado": 386,
+      "importe_modelado": "440462949.68",
+      "coincide": true
+    },
+    {
+      "id": "EX-03",
+      "que_sale": "los meses sin MWh",
+      "de_que_calculo": "coste por MWh del mes (pregunta 5)",
+      "como": "sin cifra mensual; su gasto entra en el acumulado del año",
+      "recuperable": "no: el mes no produjo",
+      "unidad": "apuntes a centros del mes",
+      "registros": 29,
+      "importe": "29589598.39",
+      "meses": [
+        "2024-03"
+      ],
+      "registros_modelado": 29,
+      "importe_modelado": "29589598.39",
+      "coincide": true
+    },
+    {
+      "id": "EX-04",
+      "que_sale": "los apuntes que no van a un centro: cargos y liquidaciones de proyectos y activaciones",
+      "de_que_calculo": "gasto del mes, desviaciones y coste por MWh (preguntas 3, 5 y 6)",
+      "como": "fuera del gasto; entran en los proyectos (preguntas 2 y 4) y en los activos (pregunta 2)",
+      "recuperable": "no hace falta: se cuentan en su pregunta",
+      "unidad": "apuntes",
+      "registros": 110,
+      "importe": "82505000.00",
+      "por_origen": {
+        "activacion": 28,
+        "factura": 50,
+        "liquidacion": 32
+      },
+      "registros_modelado": 110,
+      "importe_modelado": "82505000.00",
+      "coincide": true
+    },
+    {
+      "id": "EX-05",
+      "que_sale": "los pares de activo y mes cerrado sin apunte de amortización",
+      "de_que_calculo": "amortización de cada activo (preguntas 2 y 6)",
+      "como": "el activo no entra ese mes",
+      "recuperable": "no hace falta: ese mes no le toca amortizar (R9)",
+      "unidad": "pares de activo y mes",
+      "registros": 88,
+      "importe": null,
+      "por_activo": {
+        "INST": 0,
+        "INVPRE": 0,
+        "INV2024": 12,
+        "INV2025": 24,
+        "REV2022": 22,
+        "REV2024": 8,
+        "REV2025": 22
+      },
+      "meses_cerrados": 24,
+      "registros_modelado": 88,
+      "importe_modelado": null,
+      "coincide": true
+    },
+    {
+      "id": "EX-06",
+      "que_sale": "los proyectos sin apuntes",
+      "de_que_calculo": "liquidación y desviación de proyectos (preguntas 2 y 4)",
+      "como": "sin real; su presupuesto mensual no entra en ninguna desviación cerrada",
+      "recuperable": "sí, cuando se libere y reciba apuntes",
+      "unidad": "proyectos",
+      "registros": 1,
+      "importe": "30000000.00",
+      "proyectos": [
+        "INV2026"
+      ],
+      "filas_de_presupuesto": 12,
+      "registros_modelado": 1,
+      "importe_modelado": "30000000.00",
+      "coincide": true
+    }
+  ],
+  "avisos": [],
+  "contexto": [
+    "informes/calidad-datos.json",
+    "informes/modelado-datos.json",
+    "docs/negocio/reglas-transformacion.md"
+  ],
+  "huellas": {
+    "ficheros": 35,
+    "iguales_que_calidad": true,
+    "iguales": true
+  },
+  "teoria_aplicada": [
+    {
+      "apartado": "de ancho a largo: melt",
+      "para": "pasar los presupuestos a filas con id_vars igual a las claves, sin value_vars: todo lo que no es clave pasa a filas, como «Anular dinamización de otras columnas» (D10)"
+    },
+    {
+      "apartado": "cambiar el nivel y reglas comunes",
+      "para": "cuadrar filas y sumas antes y después del paso a filas y de cada cruce; los niveles (factor de carga, precio, saldos de activo) se guardan sin sumarlos entre fechas"
+    },
+    {
+      "apartado": "granularidad, auditoría y controles del cruce",
+      "para": "declarar clave y cardinalidad del plan; auditar repetidas, nulos, formato y huérfanas; cruzar con validate e indicator"
+    },
+    {
+      "apartado": "crear y cargar fechas",
+      "para": "leer las fechas con su formato ISO (%Y-%m-%d) y formar el primer día del mes con el año y el número del mes"
+    },
+    {
+      "apartado": "escalas de medida y tipos de variable",
+      "para": "componente_mwh es una categórica sin orden; mes_cerrado, una marca de verdadero o falso; los importes, magnitudes en euros con dos decimales"
+    }
+  ],
+  "datos_personales": "No existe docs/fuentes/proteccion-datos.json: los datos no pasaron por la protección, porque no hay datos personales (reglas de negocio §9). Los responsables de los centros van por su cargo, en la columna responsable de dim_centro_coste. Esta transformación no usa ni deja ninguna columna con datos de personas.",
+  "limites": [
+    "el cruce compara claves exactas; una clave que existe pero apunta a otra entidad no se detecta",
+    "los maestros se usan en la versión que hay, no en la vigente en la fecha de cada hecho",
+    "las sumas de control cubren las magnitudes declaradas: importe, porcentaje y las de cada tabla",
+    "Power Query no se ejecuta aquí: estas tablas son las cifras que Power BI tiene que repetir",
+    "los importes se guardan en euros como número decimal; sus sumas se hacen en céntimos enteros"
+  ],
+  "segundos": {
+    "lectura": 0.129,
+    "tipos": 0.039,
+    "dimensiones": 0.032,
+    "presupuestos": 0.036,
+    "extracto": 0.022,
+    "operacion_fiscal_calendario": 0.005,
+    "cifras_y_validaciones": 0.04,
+    "guardar": 0.049,
+    "registro": 0.001,
+    "total": 0.353
+  },
+  "tipos_diccionario": {
+    "iguales": true,
+    "distintos": [],
+    "motivo_si_null": null
+  },
+  "filas_origen": {
+    "jerarquia_centros": 6,
+    "centros_coste": 3,
+    "clases_coste": 17,
+    "proyectos": 5,
+    "elementos_pep": 7,
+    "activos_fijos": 7,
+    "amortizacion_fiscal": 11,
+    "operacion_mensual": 24,
+    "presupuesto_gasto_2025": 13,
+    "presupuesto_gasto_2026": 39,
+    "presupuesto_proyectos": 4,
+    "extracto": 911
+  },
+  "clases_sin_regla": [],
+  "arbol": {
+    "nodos_que_no_son_nodo": 0,
+    "raices_que_no_son_raiz": 0
+  },
+  "proyecto_vacios_antes_de_quitarlo": 829,
+  "cl11": {
+    "apuntes": 4,
+    "con_liquidacion": 4,
+    "sin_liquidacion": []
+  },
+  "cifras": {
+    "dimensiones": {
+      "dim_clase_coste": {
+        "filas": 17,
+        "componente_vacio": [
+          "CL10",
+          "CL15",
+          "CL20",
+          "CL30"
+        ]
+      },
+      "dim_centro_coste": {
+        "filas": 3,
+        "arbol": {
+          "OPER": [
+            "EXPL",
+            "MERIDIANA"
+          ],
+          "MANT": [
+            "EXPL",
+            "MERIDIANA"
+          ],
+          "ESTR": [
+            "ESTRN",
+            "MERIDIANA"
+          ]
+        }
+      },
+      "dim_elemento_pep": {
+        "filas": 7,
+        "sin_proyecto": 0
+      },
+      "dim_activo": {
+        "filas": 7,
+        "coste": "2792130000.00"
+      }
+    },
+    "hechos_extracto": {
+      "ficheros": 24,
+      "filas": 911,
+      "importe": "980311169.17",
+      "vacios": {
+        "centro_coste": 110,
+        "elemento_pep": 829,
+        "activo": 801
+      },
+      "elemento_pep_liquidado": {
+        "4900000101": "REC2024-MANT",
+        "4900000141": "REC2024-MANT",
+        "4900000699": "REC2025-MANT",
+        "4900000739": "REC2025-MANT"
+      }
+    },
+    "apuntes_a_centros": {
+      "apuntes": 801,
+      "importe": "897806169.17"
+    },
+    "componente_mwh": {
+      "amortizacion": {
+        "apuntes": 82,
+        "importe": "193097222.26"
+      },
+      "combustible": {
+        "apuntes": 23,
+        "importe": "85988508.48"
+      },
+      "operacion_mantenimiento": {
+        "apuntes": 579,
+        "importe": "243114997.62"
+      },
+      "tributos": {
+        "apuntes": 117,
+        "importe": "375605440.81"
+      }
+    },
+    "hechos_presupuesto_gasto": {
+      "filas": 624,
+      "por_anio": {
+        "2025": {
+          "filas": 156,
+          "importe": "455456018.10"
+        },
+        "2026": {
+          "filas": 468,
+          "importe": "1288406676.42"
+        }
+      },
+      "escenarios_por_anio": {
+        "2025": {
+          "base": "455456018.10"
+        },
+        "2026": {
+          "base": "476860296.70",
+          "prorroga": "421304741.14",
+          "prorroga_sin_ivpee": "390241638.58"
+        }
+      }
+    },
+    "hechos_presupuesto_proyectos": {
+      "filas": 48,
+      "importe": "79250000.00",
+      "anio_por_proyecto": {
+        "INV2025": 2025,
+        "INV2026": 2026,
+        "REC2025": 2025
+      }
+    },
+    "hechos_operacion": {
+      "filas": 24,
+      "mwh_brutos": "14096476.800",
+      "valor_energia": "802908041.23",
+      "dias_parada": 80
+    },
+    "hechos_amortizacion_fiscal": {
+      "filas": 11,
+      "contable": "190845555.54",
+      "fiscal": "160183100.00",
+      "ajuste": "30662455.54"
+    },
+    "calendario": {
+      "dias": 1096,
+      "meses": 36,
+      "dias_meses_cerrados": 731,
+      "desde": "2024-01-01",
+      "hasta": "2026-12-31"
+    }
+  },
+  "controles_de_tipo": [
+    {
+      "tabla": "jerarquia_centros",
+      "columna": "nodo",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "jerarquia_centros",
+      "columna": "nodo_padre",
+      "tipo": "texto",
+      "vacias_antes": 1,
+      "nulos_despues": 1
+    },
+    {
+      "tabla": "jerarquia_centros",
+      "columna": "nombre",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "jerarquia_centros",
+      "columna": "tipo",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "centros_coste",
+      "columna": "centro_coste",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "centros_coste",
+      "columna": "nombre",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "centros_coste",
+      "columna": "nodo_padre",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "centros_coste",
+      "columna": "responsable",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "centros_coste",
+      "columna": "valido_desde",
+      "tipo": "fecha",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "centros_coste",
+      "columna": "valido_hasta",
+      "tipo": "fecha",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "centros_coste",
+      "columna": "centro_beneficio",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "clases_coste",
+      "columna": "clase_coste",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "clases_coste",
+      "columna": "nombre",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "clases_coste",
+      "columna": "grupo",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "clases_coste",
+      "columna": "tributo",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "clases_coste",
+      "columna": "inductor",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "proyectos",
+      "columna": "proyecto",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "proyectos",
+      "columna": "nombre",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "proyectos",
+      "columna": "tipo",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "proyectos",
+      "columna": "estado",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "proyectos",
+      "columna": "fecha_liberacion",
+      "tipo": "fecha",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "proyectos",
+      "columna": "fecha_fin",
+      "tipo": "fecha",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "proyectos",
+      "columna": "presupuesto",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "130150000.00",
+      "suma_guardada": "130150000.00",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "elementos_pep",
+      "columna": "elemento_pep",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "elementos_pep",
+      "columna": "proyecto",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "elementos_pep",
+      "columna": "nombre",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "elementos_pep",
+      "columna": "receptor",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "elementos_pep",
+      "columna": "porcentaje",
+      "tipo": "entero",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "activos_fijos",
+      "columna": "activo",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "activos_fijos",
+      "columna": "nombre",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "activos_fijos",
+      "columna": "clase",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "activos_fijos",
+      "columna": "fecha_alta",
+      "tipo": "fecha",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "activos_fijos",
+      "columna": "coste",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "2792130000.00",
+      "suma_guardada": "2792130000.00",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "activos_fijos",
+      "columna": "pendiente_1_1_2024",
+      "tipo": "decimal2",
+      "vacias_antes": 4,
+      "decimales": 2,
+      "suma_texto": "521138888.92",
+      "suma_guardada": "521138888.92",
+      "suma_igual": true,
+      "nulos_despues": 4
+    },
+    {
+      "tabla": "activos_fijos",
+      "columna": "fecha_fin_amortizacion",
+      "tipo": "fecha",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "activos_fijos",
+      "columna": "fiscal_acumulada_1_1_2024",
+      "tipo": "decimal2",
+      "vacias_antes": 4,
+      "decimales": 2,
+      "suma_texto": "2188486111.08",
+      "suma_guardada": "2188486111.08",
+      "suma_igual": true,
+      "nulos_despues": 4
+    },
+    {
+      "tabla": "amortizacion_fiscal",
+      "columna": "activo",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "amortizacion_fiscal",
+      "columna": "ejercicio",
+      "tipo": "entero",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "amortizacion_fiscal",
+      "columna": "contable",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "190845555.54",
+      "suma_guardada": "190845555.54",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "amortizacion_fiscal",
+      "columna": "fiscal_maxima",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "165983100.00",
+      "suma_guardada": "165983100.00",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "amortizacion_fiscal",
+      "columna": "fiscal",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "160183100.00",
+      "suma_guardada": "160183100.00",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "amortizacion_fiscal",
+      "columna": "ajuste",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "30662455.54",
+      "suma_guardada": "30662455.54",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "operacion_mensual",
+      "columna": "mes",
+      "tipo": "fecha",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "operacion_mensual",
+      "columna": "dias_parada",
+      "tipo": "entero",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "operacion_mensual",
+      "columna": "horas_disponibles",
+      "tipo": "entero",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "operacion_mensual",
+      "columna": "factor_carga",
+      "tipo": "decimal4",
+      "vacias_antes": 0,
+      "decimales": 4,
+      "suma_texto": "21.6006",
+      "suma_guardada": "21.6006",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "operacion_mensual",
+      "columna": "mwh_brutos",
+      "tipo": "decimal3",
+      "vacias_antes": 0,
+      "decimales": 3,
+      "suma_texto": "14096476.800",
+      "suma_guardada": "14096476.800",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "operacion_mensual",
+      "columna": "precio_eur_mwh",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "1355.56",
+      "suma_guardada": "1355.56",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "operacion_mensual",
+      "columna": "valor_energia",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "802908041.23",
+      "suma_guardada": "802908041.23",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "id_apunte",
+      "tipo": "entero",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "sociedad",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "area_costes",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "ejercicio",
+      "tipo": "entero",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "periodo",
+      "tipo": "entero",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "documento",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "posicion",
+      "tipo": "entero",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "fecha_contabilizacion",
+      "tipo": "fecha",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "clase_coste",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "centro_coste",
+      "tipo": "texto",
+      "vacias_antes": 110,
+      "nulos_despues": 110
+    },
+    {
+      "tabla": "extracto",
+      "columna": "elemento_pep",
+      "tipo": "texto",
+      "vacias_antes": 829,
+      "nulos_despues": 829
+    },
+    {
+      "tabla": "extracto",
+      "columna": "proyecto",
+      "tipo": "texto",
+      "vacias_antes": 829,
+      "nulos_despues": 829
+    },
+    {
+      "tabla": "extracto",
+      "columna": "activo",
+      "tipo": "texto",
+      "vacias_antes": 801,
+      "nulos_despues": 801
+    },
+    {
+      "tabla": "extracto",
+      "columna": "texto",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "importe",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "980311169.17",
+      "suma_guardada": "980311169.17",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "moneda",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "extracto",
+      "columna": "origen",
+      "tipo": "texto",
+      "vacias_antes": 0,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "presupuesto_gasto_2025",
+      "columna": "importe",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "455456018.10",
+      "suma_guardada": "455456018.10",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "presupuesto_gasto_2026",
+      "columna": "importe",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "1288406676.42",
+      "suma_guardada": "1288406676.42",
+      "suma_igual": true,
+      "nulos_despues": 0
+    },
+    {
+      "tabla": "presupuesto_proyectos",
+      "columna": "importe",
+      "tipo": "decimal2",
+      "vacias_antes": 0,
+      "decimales": 2,
+      "suma_texto": "79250000.00",
+      "suma_guardada": "79250000.00",
+      "suma_igual": true,
+      "nulos_despues": 0
+    }
+  ]
+}

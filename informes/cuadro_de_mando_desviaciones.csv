@@ -1,0 +1,18 @@
+﻿Selección: todas las desviaciones que pasan el umbral
+Partida;Centro de coste;Mes;Real (€);Flexible (€);Desviación (€);A quién se pide
+Mantenimiento en parada;Mantenimiento;2025-10;7345000,00;5225000,00;2120000,00;Proyecto de la recarga
+Mantenimiento ordinario;Mantenimiento;2025-03;3234035,70;2916666,67;317369,03;Jefe de mantenimiento
+Mantenimiento ordinario;Mantenimiento;2025-12;3227678,96;2916666,63;311012,33;Jefe de mantenimiento
+Mantenimiento ordinario;Mantenimiento;2025-02;3203049,15;2916666,67;286382,48;Jefe de mantenimiento
+Mantenimiento ordinario;Mantenimiento;2025-09;3184177,50;2916666,67;267510,83;Jefe de mantenimiento
+Mantenimiento ordinario;Mantenimiento;2025-11;3181698,45;2916666,67;265031,78;Jefe de mantenimiento
+Mantenimiento ordinario;Mantenimiento;2025-07;3167013,15;2916666,67;250346,48;Jefe de mantenimiento
+Mantenimiento ordinario;Mantenimiento;2025-04;3162587,40;2916666,67;245920,73;Jefe de mantenimiento
+Mantenimiento ordinario;Mantenimiento;2025-05;3160546,20;2916666,67;243879,53;Jefe de mantenimiento
+Mantenimiento ordinario;Mantenimiento;2025-06;3157591,50;2916666,67;240924,83;Jefe de mantenimiento
+Mantenimiento ordinario;Mantenimiento;2025-01;3144890,70;2916666,67;228224,03;Jefe de mantenimiento
+Impuesto sobre el valor de la producción;Estructura y servicios;2025-05;2441532,48;2227511,18;214021,30;Director de administración
+Mantenimiento ordinario;Mantenimiento;2025-10;3097577,70;2916666,67;180911,03;Jefe de mantenimiento
+Mantenimiento ordinario;Mantenimiento;2025-08;3079474,65;2916666,67;162807,98;Jefe de mantenimiento
+Amortización de la revisión;Estructura y servicios;2025-11;659166,67;534722,22;124444,45;Proyecto de la recarga
+Amortización de la revisión;Estructura y servicios;2025-12;659166,67;534722,22;124444,45;Proyecto de la recarga

@@ -1,0 +1,150 @@
+{
+  "script": "scripts/11_cuadro_de_mando_html.py",
+  "fecha_datos": "2025-12-31",
+  "fecha_ejecucion": "2026-12-04T12:50:03",
+  "artefactos": [
+    "informes/cuadro_de_mando.html",
+    "informes/cuadro_de_mando_desviaciones.csv"
+  ],
+  "filtros_de_partida": {
+    "anio": 2025,
+    "mes": "Todos",
+    "centro": "Todos",
+    "partida": "Todos",
+    "proyecto": "Recarga de 2025"
+  },
+  "cifras_sin_filtros": {
+    "gasto": {
+      "real": 457343219.49,
+      "presupuesto": 455456018.1,
+      "desviacion": 1887201.3899999857,
+      "ejecucion": 1.0041435425485707
+    },
+    "desviaciones": {
+      "desviacion_flexible": 5569885.54,
+      "combinaciones": 156,
+      "pasan": 16,
+      "a_responsable": 13
+    },
+    "produccion": {
+      "mwh": 6989844.0,
+      "mwh_presupuestados": 7128000.0,
+      "factor": 0.9016826625386997,
+      "coste_mwh": 65.42967475239791
+    },
+    "recarga": {
+      "coste": 23730000.0,
+      "presupuesto": 19250000.0,
+      "desviacion": 4480000.0,
+      "dias": 42
+    }
+  },
+  "comparaciones_con_indicadores": [
+    {
+      "cifra": "gasto real de 2025",
+      "cuadro": 457343219.49,
+      "referencia": "P3 real",
+      "valor_referencia": 457343219.49,
+      "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "presupuesto de 2025",
+      "cuadro": 455456018.1,
+      "referencia": "P3 presupuesto",
+      "valor_referencia": 455456018.1,
+      "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "partida, centro y mes revisados",
+      "cuadro": 156,
+      "referencia": "P3 combinaciones",
+      "valor_referencia": 156,
+      "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "pasan el umbral",
+      "cuadro": 16,
+      "referencia": "P3 pasan_umbral",
+      "valor_referencia": 16,
+      "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "se piden a su responsable",
+      "cuadro": 13,
+      "referencia": "P3 al_centro",
+      "valor_referencia": 13,
+      "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "MWh presupuestados de 2025",
+      "cuadro": 7128000.0,
+      "referencia": "P3 mwh presupuestado",
+      "valor_referencia": 7128000.0,
+      "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "coste por MWh de 2025",
+      "cuadro": 65.42967475239791,
+      "referencia": "P5 coste_mwh_2025",
+      "valor_referencia": 65.42967475239791,
+      "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "coste por MWh de 2024",
+      "cuadro": 61.97913443339861,
+      "referencia": "P5 coste_mwh_2024",
+      "valor_referencia": 61.97913443339861,
+      "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "coste de la recarga de 2025",
+      "cuadro": 23730000.0,
+      "referencia": "P4 coste_real_proyecto",
+      "valor_referencia": 23730000.0,
+      "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "presupuesto de la recarga",
+      "cuadro": 19250000.0,
+      "referencia": "P4 presupuesto_proyecto",
+      "valor_referencia": 19250000.0,
+      "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "desviación de la recarga",
+      "cuadro": 4480000.0,
+      "referencia": "P4 desviacion_recarga",
+      "valor_referencia": 4480000.0,
+      "diferencia": 0.0,
+      "coincide": true
+    },
+    {
+      "cifra": "días de parada de 2025",
+      "cuadro": 42,
+      "referencia": "P4 dias_reales",
+      "valor_referencia": 42,
+      "diferencia": 0.0,
+      "coincide": true
+    }
+  ],
+  "todas_coinciden": true,
+  "minimo_de_casos": {
+    "valor": null,
+    "motivo": "no aplica: el caso no tiene clientes; cada cifra suma apuntes de la central"
+  },
+  "huella_data": {
+    "antes": "e6ab0ab67b9dcf9135c9bb310862257e07c660646729096b8b71943b60ecf82b",
+    "despues": "e6ab0ab67b9dcf9135c9bb310862257e07c660646729096b8b71943b60ecf82b",
+    "igual": true
+  }
+}

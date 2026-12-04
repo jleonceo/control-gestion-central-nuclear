@@ -1,0 +1,26 @@
+{
+  "fecha_datos": "2025-12-31",
+  "fecha_ejecucion": "2026-12-04T12:50:00",
+  "palabras": {
+    "resumen": 230,
+    "encontrado": 346,
+    "limites": 59,
+    "recomendaciones": 146,
+    "anexo": 388
+  },
+  "topes": {
+    "resumen": 300,
+    "encontrado": 400,
+    "limites": 100,
+    "recomendaciones": 200,
+    "anexo": 500
+  },
+  "paginas": 3,
+  "pagina_del_anexo": 3,
+  "cifras_del_texto_comprobadas": 43,
+  "artefactos": [
+    "informes/informe_ejecutivo.html",
+    "informes/informe_ejecutivo.pdf"
+  ],
+  "estado": "OK"
+}

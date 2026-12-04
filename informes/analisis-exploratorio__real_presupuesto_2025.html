@@ -1,0 +1,3233 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Análisis exploratorio · real y presupuesto de 2025</title><style>/* Hoja de estilos de los informes de los casos de uso. Valores de reglas_de_salida.md §7 (E1 a E8).
+   informe.py la mete dentro del HTML: el informe no carga nada de fuera.
+   Plantilla copiada el 04/10/2026 de fuentes con licencia abierta: la ficha de gráficos de la ONS (título, subtítulo,
+   dibujo y fuente en su propia línea debajo), la escala de espacios de GOV.UK (30 px entre bloques), los huecos del CSS
+   de Observable Framework (4 px bajo el título, 16 antes del dibujo) y las tablas del Gobierno británico (sin rayas
+   entre filas). */
+
+/* E1: fondo siempre blanco. E3: texto #0b0b0b. */
+html, body { margin: 0; background: #ffffff; color: #0b0b0b; }
+
+/* E4: letra. E5: texto a 15 px con interlineado 1,5. TB2: cifras de ancho fijo. */
+body { font-family: "Segoe UI", system-ui, sans-serif; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+
+/* S1: panel fijo a la izquierda con la lista de páginas; compacto para que quepa entero en 650 px. */
+nav { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; box-sizing: border-box; padding: 24px 16px; border-right: 1px solid #e1e0d9; overflow-y: auto; background: #ffffff; }
+.informe-titulo { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+.informe-fecha { font-size: 13px; color: #52514e; margin: 0 0 12px; }
+nav button { display: block; width: 100%; text-align: left; font: 15px "Segoe UI", system-ui, sans-serif; line-height: 1.3; color: #0b0b0b; background: #ffffff; border: 0; padding: 3px 0; cursor: pointer; }
+nav button[aria-current="page"] { font-weight: 700; text-decoration: underline; }
+/* S2: las páginas de cada pregunta, los límites y la decisión van juntas bajo su rótulo, sin número delante. */
+nav .grupo { font-size: 13px; font-weight: 700; color: #52514e; margin: 8px 0 0; }
+nav button.sub { padding-left: 12px; }
+
+/* Zona de las páginas. */
+main { margin-left: 240px; padding: 24px 40px 0; max-width: 1100px; }
+/* Un solo ancho para todo lo de la página, el de dos gráficos en fila. */
+.pagina { max-width: 1024px; }
+/* El documento acaba donde acaba el contenido: sin margen debajo del último bloque, la página no se desplaza. */
+.pagina > :last-child { margin-bottom: 0; }
+
+/* E5: título de página 28 px y sección 20 px, en negrita. */
+h1 { font-size: 28px; font-weight: 700; line-height: 1.25; margin: 0 0 12px; }
+h2 { font-size: 20px; font-weight: 700; line-height: 1.3; margin: 20px 0 8px; }
+
+/* T2: párrafos cortos, unos 75 caracteres por línea. */
+.pagina p { max-width: 75ch; margin: 0 0 12px; }
+
+/* S2: la pregunta que contesta la página, debajo del título, en negro y seminegrita para que se vea. */
+.pagina p.pregunta { color: #0b0b0b; font-weight: 600; }
+
+/* C1 y C2: cifras clave en fila, sin icono, borde ni fondo. E5: número a 28 px en negrita, etiqueta a 13.
+   Cuatro casillas iguales: con dos o tres cifras quedan juntas a la izquierda. */
+.cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin: 15px 0 30px; }
+.cifra-clave p { margin: 0; }
+.cifra-clave .numero { font-size: 28px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.cifra-clave .etiqueta { font-size: 13px; }
+.cifra-clave .contexto { font-size: 13px; color: #52514e; }
+
+/* G1 y G2, como la ficha de gráficos de la ONS: título que dice la conclusión a 20 px, subtítulo con la medida a 16,
+   el dibujo y la fuente en su propia línea debajo, a 13. 30 px entre bloques (GOV.UK). G7: el SVG va dentro. */
+.grafico { margin: 30px 0; }
+.g-titulo { font-size: 20px; font-weight: 700; line-height: 1.3; margin: 0 0 4px; }
+.g-subtitulo { font-size: 16px; color: #52514e; line-height: 1.5; margin: 0 0 16px; }
+.g-fuente { font-size: 13px; color: #52514e; line-height: 1.5; margin: 8px 0 0; }
+.grafico svg { display: block; max-width: 100%; height: auto; }
+
+/* S3: dos gráficos lado a lado, de 500 px cada uno; con el mismo subtítulo y la misma fuente, van una vez. */
+.fila-bloque { margin: 30px 0; }
+.fila { display: grid; grid-template-columns: repeat(2, minmax(0, 500px)); gap: 24px; }
+.fila .grafico { margin: 0; }
+
+/* Texto con un solo gráfico o una sola tabla: el texto a la izquierda y lo otro a la derecha, con el ancho que le
+   pone informe.py en --ancho-otro. */
+.lado { display: grid; grid-template-columns: minmax(0, 1fr) var(--ancho-otro); gap: 32px; align-items: start; margin: 30px 0; }
+.lado .grafico { margin: 0; }
+.lado table { margin-top: 0; }
+.lado .fuente { margin-bottom: 0; }
+/* Un apartado que abre la columna de texto empieza a la altura del gráfico o de la tabla de al lado. */
+.lado-texto > h2:first-child { margin-top: 0; }
+
+/* TB2 y TB4, como las tablas del Gobierno británico: números y sus cabeceras a la derecha, una línea bajo la cabecera
+   y sobre el total, sin rayas entre filas, total en negrita. E5: tabla a 13 px. */
+table { border-collapse: collapse; font-size: 13px; margin: 30px 0 0; }
+th { text-align: left; font-weight: 700; padding: 6px 16px 6px 0; border-bottom: 1px solid #0b0b0b; vertical-align: bottom; }
+td { text-align: left; padding: 6px 16px 6px 0; vertical-align: top; }
+th.num, td.num { text-align: right; }
+tr.total td { font-weight: 700; border-top: 1px solid #0b0b0b; }
+/* Una tabla sin cifras es texto para leer: a 15 px y a todo el ancho. */
+table.texto { font-size: 15px; width: 100%; }
+table.texto td:first-child { font-weight: 600; }
+
+/* F1: la fuente debajo de la tabla, a 13 px. */
+.fuente { font-size: 13px; color: #52514e; margin: 8px 0 30px; }
+
+/* G20: la etiqueta de cada valor al pasar el ratón o con el tabulador. Fondo blanco, borde fino, sin sombra (E6, E8).
+   Los valores reciben el ratón aunque su marca no se vea (los puntos de una línea). */
+svg g.dato { pointer-events: all; }
+svg g.dato:focus { outline: 2px solid #0b0b0b; }
+.etiqueta-dato { position: fixed; z-index: 10; max-width: 320px; padding: 4px 8px; font-size: 13px; line-height: 1.4; color: #0b0b0b; background: #ffffff; border: 1px solid #0b0b0b; pointer-events: none; }
+.etiqueta-dato[hidden] { display: none; }
+
+/* En una ventana estrecha, lo lado a lado y los gráficos en fila van uno debajo de otro, y las cifras, de dos en dos. */
+@media (max-width: 1180px) {
+  .lado { grid-template-columns: 1fr; }
+  .fila { grid-template-columns: 1fr; }
+  .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Al imprimir, sin panel, con todas las páginas y cada una en su hoja. */
+@media print {
+  nav { display: none; }
+  .etiqueta-dato { display: none; }
+  main { margin-left: 0; }
+  section[hidden] { display: block; }
+  section + section { break-before: page; }
+}
+nav a{display:block;color:#0b0b0b;text-decoration:none;font-size:15px;padding:3px 0}h3{font-size:16px;font-weight:700;margin:24px 0 8px}li{max-width:75ch}</style></head><body><nav><p class="informe-titulo">Análisis exploratorio</p><p class="informe-fecha">Datos al 2025-12-31 · estado OK</p><a href="#s1">Resumen ejecutivo</a><a href="#s2">Contexto</a><a href="#s3">Visión general</a><a href="#s4">Variables numéricas</a><a href="#s5">Variables categóricas</a><a href="#s6">Análisis temporal</a><a href="#s7">Frente al objetivo</a><a href="#s8">Hallazgos principales</a><a href="#s9">Alertas y limitaciones</a><a href="#s10">Hipótesis y preguntas abiertas</a><a href="#s11">Observaciones de la persona</a><a href="#s12">Comprobaciones aplicadas</a><a href="#s13">Parámetros usados</a><a href="#s14">Datos personales</a><a href="#s15">Siguiente paso</a></nav><main><div class="pagina"><h1>Análisis exploratorio de datos</h1><p class="pregunta">Real y presupuesto de 2025 por clase de coste, centro y mes.</p><h2 id="s1">Resumen ejecutivo</h2><ul><li>El gasto de 2025 queda +1.887.201 € frente a su presupuesto, una desviación desfavorable sobre 455.456.018 €.</li><li>El gasto se concentra en el grupo fijo, con el 47,4 % del real. Por centro, Estructura y servicios reúne el 70,0 %.</li><li>Mantenimiento ordinario (MANT) se pasa de su presupuesto 12 de 12 meses; acaba el año un 8,57 % por encima.</li><li>La central produjo el 98,06 % de los MWh presupuestados, con 42 días de parada frente a 35 presupuestados.</li><li>Siguiente paso: con esta tabla se pueden calcular las seis preguntas del caso, después de que la persona responsable escriba sus observaciones.</li></ul><h2 id="s2">Contexto</h2><p>La tabla no existe en disco: el script la suma en memoria a partir de cinco tablas de solo lectura. Tiene 156 filas, una por clase de coste, centro y mes de 2025, con 14 columnas. El periodo va de enero a diciembre de 2025, los doce meses cerrados; la fecha de los datos es el 2025-12-31.</p><p>El real de una fila es la suma de los apuntes de 2025 a un centro de coste de esa clase y ese mes. El presupuesto es el del escenario base. Los MWh, el factor de carga y los días de parada son un nivel del mes: se repiten en las filas del mes y no se suman entre clases ni entre centros.</p><table><thead><tr><th>Tabla leída</th><th class="num">Filas</th><th class="num">Columnas</th><th class="num">Bytes</th><th>Huella (inicio)</th></tr></thead><tbody><tr><td>data/processed/hechos_extracto.parquet</td><td class="num">911</td><td class="num">18</td><td class="num">36.889</td><td>a3a38057795f53ab</td></tr><tr><td>data/processed/hechos_presupuesto_gasto.parquet</td><td class="num">624</td><td class="num">5</td><td class="num">4.302</td><td>93f79f640bd79dc7</td></tr><tr><td>data/processed/hechos_operacion.parquet</td><td class="num">24</td><td class="num">7</td><td class="num">5.703</td><td>bd45269247e9a598</td></tr><tr><td>data/processed/dim_clase_coste.parquet</td><td class="num">17</td><td class="num">6</td><td class="num">4.680</td><td>40d7b19bc36bdd51</td></tr><tr><td>data/processed/dim_centro_coste.parquet</td><td class="num">3</td><td class="num">10</td><td class="num">6.404</td><td>d22a6c6f9cc2a3f6</td></tr></tbody></table><p class="fuente">Fuente: data/processed, huellas SHA-256 completas en el JSON.</p><p>Ejecutado el 2026-12-04T12:49:46 con Python 3.13.15, pandas 3.0.6, numpy 2.5.3, pyarrow 24.0.0 y matplotlib 3.11.2. Teoría aplicada: tipificar por papel antes de calcular (claves, atributos, importes, operación y marca); describir con mediana y las cuatro señales; histogramas para las continuas; sin cajas; hallazgo, alerta, anomalía e hipótesis; Pareto, ABC y series de negocio; todo es descriptivo, sin inferencia.</p><h2 id="s3">Visión general</h2><p>Las columnas van en cinco grupos. Las claves reconocen la fila y no son magnitudes.</p><ul><li>claves: clase_coste, centro_coste, mes</li><li>atributos de la clase: grupo, tributo, componente_mwh</li><li>importes (€): real, presupuesto, desviacion</li><li>operación, un nivel por mes que no se suma entre clases ni centros: mwh_brutos, mwh_presupuestados, factor_carga, dias_parada</li><li>marca: sin_apuntes</li></ul><table><thead><tr><th>Apuntes</th><th class="num">Número</th><th class="num">Importe</th><th>Tratamiento</th></tr></thead><tbody><tr><td>apuntes de 2025</td><td class="num">471</td><td class="num">499.208.219,49 €</td><td>-</td></tr><tr><td>al real, a los tres centros</td><td class="num">415</td><td class="num">457.343.219,49 €</td><td>entra</td></tr><tr><td>apuntes a elementos de proyecto</td><td class="num">42</td><td class="num">0,00 €</td><td>fuera: reglas de negocio §5: lo cargado a un proyecto no es gasto hasta que se liquida</td></tr><tr><td>activaciones sin objeto</td><td class="num">14</td><td class="num">41.865.000,00 €</td><td>fuera: reglas de negocio §3: una activación es un movimiento de balance, no un gasto</td></tr><tr><td>apuntes de 2024 a centros</td><td class="num">386</td><td class="num">440.462.949,68 €</td><td>fuera: reglas de negocio §7: 2024 no tiene presupuesto de gasto</td></tr></tbody></table><p class="fuente">Fuente: extracto de SAP de 2024 y 2025.</p><p>Las 156 filas salen del presupuesto: 13 combinaciones de clase y centro por doce meses. Tienen apuntes 13 combinaciones. Hay 23 filas sin apuntes, con real 0,00 €; 0 de ellas tienen presupuesto distinto de cero. Por clase: CL11 en 10 meses; CL13 en 2 meses; CL14 en 11 meses.</p><h2 id="s4">Variables numéricas</h2><p>Los importes se describen por fila y la operación por mes, que es su nivel. Ninguna variable tiene vacíos.</p><table><thead><tr><th>Columna</th><th>Nivel</th><th>Tipo</th><th class="num">n</th><th class="num">Media</th><th class="num">Mediana</th><th class="num">Desv. típica</th><th class="num">Mínimo</th><th class="num">Máximo</th><th class="num">Asimetría</th><th>Señales</th></tr></thead><tbody><tr><td>real (€)</td><td>fila (clase, centro y mes)</td><td>continua</td><td class="num">156</td><td class="num">2.931.687,30</td><td class="num">3.121.234,20</td><td class="num">2.337.202,58</td><td class="num">0,00</td><td class="num">7.708.333,37</td><td class="num">0,55</td><td>ninguna</td></tr><tr><td>presupuesto (€)</td><td>fila (clase, centro y mes)</td><td>continua</td><td class="num">156</td><td class="num">2.919.589,86</td><td class="num">2.916.666,67</td><td class="num">2.292.899,21</td><td class="num">0,00</td><td class="num">7.708.333,37</td><td class="num">0,56</td><td>ninguna</td></tr><tr><td>desviacion (€)</td><td>fila (clase, centro y mes)</td><td>continua</td><td class="num">156</td><td class="num">12.097,44</td><td class="num">0,00</td><td class="num">275.106,76</td><td class="num">−1.575.136,89</td><td class="num">2.120.000,00</td><td class="num">0,86</td><td>ninguna</td></tr><tr><td>mwh_brutos (MWh)</td><td>mes</td><td>continua</td><td class="num">12</td><td class="num">582.487</td><td class="num">665.366</td><td class="num">186.498</td><td class="num">105.624</td><td class="num">690.283</td><td class="num">−2,10</td><td>ninguna</td></tr><tr><td>mwh_presupuestados (MWh)</td><td>mes</td><td>continua</td><td class="num">12</td><td class="num">594.000</td><td class="num">658.800</td><td class="num">147.795</td><td class="num">259.200</td><td class="num">669.600</td><td class="num">−2,00</td><td>ninguna</td></tr><tr><td>factor_carga (tanto por uno)</td><td>mes</td><td>continua</td><td class="num">12</td><td class="num">0,8989</td><td class="num">0,9088</td><td class="num">0,0358</td><td class="num">0,8000</td><td class="num">0,9278</td><td class="num">−2,11</td><td>ninguna</td></tr><tr><td>dias_parada (días)</td><td>mes</td><td>continua</td><td class="num">12</td><td class="num">4</td><td class="num">0</td><td class="num">8</td><td class="num">0</td><td class="num">26</td><td class="num">2,34</td><td>cuartiles iguales a un mismo valor</td></tr></tbody></table><p class="fuente">Fuente: la tabla de 156 filas y la operación de 2025.</p><div class="fila-bloque"><div class="fila"><div class="grafico"><p class="g-titulo">El real por fila: así se reparten sus 156 filas</p><p class="g-subtitulo">Filas por tramo de importe, en millones de €; base 156 filas.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="320" viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g384750_figure_1">
+  <g id="g384750_patch_1">
+   <path d="M 0 320 
+L 500 320 
+L 500 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g384750_axes_1">
+   <g id="g384750_patch_2">
+    <path d="M 16 283.563965 
+L 484 283.563965 
+L 484 4 
+L 16 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g384750_dato0" class="dato" tabindex="0"><title>millones de € de 0,00 a 0,77 · filas: 48</title>
+    <path d="M 16 283.563965 
+L 62.8 283.563965 
+L 62.8 40.464865 
+L 16 40.464865 
+z
+" clip-path="url(#g384750_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g384750_dato1" class="dato" tabindex="0"><title>millones de € de 0,77 a 1,54 · filas: 3</title>
+    <path d="M 62.8 283.563965 
+L 109.6 283.563965 
+L 109.6 268.370271 
+L 62.8 268.370271 
+z
+" clip-path="url(#g384750_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g384750_dato2" class="dato" tabindex="0"><title>millones de € de 1,54 a 2,31 · filas: 4</title>
+    <path d="M 109.6 283.563965 
+L 156.4 283.563965 
+L 156.4 263.305707 
+L 109.6 263.305707 
+z
+" clip-path="url(#g384750_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g384750_dato3" class="dato" tabindex="0"><title>millones de € de 2,31 a 3,08 · filas: 21</title>
+    <path d="M 156.4 283.563965 
+L 203.2 283.563965 
+L 203.2 177.208109 
+L 156.4 177.208109 
+z
+" clip-path="url(#g384750_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g384750_dato4" class="dato" tabindex="0"><title>millones de € de 3,08 a 3,85 · filas: 38</title>
+    <path d="M 203.2 283.563965 
+L 250 283.563965 
+L 250 91.110511 
+L 203.2 91.110511 
+z
+" clip-path="url(#g384750_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g384750_dato5" class="dato" tabindex="0"><title>millones de € de 3,85 a 4,63 · filas: 19</title>
+    <path d="M 250 283.563965 
+L 296.8 283.563965 
+L 296.8 187.337238 
+L 250 187.337238 
+z
+" clip-path="url(#g384750_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g384750_dato6" class="dato" tabindex="0"><title>millones de € de 4,63 a 5,40 · filas: 0</title>
+    <path d="M 296.8 283.563965 
+L 343.6 283.563965 
+L 343.6 283.563965 
+L 296.8 283.563965 
+z
+" clip-path="url(#g384750_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g384750_dato7" class="dato" tabindex="0"><title>millones de € de 5,40 a 6,17 · filas: 2</title>
+    <path d="M 343.6 283.563965 
+L 390.4 283.563965 
+L 390.4 273.434836 
+L 343.6 273.434836 
+z
+" clip-path="url(#g384750_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g384750_dato8" class="dato" tabindex="0"><title>millones de € de 6,17 a 6,94 · filas: 3</title>
+    <path d="M 390.4 283.563965 
+L 437.2 283.563965 
+L 437.2 268.370271 
+L 390.4 268.370271 
+z
+" clip-path="url(#g384750_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g384750_dato9" class="dato" tabindex="0"><title>millones de € de 6,94 a 7,71 · filas: 18</title>
+    <path d="M 437.2 283.563965 
+L 484 283.563965 
+L 484 192.401802 
+L 437.2 192.401802 
+z
+" clip-path="url(#g384750_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g384750_matplotlib.axis_1">
+    <g id="g384750_xtick_1">
+     <g id="g384750_line2d_1"/>
+     <g id="g384750_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="16" y="296.52832" transform="rotate(-0 16 296.52832)">0,00</text>
+     </g>
+    </g>
+    <g id="g384750_xtick_2">
+     <g id="g384750_line2d_2"/>
+     <g id="g384750_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="62.8" y="296.52832" transform="rotate(-0 62.8 296.52832)">0,77</text>
+     </g>
+    </g>
+    <g id="g384750_xtick_3">
+     <g id="g384750_line2d_3"/>
+     <g id="g384750_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="109.6" y="296.52832" transform="rotate(-0 109.6 296.52832)">1,54</text>
+     </g>
+    </g>
+    <g id="g384750_xtick_4">
+     <g id="g384750_line2d_4"/>
+     <g id="g384750_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="156.4" y="296.52832" transform="rotate(-0 156.4 296.52832)">2,31</text>
+     </g>
+    </g>
+    <g id="g384750_xtick_5">
+     <g id="g384750_line2d_5"/>
+     <g id="g384750_text_5">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="203.2" y="296.52832" transform="rotate(-0 203.2 296.52832)">3,08</text>
+     </g>
+    </g>
+    <g id="g384750_xtick_6">
+     <g id="g384750_line2d_6"/>
+     <g id="g384750_text_6">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="250" y="296.52832" transform="rotate(-0 250 296.52832)">3,85</text>
+     </g>
+    </g>
+    <g id="g384750_xtick_7">
+     <g id="g384750_line2d_7"/>
+     <g id="g384750_text_7">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="296.8" y="296.52832" transform="rotate(-0 296.8 296.52832)">4,63</text>
+     </g>
+    </g>
+    <g id="g384750_xtick_8">
+     <g id="g384750_line2d_8"/>
+     <g id="g384750_text_8">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="343.6" y="296.52832" transform="rotate(-0 343.6 296.52832)">5,40</text>
+     </g>
+    </g>
+    <g id="g384750_xtick_9">
+     <g id="g384750_line2d_9"/>
+     <g id="g384750_text_9">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="390.4" y="296.52832" transform="rotate(-0 390.4 296.52832)">6,17</text>
+     </g>
+    </g>
+    <g id="g384750_xtick_10">
+     <g id="g384750_line2d_10"/>
+     <g id="g384750_text_10">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="437.2" y="296.52832" transform="rotate(-0 437.2 296.52832)">6,94</text>
+     </g>
+    </g>
+    <g id="g384750_xtick_11">
+     <g id="g384750_line2d_11"/>
+     <g id="g384750_text_11">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="484" y="296.52832" transform="rotate(-0 484 296.52832)">7,71</text>
+     </g>
+    </g>
+    <g id="g384750_text_12">
+     <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="250" y="312.888223" transform="rotate(-0 250 312.888223)">millones de €</text>
+    </g>
+   </g>
+   <g id="g384750_patch_3">
+    <path d="M 16 283.563965 
+L 484 283.563965 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g384750_text_13">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="39.4" y="32.867043" transform="rotate(-0 39.4 32.867043)">48</text>
+   </g>
+   <g id="g384750_text_14">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="86.2" y="260.772449" transform="rotate(-0 86.2 260.772449)">3</text>
+   </g>
+   <g id="g384750_text_15">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="133" y="255.707885" transform="rotate(-0 133 255.707885)">4</text>
+   </g>
+   <g id="g384750_text_16">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="179.8" y="169.610287" transform="rotate(-0 179.8 169.610287)">21</text>
+   </g>
+   <g id="g384750_text_17">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="226.6" y="83.512689" transform="rotate(-0 226.6 83.512689)">38</text>
+   </g>
+   <g id="g384750_text_18">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="273.4" y="179.739416" transform="rotate(-0 273.4 179.739416)">19</text>
+   </g>
+   <g id="g384750_text_19">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="320.2" y="275.966143" transform="rotate(-0 320.2 275.966143)">0</text>
+   </g>
+   <g id="g384750_text_20">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="367" y="265.837014" transform="rotate(-0 367 265.837014)">2</text>
+   </g>
+   <g id="g384750_text_21">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="413.8" y="260.772449" transform="rotate(-0 413.8 260.772449)">3</text>
+   </g>
+   <g id="g384750_text_22">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="460.6" y="184.803981" transform="rotate(-0 460.6 184.803981)">18</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g384750_p5577a9367c">
+   <rect x="16" y="4" width="468" height="279.563965"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><div class="grafico"><p class="g-titulo">El presupuesto por fila: así se reparten sus 156 filas</p><p class="g-subtitulo">Filas por tramo de importe, en millones de €; base 156 filas.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="320" viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="gf03c25_figure_1">
+  <g id="gf03c25_patch_1">
+   <path d="M 0 320 
+L 500 320 
+L 500 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="gf03c25_axes_1">
+   <g id="gf03c25_patch_2">
+    <path d="M 16 283.563965 
+L 484 283.563965 
+L 484 4 
+L 16 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="gf03c25_dato0" class="dato" tabindex="0"><title>millones de € de 0,00 a 0,77 · filas: 45</title>
+    <path d="M 16 283.563965 
+L 62.8 283.563965 
+L 62.8 40.464865 
+L 16 40.464865 
+z
+" clip-path="url(#gf03c25_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="gf03c25_dato1" class="dato" tabindex="0"><title>millones de € de 0,77 a 1,54 · filas: 3</title>
+    <path d="M 62.8 283.563965 
+L 109.6 283.563965 
+L 109.6 267.357358 
+L 62.8 267.357358 
+z
+" clip-path="url(#gf03c25_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="gf03c25_dato2" class="dato" tabindex="0"><title>millones de € de 1,54 a 2,31 · filas: 6</title>
+    <path d="M 109.6 283.563965 
+L 156.4 283.563965 
+L 156.4 251.150752 
+L 109.6 251.150752 
+z
+" clip-path="url(#gf03c25_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="gf03c25_dato3" class="dato" tabindex="0"><title>millones de € de 2,31 a 3,08 · filas: 33</title>
+    <path d="M 156.4 283.563965 
+L 203.2 283.563965 
+L 203.2 105.291292 
+L 156.4 105.291292 
+z
+" clip-path="url(#gf03c25_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="gf03c25_dato4" class="dato" tabindex="0"><title>millones de € de 3,08 a 3,85 · filas: 26</title>
+    <path d="M 203.2 283.563965 
+L 250 283.563965 
+L 250 143.106707 
+L 203.2 143.106707 
+z
+" clip-path="url(#gf03c25_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="gf03c25_dato5" class="dato" tabindex="0"><title>millones de € de 3,85 a 4,63 · filas: 20</title>
+    <path d="M 250 283.563965 
+L 296.8 283.563965 
+L 296.8 175.51992 
+L 250 175.51992 
+z
+" clip-path="url(#gf03c25_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="gf03c25_dato6" class="dato" tabindex="0"><title>millones de € de 4,63 a 5,40 · filas: 1</title>
+    <path d="M 296.8 283.563965 
+L 343.6 283.563965 
+L 343.6 278.161763 
+L 296.8 278.161763 
+z
+" clip-path="url(#gf03c25_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="gf03c25_dato7" class="dato" tabindex="0"><title>millones de € de 5,40 a 6,17 · filas: 0</title>
+    <path d="M 343.6 283.563965 
+L 390.4 283.563965 
+L 390.4 283.563965 
+L 343.6 283.563965 
+z
+" clip-path="url(#gf03c25_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="gf03c25_dato8" class="dato" tabindex="0"><title>millones de € de 6,17 a 6,94 · filas: 10</title>
+    <path d="M 390.4 283.563965 
+L 437.2 283.563965 
+L 437.2 229.541943 
+L 390.4 229.541943 
+z
+" clip-path="url(#gf03c25_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="gf03c25_dato9" class="dato" tabindex="0"><title>millones de € de 6,94 a 7,71 · filas: 12</title>
+    <path d="M 437.2 283.563965 
+L 484 283.563965 
+L 484 218.737538 
+L 437.2 218.737538 
+z
+" clip-path="url(#gf03c25_p5577a9367c)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="gf03c25_matplotlib.axis_1">
+    <g id="gf03c25_xtick_1">
+     <g id="gf03c25_line2d_1"/>
+     <g id="gf03c25_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="16" y="296.52832" transform="rotate(-0 16 296.52832)">0,00</text>
+     </g>
+    </g>
+    <g id="gf03c25_xtick_2">
+     <g id="gf03c25_line2d_2"/>
+     <g id="gf03c25_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="62.8" y="296.52832" transform="rotate(-0 62.8 296.52832)">0,77</text>
+     </g>
+    </g>
+    <g id="gf03c25_xtick_3">
+     <g id="gf03c25_line2d_3"/>
+     <g id="gf03c25_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="109.6" y="296.52832" transform="rotate(-0 109.6 296.52832)">1,54</text>
+     </g>
+    </g>
+    <g id="gf03c25_xtick_4">
+     <g id="gf03c25_line2d_4"/>
+     <g id="gf03c25_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="156.4" y="296.52832" transform="rotate(-0 156.4 296.52832)">2,31</text>
+     </g>
+    </g>
+    <g id="gf03c25_xtick_5">
+     <g id="gf03c25_line2d_5"/>
+     <g id="gf03c25_text_5">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="203.2" y="296.52832" transform="rotate(-0 203.2 296.52832)">3,08</text>
+     </g>
+    </g>
+    <g id="gf03c25_xtick_6">
+     <g id="gf03c25_line2d_6"/>
+     <g id="gf03c25_text_6">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="250" y="296.52832" transform="rotate(-0 250 296.52832)">3,85</text>
+     </g>
+    </g>
+    <g id="gf03c25_xtick_7">
+     <g id="gf03c25_line2d_7"/>
+     <g id="gf03c25_text_7">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="296.8" y="296.52832" transform="rotate(-0 296.8 296.52832)">4,63</text>
+     </g>
+    </g>
+    <g id="gf03c25_xtick_8">
+     <g id="gf03c25_line2d_8"/>
+     <g id="gf03c25_text_8">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="343.6" y="296.52832" transform="rotate(-0 343.6 296.52832)">5,40</text>
+     </g>
+    </g>
+    <g id="gf03c25_xtick_9">
+     <g id="gf03c25_line2d_9"/>
+     <g id="gf03c25_text_9">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="390.4" y="296.52832" transform="rotate(-0 390.4 296.52832)">6,17</text>
+     </g>
+    </g>
+    <g id="gf03c25_xtick_10">
+     <g id="gf03c25_line2d_10"/>
+     <g id="gf03c25_text_10">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="437.2" y="296.52832" transform="rotate(-0 437.2 296.52832)">6,94</text>
+     </g>
+    </g>
+    <g id="gf03c25_xtick_11">
+     <g id="gf03c25_line2d_11"/>
+     <g id="gf03c25_text_11">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="484" y="296.52832" transform="rotate(-0 484 296.52832)">7,71</text>
+     </g>
+    </g>
+    <g id="gf03c25_text_12">
+     <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="250" y="312.888223" transform="rotate(-0 250 312.888223)">millones de €</text>
+    </g>
+   </g>
+   <g id="gf03c25_patch_3">
+    <path d="M 16 283.563965 
+L 484 283.563965 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="gf03c25_text_13">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="39.4" y="32.867043" transform="rotate(-0 39.4 32.867043)">45</text>
+   </g>
+   <g id="gf03c25_text_14">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="86.2" y="259.759536" transform="rotate(-0 86.2 259.759536)">3</text>
+   </g>
+   <g id="gf03c25_text_15">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="133" y="243.55293" transform="rotate(-0 133 243.55293)">6</text>
+   </g>
+   <g id="gf03c25_text_16">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="179.8" y="97.69347" transform="rotate(-0 179.8 97.69347)">33</text>
+   </g>
+   <g id="gf03c25_text_17">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="226.6" y="135.508885" transform="rotate(-0 226.6 135.508885)">26</text>
+   </g>
+   <g id="gf03c25_text_18">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="273.4" y="167.922099" transform="rotate(-0 273.4 167.922099)">20</text>
+   </g>
+   <g id="gf03c25_text_19">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="320.2" y="270.563941" transform="rotate(-0 320.2 270.563941)">1</text>
+   </g>
+   <g id="gf03c25_text_20">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="367" y="275.966143" transform="rotate(-0 367 275.966143)">0</text>
+   </g>
+   <g id="gf03c25_text_21">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="413.8" y="221.944121" transform="rotate(-0 413.8 221.944121)">10</text>
+   </g>
+   <g id="gf03c25_text_22">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="460.6" y="211.139716" transform="rotate(-0 460.6 211.139716)">12</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="gf03c25_p5577a9367c">
+   <rect x="16" y="4" width="468" height="279.563965"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><div class="grafico"><p class="g-titulo">La desviación por fila: así se reparten sus 156 filas</p><p class="g-subtitulo">Filas por tramo de importe, en millones de €; base 156 filas.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="320" viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g2b7d75_figure_1">
+  <g id="g2b7d75_patch_1">
+   <path d="M 0 320 
+L 500 320 
+L 500 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g2b7d75_axes_1">
+   <g id="g2b7d75_patch_2">
+    <path d="M 20.5 283.563965 
+L 484 283.563965 
+L 484 4 
+L 20.5 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g2b7d75_dato0" class="dato" tabindex="0"><title>millones de € de −1,58 a −1,21 · filas: 1</title>
+    <path d="M 20.5 283.563965 
+L 66.85 283.563965 
+L 66.85 281.851999 
+L 20.5 281.851999 
+z
+" clip-path="url(#g2b7d75_p833a515e60)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g2b7d75_dato1" class="dato" tabindex="0"><title>millones de € de −1,21 a −0,84 · filas: 2</title>
+    <path d="M 66.85 283.563965 
+L 113.2 283.563965 
+L 113.2 280.140034 
+L 66.85 280.140034 
+z
+" clip-path="url(#g2b7d75_p833a515e60)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g2b7d75_dato2" class="dato" tabindex="0"><title>millones de € de −0,84 a −0,47 · filas: 3</title>
+    <path d="M 113.2 283.563965 
+L 159.55 283.563965 
+L 159.55 278.428068 
+L 113.2 278.428068 
+z
+" clip-path="url(#g2b7d75_p833a515e60)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g2b7d75_dato3" class="dato" tabindex="0"><title>millones de € de −0,47 a −0,10 · filas: 4</title>
+    <path d="M 159.55 283.563965 
+L 205.9 283.563965 
+L 205.9 276.716103 
+L 159.55 276.716103 
+z
+" clip-path="url(#g2b7d75_p833a515e60)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g2b7d75_dato4" class="dato" tabindex="0"><title>millones de € de −0,10 a 0,27 · filas: 142</title>
+    <path d="M 205.9 283.563965 
+L 252.25 283.563965 
+L 252.25 40.464865 
+L 205.9 40.464865 
+z
+" clip-path="url(#g2b7d75_p833a515e60)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g2b7d75_dato5" class="dato" tabindex="0"><title>millones de € de 0,27 a 0,64 · filas: 3</title>
+    <path d="M 252.25 283.563965 
+L 298.6 283.563965 
+L 298.6 278.428068 
+L 252.25 278.428068 
+z
+" clip-path="url(#g2b7d75_p833a515e60)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g2b7d75_dato6" class="dato" tabindex="0"><title>millones de € de 0,64 a 1,01 · filas: 0</title>
+    <path d="M 298.6 283.563965 
+L 344.95 283.563965 
+L 344.95 283.563965 
+L 298.6 283.563965 
+z
+" clip-path="url(#g2b7d75_p833a515e60)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g2b7d75_dato7" class="dato" tabindex="0"><title>millones de € de 1,01 a 1,38 · filas: 0</title>
+    <path d="M 344.95 283.563965 
+L 391.3 283.563965 
+L 391.3 283.563965 
+L 344.95 283.563965 
+z
+" clip-path="url(#g2b7d75_p833a515e60)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g2b7d75_dato8" class="dato" tabindex="0"><title>millones de € de 1,38 a 1,75 · filas: 0</title>
+    <path d="M 391.3 283.563965 
+L 437.65 283.563965 
+L 437.65 283.563965 
+L 391.3 283.563965 
+z
+" clip-path="url(#g2b7d75_p833a515e60)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g2b7d75_dato9" class="dato" tabindex="0"><title>millones de € de 1,75 a 2,12 · filas: 1</title>
+    <path d="M 437.65 283.563965 
+L 484 283.563965 
+L 484 281.851999 
+L 437.65 281.851999 
+z
+" clip-path="url(#g2b7d75_p833a515e60)" style="fill: #2a78d6; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="g2b7d75_matplotlib.axis_1">
+    <g id="g2b7d75_xtick_1">
+     <g id="g2b7d75_line2d_1"/>
+     <g id="g2b7d75_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="20.5" y="296.52832" transform="rotate(-0 20.5 296.52832)">−1,58</text>
+     </g>
+    </g>
+    <g id="g2b7d75_xtick_2">
+     <g id="g2b7d75_line2d_2"/>
+     <g id="g2b7d75_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="66.85" y="296.52832" transform="rotate(-0 66.85 296.52832)">−1,21</text>
+     </g>
+    </g>
+    <g id="g2b7d75_xtick_3">
+     <g id="g2b7d75_line2d_3"/>
+     <g id="g2b7d75_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="113.2" y="296.52832" transform="rotate(-0 113.2 296.52832)">−0,84</text>
+     </g>
+    </g>
+    <g id="g2b7d75_xtick_4">
+     <g id="g2b7d75_line2d_4"/>
+     <g id="g2b7d75_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="159.55" y="296.52832" transform="rotate(-0 159.55 296.52832)">−0,47</text>
+     </g>
+    </g>
+    <g id="g2b7d75_xtick_5">
+     <g id="g2b7d75_line2d_5"/>
+     <g id="g2b7d75_text_5">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="205.9" y="296.52832" transform="rotate(-0 205.9 296.52832)">−0,10</text>
+     </g>
+    </g>
+    <g id="g2b7d75_xtick_6">
+     <g id="g2b7d75_line2d_6"/>
+     <g id="g2b7d75_text_6">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="252.25" y="296.52832" transform="rotate(-0 252.25 296.52832)">0,27</text>
+     </g>
+    </g>
+    <g id="g2b7d75_xtick_7">
+     <g id="g2b7d75_line2d_7"/>
+     <g id="g2b7d75_text_7">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="298.6" y="296.52832" transform="rotate(-0 298.6 296.52832)">0,64</text>
+     </g>
+    </g>
+    <g id="g2b7d75_xtick_8">
+     <g id="g2b7d75_line2d_8"/>
+     <g id="g2b7d75_text_8">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="344.95" y="296.52832" transform="rotate(-0 344.95 296.52832)">1,01</text>
+     </g>
+    </g>
+    <g id="g2b7d75_xtick_9">
+     <g id="g2b7d75_line2d_9"/>
+     <g id="g2b7d75_text_9">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="391.3" y="296.52832" transform="rotate(-0 391.3 296.52832)">1,38</text>
+     </g>
+    </g>
+    <g id="g2b7d75_xtick_10">
+     <g id="g2b7d75_line2d_10"/>
+     <g id="g2b7d75_text_10">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="437.65" y="296.52832" transform="rotate(-0 437.65 296.52832)">1,75</text>
+     </g>
+    </g>
+    <g id="g2b7d75_xtick_11">
+     <g id="g2b7d75_line2d_11"/>
+     <g id="g2b7d75_text_11">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="484" y="296.52832" transform="rotate(-0 484 296.52832)">2,12</text>
+     </g>
+    </g>
+    <g id="g2b7d75_text_12">
+     <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="252.25" y="312.888223" transform="rotate(-0 252.25 312.888223)">millones de €</text>
+    </g>
+   </g>
+   <g id="g2b7d75_patch_3">
+    <path d="M 20.5 283.563965 
+L 484 283.563965 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g2b7d75_text_13">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="43.675" y="274.254178" transform="rotate(-0 43.675 274.254178)">1</text>
+   </g>
+   <g id="g2b7d75_text_14">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="90.025" y="272.542212" transform="rotate(-0 90.025 272.542212)">2</text>
+   </g>
+   <g id="g2b7d75_text_15">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="136.375" y="270.830247" transform="rotate(-0 136.375 270.830247)">3</text>
+   </g>
+   <g id="g2b7d75_text_16">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="182.725" y="269.118281" transform="rotate(-0 182.725 269.118281)">4</text>
+   </g>
+   <g id="g2b7d75_text_17">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="229.075" y="32.867043" transform="rotate(-0 229.075 32.867043)">142</text>
+   </g>
+   <g id="g2b7d75_text_18">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="275.425" y="270.830247" transform="rotate(-0 275.425 270.830247)">3</text>
+   </g>
+   <g id="g2b7d75_text_19">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="321.775" y="275.966143" transform="rotate(-0 321.775 275.966143)">0</text>
+   </g>
+   <g id="g2b7d75_text_20">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="368.125" y="275.966143" transform="rotate(-0 368.125 275.966143)">0</text>
+   </g>
+   <g id="g2b7d75_text_21">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="414.475" y="275.966143" transform="rotate(-0 414.475 275.966143)">0</text>
+   </g>
+   <g id="g2b7d75_text_22">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #0b0b0b" x="460.825" y="274.254178" transform="rotate(-0 460.825 274.254178)">1</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g2b7d75_p833a515e60">
+   <rect x="20.5" y="4" width="463.5" height="279.563965"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div></div></div><h3>Las desviaciones totales</h3><p>La desviación es el real menos el presupuesto. Es desfavorable si es positiva, favorable si es negativa y sin desviación si es cero al céntimo.</p><table><thead><tr><th>Grupo</th><th class="num">Filas</th><th class="num">Desfavorables</th><th class="num">Favorables</th><th class="num">Sin desviación</th><th class="num">Desviación del año</th><th>Palabra</th></tr></thead><tbody><tr><td>escalonado</td><td class="num">36</td><td class="num">2</td><td class="num">0</td><td class="num">34</td><td class="num">+2.240.000,00 €</td><td>desfavorable</td></tr><tr><td>fijo</td><td class="num">72</td><td class="num">24</td><td class="num">14</td><td class="num">34</td><td class="num">+3.032.502,46 €</td><td>desfavorable</td></tr><tr><td>variable</td><td class="num">48</td><td class="num">28</td><td class="num">20</td><td class="num">0</td><td class="num">−3.385.301,07 €</td><td>favorable</td></tr><tr><td>total</td><td class="num">156</td><td class="num">54</td><td class="num">34</td><td class="num">68</td><td class="num">+1.887.201,39 €</td><td>desfavorable</td></tr></tbody></table><p class="fuente">Fuente: la tabla de 156 filas.</p><div class="grafico"><p class="g-titulo">CL08 MANT es desfavorable en 12 de 12 meses</p><p class="g-subtitulo">Meses desfavorables de cada combinación de clase y centro en 2025, de 12.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="524" viewBox="0 0 640 524" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="gafda5f_figure_1">
+  <g id="gafda5f_patch_1">
+   <path d="M 0 524 
+L 640 524 
+L 640 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="gafda5f_axes_1">
+   <g id="gafda5f_patch_2">
+    <path d="M 120 520 
+L 636 520 
+L 636 4 
+L 120 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="gafda5f_dato0" class="dato" tabindex="0"><title>CL08 MANT · meses: 12</title>
+    <path d="M 120 54.006861 
+L 550 54.006861 
+L 550 27.454545 
+L 120 27.454545 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #eb6834"/>
+   </g>
+   <g id="gafda5f_dato1" class="dato" tabindex="0"><title>CL01 ESTR · meses: 7</title>
+    <path d="M 120 90.885077 
+L 370.833333 90.885077 
+L 370.833333 64.332762 
+L 120 64.332762 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_dato2" class="dato" tabindex="0"><title>CL02 ESTR · meses: 7</title>
+    <path d="M 120 127.763293 
+L 370.833333 127.763293 
+L 370.833333 101.210978 
+L 120 101.210978 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_dato3" class="dato" tabindex="0"><title>CL03 ESTR · meses: 7</title>
+    <path d="M 120 164.641509 
+L 370.833333 164.641509 
+L 370.833333 138.089194 
+L 120 138.089194 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_dato4" class="dato" tabindex="0"><title>CL04 OPER · meses: 7</title>
+    <path d="M 120 201.519726 
+L 370.833333 201.519726 
+L 370.833333 174.96741 
+L 120 174.96741 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_dato5" class="dato" tabindex="0"><title>CL09 ESTR · meses: 7</title>
+    <path d="M 120 238.397942 
+L 370.833333 238.397942 
+L 370.833333 211.845626 
+L 120 211.845626 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_dato6" class="dato" tabindex="0"><title>CL07 OPER · meses: 3</title>
+    <path d="M 120 275.276158 
+L 227.5 275.276158 
+L 227.5 248.723842 
+L 120 248.723842 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_dato7" class="dato" tabindex="0"><title>CL11 MANT · meses: 2</title>
+    <path d="M 120 312.154374 
+L 191.666667 312.154374 
+L 191.666667 285.602058 
+L 120 285.602058 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_dato8" class="dato" tabindex="0"><title>CL13 ESTR · meses: 2</title>
+    <path d="M 120 349.03259 
+L 191.666667 349.03259 
+L 191.666667 322.480274 
+L 120 322.480274 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_dato9" class="dato" tabindex="0"><title>CL05 ESTR · meses: 0</title>
+    <path d="M 120 385.910806 
+L 120 385.910806 
+L 120 359.358491 
+L 120 359.358491 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_dato10" class="dato" tabindex="0"><title>CL06 ESTR · meses: 0</title>
+    <path d="M 120 422.789022 
+L 120 422.789022 
+L 120 396.236707 
+L 120 396.236707 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_dato11" class="dato" tabindex="0"><title>CL12 ESTR · meses: 0</title>
+    <path d="M 120 459.667238 
+L 120 459.667238 
+L 120 433.114923 
+L 120 433.114923 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_dato12" class="dato" tabindex="0"><title>CL14 ESTR · meses: 0</title>
+    <path d="M 120 496.545455 
+L 120 496.545455 
+L 120 469.993139 
+L 120 469.993139 
+z
+" clip-path="url(#gafda5f_pa387ccabe9)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gafda5f_matplotlib.axis_1">
+    <g id="gafda5f_ytick_1">
+     <g id="gafda5f_line2d_1"/>
+     <g id="gafda5f_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="45.462881" transform="rotate(-0 116.5 45.462881)">CL08 MANT</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_2">
+     <g id="gafda5f_line2d_2"/>
+     <g id="gafda5f_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="82.341097" transform="rotate(-0 116.5 82.341097)">CL01 ESTR</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_3">
+     <g id="gafda5f_line2d_3"/>
+     <g id="gafda5f_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="119.219313" transform="rotate(-0 116.5 119.219313)">CL02 ESTR</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_4">
+     <g id="gafda5f_line2d_4"/>
+     <g id="gafda5f_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="156.097529" transform="rotate(-0 116.5 156.097529)">CL03 ESTR</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_5">
+     <g id="gafda5f_line2d_5"/>
+     <g id="gafda5f_text_5">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="192.975745" transform="rotate(-0 116.5 192.975745)">CL04 OPER</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_6">
+     <g id="gafda5f_line2d_6"/>
+     <g id="gafda5f_text_6">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="229.853962" transform="rotate(-0 116.5 229.853962)">CL09 ESTR</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_7">
+     <g id="gafda5f_line2d_7"/>
+     <g id="gafda5f_text_7">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="266.732178" transform="rotate(-0 116.5 266.732178)">CL07 OPER</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_8">
+     <g id="gafda5f_line2d_8"/>
+     <g id="gafda5f_text_8">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="303.610394" transform="rotate(-0 116.5 303.610394)">CL11 MANT</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_9">
+     <g id="gafda5f_line2d_9"/>
+     <g id="gafda5f_text_9">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="340.48861" transform="rotate(-0 116.5 340.48861)">CL13 ESTR</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_10">
+     <g id="gafda5f_line2d_10"/>
+     <g id="gafda5f_text_10">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="377.366826" transform="rotate(-0 116.5 377.366826)">CL05 ESTR</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_11">
+     <g id="gafda5f_line2d_11"/>
+     <g id="gafda5f_text_11">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="414.245042" transform="rotate(-0 116.5 414.245042)">CL06 ESTR</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_12">
+     <g id="gafda5f_line2d_12"/>
+     <g id="gafda5f_text_12">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="451.123258" transform="rotate(-0 116.5 451.123258)">CL12 ESTR</text>
+     </g>
+    </g>
+    <g id="gafda5f_ytick_13">
+     <g id="gafda5f_line2d_13"/>
+     <g id="gafda5f_text_13">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="488.001474" transform="rotate(-0 116.5 488.001474)">CL14 ESTR</text>
+     </g>
+    </g>
+   </g>
+   <g id="gafda5f_patch_3">
+    <path d="M 120 520 
+L 120 4 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="gafda5f_text_14">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="554.3" y="44.094961" transform="rotate(-0 554.3 44.094961)">12</text>
+   </g>
+   <g id="gafda5f_text_15">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="375.133333" y="80.973177" transform="rotate(-0 375.133333 80.973177)">7</text>
+   </g>
+   <g id="gafda5f_text_16">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="375.133333" y="117.851393" transform="rotate(-0 375.133333 117.851393)">7</text>
+   </g>
+   <g id="gafda5f_text_17">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="375.133333" y="154.729609" transform="rotate(-0 375.133333 154.729609)">7</text>
+   </g>
+   <g id="gafda5f_text_18">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="375.133333" y="191.607826" transform="rotate(-0 375.133333 191.607826)">7</text>
+   </g>
+   <g id="gafda5f_text_19">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="375.133333" y="228.486042" transform="rotate(-0 375.133333 228.486042)">7</text>
+   </g>
+   <g id="gafda5f_text_20">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="231.8" y="265.364258" transform="rotate(-0 231.8 265.364258)">3</text>
+   </g>
+   <g id="gafda5f_text_21">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="195.966667" y="302.242474" transform="rotate(-0 195.966667 302.242474)">2</text>
+   </g>
+   <g id="gafda5f_text_22">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="195.966667" y="339.12069" transform="rotate(-0 195.966667 339.12069)">2</text>
+   </g>
+   <g id="gafda5f_text_23">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="124.3" y="375.998906" transform="rotate(-0 124.3 375.998906)">0</text>
+   </g>
+   <g id="gafda5f_text_24">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="124.3" y="412.877122" transform="rotate(-0 124.3 412.877122)">0</text>
+   </g>
+   <g id="gafda5f_text_25">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="124.3" y="449.755338" transform="rotate(-0 124.3 449.755338)">0</text>
+   </g>
+   <g id="gafda5f_text_26">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="124.3" y="486.633555" transform="rotate(-0 124.3 486.633555)">0</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="gafda5f_pa387ccabe9">
+   <rect x="120" y="4" width="516" height="516"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><div class="grafico"><p class="g-titulo">La desviación del año de cada combinación</p><p class="g-subtitulo">Real menos presupuesto de 2025, en millones de euros; positivo es desfavorable.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="508" viewBox="0 0 640 508" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g23e1c9_figure_1">
+  <g id="g23e1c9_patch_1">
+   <path d="M 0 508 
+L 640 508 
+L 640 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g23e1c9_axes_1">
+   <g id="g23e1c9_patch_2">
+    <path d="M 120 504 
+L 636 504 
+L 636 4 
+L 120 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g23e1c9_dato0" class="dato" tabindex="0"><title>CL01 ESTR · desviación: −1,42 M€</title>
+    <path d="M 378 48.444444 
+L 290.96606 48.444444 
+L 290.96606 26.222222 
+L 378 26.222222 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g23e1c9_dato1" class="dato" tabindex="0"><title>CL02 ESTR · desviación: −0,92 M€</title>
+    <path d="M 378 85.481481 
+L 321.569313 85.481481 
+L 321.569313 63.259259 
+L 378 63.259259 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g23e1c9_dato2" class="dato" tabindex="0"><title>CL03 ESTR · desviación: −0,21 M€</title>
+    <path d="M 378 122.518519 
+L 365.296158 122.518519 
+L 365.296158 100.296296 
+L 378 100.296296 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g23e1c9_dato3" class="dato" tabindex="0"><title>CL04 OPER · desviación: −0,84 M€</title>
+    <path d="M 378 159.555556 
+L 326.236513 159.555556 
+L 326.236513 137.333333 
+L 378 137.333333 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g23e1c9_dato4" class="dato" tabindex="0"><title>CL05 ESTR · desviación: 0,00 M€</title>
+    <path d="M 378 196.592593 
+L 378 196.592593 
+L 378 174.37037 
+L 378 174.37037 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g23e1c9_dato5" class="dato" tabindex="0"><title>CL06 ESTR · desviación: 0,00 M€</title>
+    <path d="M 378 233.62963 
+L 378 233.62963 
+L 378 211.407407 
+L 378 211.407407 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g23e1c9_dato6" class="dato" tabindex="0"><title>CL07 OPER · desviación: −0,25 M€</title>
+    <path d="M 378 270.666667 
+L 362.422614 270.666667 
+L 362.422614 248.444444 
+L 378 248.444444 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g23e1c9_dato7" class="dato" tabindex="0"><title>CL08 MANT · desviación: +3,00 M€</title>
+    <path d="M 378 307.703704 
+L 562.285714 307.703704 
+L 562.285714 285.481481 
+L 378 285.481481 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #eb6834"/>
+   </g>
+   <g id="g23e1c9_dato8" class="dato" tabindex="0"><title>CL09 ESTR · desviación: +0,04 M€</title>
+    <path d="M 378 344.740741 
+L 380.266779 344.740741 
+L 380.266779 322.518519 
+L 378 322.518519 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #eb6834"/>
+   </g>
+   <g id="g23e1c9_dato9" class="dato" tabindex="0"><title>CL11 MANT · desviación: +2,24 M€</title>
+    <path d="M 378 381.777778 
+L 515.585276 381.777778 
+L 515.585276 359.555556 
+L 378 359.555556 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #eb6834"/>
+   </g>
+   <g id="g23e1c9_dato10" class="dato" tabindex="0"><title>CL12 ESTR · desviación: 0,00 M€</title>
+    <path d="M 378 418.814815 
+L 378 418.814815 
+L 378 396.592593 
+L 378 396.592593 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g23e1c9_dato11" class="dato" tabindex="0"><title>CL13 ESTR · desviación: +0,25 M€</title>
+    <path d="M 378 455.851852 
+L 393.287254 455.851852 
+L 393.287254 433.62963 
+L 378 433.62963 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #eb6834"/>
+   </g>
+   <g id="g23e1c9_dato12" class="dato" tabindex="0"><title>CL14 ESTR · desviación: 0,00 M€</title>
+    <path d="M 378 492.888889 
+L 378 492.888889 
+L 378 470.666667 
+L 378 470.666667 
+z
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g23e1c9_matplotlib.axis_1">
+    <g id="g23e1c9_ytick_1">
+     <g id="g23e1c9_line2d_1"/>
+     <g id="g23e1c9_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="42.065511" transform="rotate(-0 116.5 42.065511)">CL01 ESTR</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_2">
+     <g id="g23e1c9_line2d_2"/>
+     <g id="g23e1c9_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="79.102548" transform="rotate(-0 116.5 79.102548)">CL02 ESTR</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_3">
+     <g id="g23e1c9_line2d_3"/>
+     <g id="g23e1c9_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="116.139585" transform="rotate(-0 116.5 116.139585)">CL03 ESTR</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_4">
+     <g id="g23e1c9_line2d_4"/>
+     <g id="g23e1c9_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="153.176622" transform="rotate(-0 116.5 153.176622)">CL04 OPER</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_5">
+     <g id="g23e1c9_line2d_5"/>
+     <g id="g23e1c9_text_5">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="190.213659" transform="rotate(-0 116.5 190.213659)">CL05 ESTR</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_6">
+     <g id="g23e1c9_line2d_6"/>
+     <g id="g23e1c9_text_6">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="227.250696" transform="rotate(-0 116.5 227.250696)">CL06 ESTR</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_7">
+     <g id="g23e1c9_line2d_7"/>
+     <g id="g23e1c9_text_7">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="264.287733" transform="rotate(-0 116.5 264.287733)">CL07 OPER</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_8">
+     <g id="g23e1c9_line2d_8"/>
+     <g id="g23e1c9_text_8">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="301.32477" transform="rotate(-0 116.5 301.32477)">CL08 MANT</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_9">
+     <g id="g23e1c9_line2d_9"/>
+     <g id="g23e1c9_text_9">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="338.361807" transform="rotate(-0 116.5 338.361807)">CL09 ESTR</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_10">
+     <g id="g23e1c9_line2d_10"/>
+     <g id="g23e1c9_text_10">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="375.398844" transform="rotate(-0 116.5 375.398844)">CL11 MANT</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_11">
+     <g id="g23e1c9_line2d_11"/>
+     <g id="g23e1c9_text_11">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="412.435881" transform="rotate(-0 116.5 412.435881)">CL12 ESTR</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_12">
+     <g id="g23e1c9_line2d_12"/>
+     <g id="g23e1c9_text_12">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="449.472918" transform="rotate(-0 116.5 449.472918)">CL13 ESTR</text>
+     </g>
+    </g>
+    <g id="g23e1c9_ytick_13">
+     <g id="g23e1c9_line2d_13"/>
+     <g id="g23e1c9_text_13">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="486.509956" transform="rotate(-0 116.5 486.509956)">CL14 ESTR</text>
+     </g>
+    </g>
+   </g>
+   <g id="g23e1c9_line2d_14">
+    <path d="M 378 504 
+L 378 4 
+" clip-path="url(#g23e1c9_pacef38543e)" style="fill: none; stroke: #0b0b0b; stroke-linecap: square"/>
+   </g>
+   <g id="g23e1c9_text_14">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #0b0b0b" x="285.437489" y="40.697591" transform="rotate(-0 285.437489 40.697591)">−1,42 M€</text>
+   </g>
+   <g id="g23e1c9_text_15">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #0b0b0b" x="316.040742" y="77.734628" transform="rotate(-0 316.040742 77.734628)">−0,92 M€</text>
+   </g>
+   <g id="g23e1c9_text_16">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #0b0b0b" x="359.767587" y="114.771665" transform="rotate(-0 359.767587 114.771665)">−0,21 M€</text>
+   </g>
+   <g id="g23e1c9_text_17">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #0b0b0b" x="320.707941" y="151.808702" transform="rotate(-0 320.707941 151.808702)">−0,84 M€</text>
+   </g>
+   <g id="g23e1c9_text_18">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="383.528571" y="188.845739" transform="rotate(-0 383.528571 188.845739)">0,00 M€</text>
+   </g>
+   <g id="g23e1c9_text_19">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="383.528571" y="225.882776" transform="rotate(-0 383.528571 225.882776)">0,00 M€</text>
+   </g>
+   <g id="g23e1c9_text_20">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #0b0b0b" x="356.894042" y="262.919813" transform="rotate(-0 356.894042 262.919813)">−0,25 M€</text>
+   </g>
+   <g id="g23e1c9_text_21">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="567.814286" y="299.95685" transform="rotate(-0 567.814286 299.95685)">+3,00 M€</text>
+   </g>
+   <g id="g23e1c9_text_22">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="385.79535" y="336.993887" transform="rotate(-0 385.79535 336.993887)">+0,04 M€</text>
+   </g>
+   <g id="g23e1c9_text_23">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="521.113847" y="374.030924" transform="rotate(-0 521.113847 374.030924)">+2,24 M€</text>
+   </g>
+   <g id="g23e1c9_text_24">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="383.528571" y="411.067962" transform="rotate(-0 383.528571 411.067962)">0,00 M€</text>
+   </g>
+   <g id="g23e1c9_text_25">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="398.815825" y="448.104999" transform="rotate(-0 398.815825 448.104999)">+0,25 M€</text>
+   </g>
+   <g id="g23e1c9_text_26">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="383.528571" y="485.142036" transform="rotate(-0 383.528571 485.142036)">0,00 M€</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g23e1c9_pacef38543e">
+   <rect x="120" y="4" width="516" height="500"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><table><thead><tr><th>Clase</th><th>Centro</th><th>Nombre</th><th class="num">Meses D</th><th class="num">Meses F</th><th class="num">Meses sin</th><th class="num">Real</th><th class="num">Presupuesto</th><th class="num">Desviación</th><th class="num">Desviación (%)</th></tr></thead><tbody><tr><td>CL01</td><td>ESTR</td><td>Prestación a Enresa</td><td class="num">7</td><td class="num">5</td><td class="num">0</td><td class="num">71.690.635,99 €</td><td class="num">73.107.619,20 €</td><td class="num">−1.416.983,21 €</td><td class="num">−1,94 %</td></tr><tr><td>CL02</td><td>ESTR</td><td>Ecotasa</td><td class="num">7</td><td class="num">5</td><td class="num">0</td><td class="num">46.482.462,60 €</td><td class="num">47.401.200,00 €</td><td class="num">−918.737,40 €</td><td class="num">−1,94 %</td></tr><tr><td>CL03</td><td>ESTR</td><td>Impuesto sobre el valor de la producción</td><td class="num">7</td><td class="num">5</td><td class="num">0</td><td class="num">27.901.750,10 €</td><td class="num">28.108.578,96 €</td><td class="num">−206.828,86 €</td><td class="num">−0,74 %</td></tr><tr><td>CL04</td><td>OPER</td><td>Combustible consumido</td><td class="num">7</td><td class="num">5</td><td class="num">0</td><td class="num">42.638.048,40 €</td><td class="num">43.480.800,00 €</td><td class="num">−842.751,60 €</td><td class="num">−1,94 %</td></tr><tr><td>CL05</td><td>ESTR</td><td>Impuesto sobre el combustible gastado</td><td class="num">0</td><td class="num">0</td><td class="num">12</td><td class="num">39.005.052,60 €</td><td class="num">39.005.052,60 €</td><td class="num">0,00 €</td><td class="num">0,00 %</td></tr><tr><td>CL06</td><td>ESTR</td><td>Tasa del CSN</td><td class="num">0</td><td class="num">0</td><td class="num">12</td><td class="num">5.247.211,78 €</td><td class="num">5.247.211,78 €</td><td class="num">0,00 €</td><td class="num">0,00 %</td></tr><tr><td>CL07</td><td>OPER</td><td>Personal</td><td class="num">3</td><td class="num">9</td><td class="num">0</td><td class="num">44.746.387,50 €</td><td class="num">45.000.000,00 €</td><td class="num">−253.612,50 €</td><td class="num">−0,56 %</td></tr><tr><td>CL08</td><td>MANT</td><td>Mantenimiento ordinario</td><td class="num">12</td><td class="num">0</td><td class="num">0</td><td class="num">38.000.321,06 €</td><td class="num">35.000.000,00 €</td><td class="num">+3.000.321,06 €</td><td class="num">+8,57 %</td></tr><tr><td>CL09</td><td>ESTR</td><td>Servicios y seguros</td><td class="num">7</td><td class="num">5</td><td class="num">0</td><td class="num">30.036.905,00 €</td><td class="num">30.000.000,00 €</td><td class="num">+36.905,00 €</td><td class="num">+0,12 %</td></tr><tr><td>CL11</td><td>MANT</td><td>Mantenimiento en parada</td><td class="num">2</td><td class="num">0</td><td class="num">10</td><td class="num">11.865.000,00 €</td><td class="num">9.625.000,00 €</td><td class="num">+2.240.000,00 €</td><td class="num">+23,27 %</td></tr><tr><td>CL12</td><td>ESTR</td><td>Amortización de la instalación y las inversiones</td><td class="num">0</td><td class="num">0</td><td class="num">12</td><td class="num">92.500.000,00 €</td><td class="num">92.500.000,00 €</td><td class="num">0,00 €</td><td class="num">0,00 %</td></tr><tr><td>CL13</td><td>ESTR</td><td>Amortización de la revisión</td><td class="num">2</td><td class="num">0</td><td class="num">10</td><td class="num">6.047.222,22 €</td><td class="num">5.798.333,32 €</td><td class="num">+248.888,90 €</td><td class="num">+4,29 %</td></tr><tr><td>CL14</td><td>ESTR</td><td>Baja de la revisión anterior</td><td class="num">0</td><td class="num">0</td><td class="num">12</td><td class="num">1.182.222,24 €</td><td class="num">1.182.222,24 €</td><td class="num">0,00 €</td><td class="num">0,00 %</td></tr></tbody></table><p class="fuente">Fuente: la tabla de 156 filas. D, desfavorable; F, favorable; el porcentaje, sobre el presupuesto del año de la combinación.</p><p>Las 4 partidas variables quedan por debajo de su presupuesto en el año. Como se produjeron menos MWh de los presupuestados, es lo que esperan sus tarifas (reglas de negocio R3): el presupuesto flexible lo separa en el paso siguiente.</p><h2 id="s5">Variables categóricas</h2><p>Los tres atributos de la clase se cuentan por clase, no por fila: cada clase sale doce veces.</p><div class="fila-bloque"><div class="fila"><div class="grafico"><p class="g-titulo">grupo: domina «fijo»</p><p class="g-subtitulo">Clases de coste por valor, en % de las 13 clases.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="144" viewBox="0 0 500 144" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="gaf812b_figure_1">
+  <g id="gaf812b_patch_1">
+   <path d="M 0 144 
+L 500 144 
+L 500 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="gaf812b_axes_1">
+   <g id="gaf812b_patch_2">
+    <path d="M 120 140 
+L 496 140 
+L 496 4 
+L 120 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="gaf812b_dato0" class="dato" tabindex="0"><title>fijo · clases: 46,2 %</title>
+    <path d="M 120 42.909091 
+L 433.333333 42.909091 
+L 433.333333 10.181818 
+L 120 10.181818 
+z
+" clip-path="url(#gaf812b_p0f85a11eb0)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gaf812b_dato1" class="dato" tabindex="0"><title>variable · clases: 30,8 %</title>
+    <path d="M 120 88.363636 
+L 328.888889 88.363636 
+L 328.888889 55.636364 
+L 120 55.636364 
+z
+" clip-path="url(#gaf812b_p0f85a11eb0)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gaf812b_dato2" class="dato" tabindex="0"><title>escalonado · clases: 23,1 %</title>
+    <path d="M 120 133.818182 
+L 276.666667 133.818182 
+L 276.666667 101.090909 
+L 120 101.090909 
+z
+" clip-path="url(#gaf812b_p0f85a11eb0)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gaf812b_matplotlib.axis_1">
+    <g id="gaf812b_ytick_1">
+     <g id="gaf812b_line2d_1"/>
+     <g id="gaf812b_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="31.426548" transform="rotate(-0 116.5 31.426548)">fijo</text>
+     </g>
+    </g>
+    <g id="gaf812b_ytick_2">
+     <g id="gaf812b_line2d_2"/>
+     <g id="gaf812b_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="76.812031" transform="rotate(-0 116.5 76.812031)">variable</text>
+     </g>
+    </g>
+    <g id="gaf812b_ytick_3">
+     <g id="gaf812b_line2d_3"/>
+     <g id="gaf812b_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="122.266577" transform="rotate(-0 116.5 122.266577)">escalonado</text>
+     </g>
+    </g>
+   </g>
+   <g id="gaf812b_patch_3">
+    <path d="M 120 140 
+L 120 4 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="gaf812b_text_4">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="436.466667" y="29.909712" transform="rotate(-0 436.466667 29.909712)">46,2 %</text>
+   </g>
+   <g id="gaf812b_text_5">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="332.022222" y="75.364258" transform="rotate(-0 332.022222 75.364258)">30,8 %</text>
+   </g>
+   <g id="gaf812b_text_6">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="279.8" y="120.818803" transform="rotate(-0 279.8 120.818803)">23,1 %</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="gaf812b_p0f85a11eb0">
+   <rect x="120" y="4" width="376" height="136"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><div class="grafico"><p class="g-titulo">tributo: domina «no»</p><p class="g-subtitulo">Clases de coste por valor, en % de las 13 clases.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="106" viewBox="0 0 500 106" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g49beb4_figure_1">
+  <g id="g49beb4_patch_1">
+   <path d="M 0 106 
+L 500 106 
+L 500 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g49beb4_axes_1">
+   <g id="g49beb4_patch_2">
+    <path d="M 120 102 
+L 496 102 
+L 496 4 
+L 120 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g49beb4_dato0" class="dato" tabindex="0"><title>no · clases: 61,5 %</title>
+    <path d="M 120 45.748414 
+L 433.333333 45.748414 
+L 433.333333 8.454545 
+L 120 8.454545 
+z
+" clip-path="url(#g49beb4_pc39e7b51ac)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g49beb4_dato1" class="dato" tabindex="0"><title>si · clases: 38,5 %</title>
+    <path d="M 120 97.545455 
+L 315.833333 97.545455 
+L 315.833333 60.251586 
+L 120 60.251586 
+z
+" clip-path="url(#g49beb4_pc39e7b51ac)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g49beb4_matplotlib.axis_1">
+    <g id="g49beb4_ytick_1">
+     <g id="g49beb4_line2d_1"/>
+     <g id="g49beb4_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="31.833658" transform="rotate(-0 116.5 31.833658)">no</text>
+     </g>
+    </g>
+    <g id="g49beb4_ytick_2">
+     <g id="g49beb4_line2d_2"/>
+     <g id="g49beb4_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="83.649614" transform="rotate(-0 116.5 83.649614)">si</text>
+     </g>
+    </g>
+   </g>
+   <g id="g49beb4_patch_3">
+    <path d="M 120 102 
+L 120 4 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g49beb4_text_3">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="436.466667" y="30.465738" transform="rotate(-0 436.466667 30.465738)">61,5 %</text>
+   </g>
+   <g id="g49beb4_text_4">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="318.966667" y="82.262778" transform="rotate(-0 318.966667 82.262778)">38,5 %</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g49beb4_pc39e7b51ac">
+   <rect x="120" y="4" width="376" height="98"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><div class="grafico"><p class="g-titulo">componente_mwh: domina «tributos»</p><p class="g-subtitulo">Clases de coste por valor, en % de las 13 clases.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="182" viewBox="0 0 500 182" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g422e51_figure_1">
+  <g id="g422e51_patch_1">
+   <path d="M 0 182 
+L 500 182 
+L 500 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g422e51_axes_1">
+   <g id="g422e51_patch_2">
+    <path d="M 157.5 178 
+L 496 178 
+L 496 4 
+L 157.5 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g422e51_dato0" class="dato" tabindex="0"><title>tributos · clases: 38,5 %</title>
+    <path d="M 157.5 42.524927 
+L 439.583333 42.524927 
+L 439.583333 11.909091 
+L 157.5 11.909091 
+z
+" clip-path="url(#g422e51_p05a1a432f8)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g422e51_dato1" class="dato" tabindex="0"><title>operacion_mantenimiento · clases: 30,8 %</title>
+    <path d="M 157.5 85.046921 
+L 383.166667 85.046921 
+L 383.166667 54.431085 
+L 157.5 54.431085 
+z
+" clip-path="url(#g422e51_p05a1a432f8)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g422e51_dato2" class="dato" tabindex="0"><title>amortizacion · clases: 23,1 %</title>
+    <path d="M 157.5 127.568915 
+L 326.75 127.568915 
+L 326.75 96.953079 
+L 157.5 96.953079 
+z
+" clip-path="url(#g422e51_p05a1a432f8)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g422e51_dato3" class="dato" tabindex="0"><title>combustible · clases: 7,7 %</title>
+    <path d="M 157.5 170.090909 
+L 213.916667 170.090909 
+L 213.916667 139.475073 
+L 157.5 139.475073 
+z
+" clip-path="url(#g422e51_p05a1a432f8)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g422e51_matplotlib.axis_1">
+    <g id="g422e51_ytick_1">
+     <g id="g422e51_line2d_1"/>
+     <g id="g422e51_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="154" y="32.02904" transform="rotate(-0 154 32.02904)">tributos</text>
+     </g>
+    </g>
+    <g id="g422e51_ytick_2">
+     <g id="g422e51_line2d_2"/>
+     <g id="g422e51_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="154" y="74.490097" transform="rotate(-0 154 74.490097)">operacion_mantenimiento</text>
+     </g>
+    </g>
+    <g id="g422e51_ytick_3">
+     <g id="g422e51_line2d_3"/>
+     <g id="g422e51_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="154" y="117.012091" transform="rotate(-0 154 117.012091)">amortizacion</text>
+     </g>
+    </g>
+    <g id="g422e51_ytick_4">
+     <g id="g422e51_line2d_4"/>
+     <g id="g422e51_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="154" y="159.595022" transform="rotate(-0 154 159.595022)">combustible</text>
+     </g>
+    </g>
+   </g>
+   <g id="g422e51_patch_3">
+    <path d="M 157.5 178 
+L 157.5 4 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g422e51_text_5">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="442.404167" y="30.581267" transform="rotate(-0 442.404167 30.581267)">38,5 %</text>
+   </g>
+   <g id="g422e51_text_6">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="385.9875" y="73.103261" transform="rotate(-0 385.9875 73.103261)">30,8 %</text>
+   </g>
+   <g id="g422e51_text_7">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="329.570833" y="115.625255" transform="rotate(-0 329.570833 115.625255)">23,1 %</text>
+   </g>
+   <g id="g422e51_text_8">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="216.7375" y="158.147249" transform="rotate(-0 216.7375 158.147249)">7,7 %</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g422e51_p05a1a432f8">
+   <rect x="157.5" y="4" width="338.5" height="174"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div></div></div><h3>El reparto del real</h3><p>Todos los porcentajes de este apartado son sobre el real de 2025, 457.343.219,49 €.</p><div class="fila-bloque"><div class="fila"><div class="grafico"><p class="g-titulo">El grupo fijo reúne el 47,4 %</p><p class="g-subtitulo">Parte del real de 2025 por grupo de clase, en %.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="144" viewBox="0 0 500 144" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="gbdef07_figure_1">
+  <g id="gbdef07_patch_1">
+   <path d="M 0 144 
+L 500 144 
+L 500 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="gbdef07_axes_1">
+   <g id="gbdef07_patch_2">
+    <path d="M 120 140 
+L 496 140 
+L 496 4 
+L 120 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="gbdef07_dato0" class="dato" tabindex="0"><title>fijo · parte del real: 47,4 %</title>
+    <path d="M 120 42.909091 
+L 433.333333 42.909091 
+L 433.333333 10.181818 
+L 120 10.181818 
+z
+" clip-path="url(#gbdef07_p0f85a11eb0)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gbdef07_dato1" class="dato" tabindex="0"><title>variable · parte del real: 41,3 %</title>
+    <path d="M 120 88.363636 
+L 393.01955 88.363636 
+L 393.01955 55.636364 
+L 120 55.636364 
+z
+" clip-path="url(#gbdef07_p0f85a11eb0)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gbdef07_dato2" class="dato" tabindex="0"><title>escalonado · parte del real: 11,4 %</title>
+    <path d="M 120 133.818182 
+L 195.306399 133.818182 
+L 195.306399 101.090909 
+L 120 101.090909 
+z
+" clip-path="url(#gbdef07_p0f85a11eb0)" style="fill: #2a78d6"/>
+   </g>
+   <g id="gbdef07_matplotlib.axis_1">
+    <g id="gbdef07_ytick_1">
+     <g id="gbdef07_line2d_1"/>
+     <g id="gbdef07_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="31.426548" transform="rotate(-0 116.5 31.426548)">fijo</text>
+     </g>
+    </g>
+    <g id="gbdef07_ytick_2">
+     <g id="gbdef07_line2d_2"/>
+     <g id="gbdef07_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="76.812031" transform="rotate(-0 116.5 76.812031)">variable</text>
+     </g>
+    </g>
+    <g id="gbdef07_ytick_3">
+     <g id="gbdef07_line2d_3"/>
+     <g id="gbdef07_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="116.5" y="122.266577" transform="rotate(-0 116.5 122.266577)">escalonado</text>
+     </g>
+    </g>
+   </g>
+   <g id="gbdef07_patch_3">
+    <path d="M 120 140 
+L 120 4 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="gbdef07_text_4">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="436.466667" y="29.909712" transform="rotate(-0 436.466667 29.909712)">47,4 %</text>
+   </g>
+   <g id="gbdef07_text_5">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="396.152883" y="75.364258" transform="rotate(-0 396.152883 75.364258)">41,3 %</text>
+   </g>
+   <g id="gbdef07_text_6">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="198.439732" y="120.818803" transform="rotate(-0 198.439732 120.818803)">11,4 %</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="gbdef07_p0f85a11eb0">
+   <rect x="120" y="4" width="376" height="136"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><div class="grafico"><p class="g-titulo">Estructura y servicios reúne el 70,0 %</p><p class="g-subtitulo">Parte del real de 2025 por centro de coste, en %.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="144" viewBox="0 0 500 144" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g04b0a0_figure_1">
+  <g id="g04b0a0_patch_1">
+   <path d="M 0 144 
+L 500 144 
+L 500 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g04b0a0_axes_1">
+   <g id="g04b0a0_patch_2">
+    <path d="M 129.5 140 
+L 496 140 
+L 496 4 
+L 129.5 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g04b0a0_dato0" class="dato" tabindex="0"><title>Estructura y servicios · parte del real: 70,0 %</title>
+    <path d="M 129.5 42.909091 
+L 434.916667 42.909091 
+L 434.916667 10.181818 
+L 129.5 10.181818 
+z
+" clip-path="url(#g04b0a0_pd00c31589f)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g04b0a0_dato1" class="dato" tabindex="0"><title>Operación · parte del real: 19,1 %</title>
+    <path d="M 129.5 88.363636 
+L 212.87772 88.363636 
+L 212.87772 55.636364 
+L 129.5 55.636364 
+z
+" clip-path="url(#g04b0a0_pd00c31589f)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g04b0a0_dato2" class="dato" tabindex="0"><title>Mantenimiento · parte del real: 10,9 %</title>
+    <path d="M 129.5 133.818182 
+L 177.078917 133.818182 
+L 177.078917 101.090909 
+L 129.5 101.090909 
+z
+" clip-path="url(#g04b0a0_pd00c31589f)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g04b0a0_matplotlib.axis_1">
+    <g id="g04b0a0_ytick_1">
+     <g id="g04b0a0_line2d_1"/>
+     <g id="g04b0a0_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="126" y="31.296548" transform="rotate(-0 126 31.296548)">Estructura y servicios</text>
+     </g>
+    </g>
+    <g id="g04b0a0_ytick_2">
+     <g id="g04b0a0_line2d_2"/>
+     <g id="g04b0a0_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="126" y="76.906484" transform="rotate(-0 126 76.906484)">Operación</text>
+     </g>
+    </g>
+    <g id="g04b0a0_ytick_3">
+     <g id="g04b0a0_line2d_3"/>
+     <g id="g04b0a0_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="126" y="122.205639" transform="rotate(-0 126 122.205639)">Mantenimiento</text>
+     </g>
+    </g>
+   </g>
+   <g id="g04b0a0_patch_3">
+    <path d="M 129.5 140 
+L 129.5 4 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g04b0a0_text_4">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="437.970833" y="29.909712" transform="rotate(-0 437.970833 29.909712)">70,0 %</text>
+   </g>
+   <g id="g04b0a0_text_5">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="215.931887" y="75.364258" transform="rotate(-0 215.931887 75.364258)">19,1 %</text>
+   </g>
+   <g id="g04b0a0_text_6">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="180.133083" y="120.818803" transform="rotate(-0 180.133083 120.818803)">10,9 %</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g04b0a0_pd00c31589f">
+   <rect x="129.5" y="4" width="366.5" height="136"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div></div></div><div class="grafico"><p class="g-titulo">CL12 es la clase con más real, el 20,2 %</p><p class="g-subtitulo">Parte del real de 2025 por clase de coste, en %.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="524" viewBox="0 0 640 524" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g39efba_figure_1">
+  <g id="g39efba_patch_1">
+   <path d="M 0 524 
+L 640 524 
+L 640 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g39efba_axes_1">
+   <g id="g39efba_patch_2">
+    <path d="M 213.5 520 
+L 636 520 
+L 636 4 
+L 213.5 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g39efba_dato0" class="dato" tabindex="0"><title>CL12 Amortización de la instalaci · parte del real: 20,2 %</title>
+    <path d="M 213.5 54.006861 
+L 565.583333 54.006861 
+L 565.583333 27.454545 
+L 213.5 27.454545 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato1" class="dato" tabindex="0"><title>CL01 Prestación a Enresa · parte del real: 15,7 %</title>
+    <path d="M 213.5 90.885077 
+L 486.37652 90.885077 
+L 486.37652 64.332762 
+L 213.5 64.332762 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato2" class="dato" tabindex="0"><title>CL02 Ecotasa · parte del real: 10,2 %</title>
+    <path d="M 213.5 127.763293 
+L 390.426491 127.763293 
+L 390.426491 101.210978 
+L 213.5 101.210978 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato3" class="dato" tabindex="0"><title>CL07 Personal · parte del real: 9,8 %</title>
+    <path d="M 213.5 164.641509 
+L 383.818457 164.641509 
+L 383.818457 138.089194 
+L 213.5 138.089194 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato4" class="dato" tabindex="0"><title>CL04 Combustible consumido · parte del real: 9,3 %</title>
+    <path d="M 213.5 201.519726 
+L 375.793473 201.519726 
+L 375.793473 174.96741 
+L 213.5 174.96741 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato5" class="dato" tabindex="0"><title>CL05 Impuesto sobre el combustibl · parte del real: 8,5 %</title>
+    <path d="M 213.5 238.397942 
+L 361.965178 238.397942 
+L 361.965178 211.845626 
+L 213.5 211.845626 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato6" class="dato" tabindex="0"><title>CL08 Mantenimiento ordinario · parte del real: 8,3 %</title>
+    <path d="M 213.5 275.276158 
+L 358.140862 275.276158 
+L 358.140862 248.723842 
+L 213.5 248.723842 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato7" class="dato" tabindex="0"><title>CL09 Servicios y seguros · parte del real: 6,6 %</title>
+    <path d="M 213.5 312.154374 
+L 327.829661 312.154374 
+L 327.829661 285.602058 
+L 213.5 285.602058 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato8" class="dato" tabindex="0"><title>CL03 Impuesto sobre el valor de l · parte del real: 6,1 %</title>
+    <path d="M 213.5 349.03259 
+L 319.702607 349.03259 
+L 319.702607 322.480274 
+L 213.5 322.480274 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato9" class="dato" tabindex="0"><title>CL11 Mantenimiento en parada · parte del real: 2,6 %</title>
+    <path d="M 213.5 385.910806 
+L 258.661824 385.910806 
+L 258.661824 359.358491 
+L 213.5 359.358491 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato10" class="dato" tabindex="0"><title>CL13 Amortización de la revisión · parte del real: 1,3 %</title>
+    <path d="M 213.5 422.789022 
+L 236.51758 422.789022 
+L 236.51758 396.236707 
+L 213.5 396.236707 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato11" class="dato" tabindex="0"><title>CL06 Tasa del CSN · parte del real: 1,1 %</title>
+    <path d="M 213.5 459.667238 
+L 233.472495 459.667238 
+L 233.472495 433.114923 
+L 213.5 433.114923 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_dato12" class="dato" tabindex="0"><title>CL14 Baja de la revisión anterior · parte del real: 0,3 %</title>
+    <path d="M 213.5 496.545455 
+L 217.9999 496.545455 
+L 217.9999 469.993139 
+L 213.5 469.993139 
+z
+" clip-path="url(#g39efba_p645cac6ece)" style="fill: #2a78d6"/>
+   </g>
+   <g id="g39efba_matplotlib.axis_1">
+    <g id="g39efba_ytick_1">
+     <g id="g39efba_line2d_1"/>
+     <g id="g39efba_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="45.637188" transform="rotate(-0 210 45.637188)">CL12 Amortización de la instalaci</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_2">
+     <g id="g39efba_line2d_2"/>
+     <g id="g39efba_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="82.515404" transform="rotate(-0 210 82.515404)">CL01 Prestación a Enresa</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_3">
+     <g id="g39efba_line2d_3"/>
+     <g id="g39efba_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="119.219313" transform="rotate(-0 210 119.219313)">CL02 Ecotasa</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_4">
+     <g id="g39efba_line2d_4"/>
+     <g id="g39efba_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="156.177383" transform="rotate(-0 210 156.177383)">CL07 Personal</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_5">
+     <g id="g39efba_line2d_5"/>
+     <g id="g39efba_text_5">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="193.055599" transform="rotate(-0 210 193.055599)">CL04 Combustible consumido</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_6">
+     <g id="g39efba_line2d_6"/>
+     <g id="g39efba_text_6">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="229.933815" transform="rotate(-0 210 229.933815)">CL05 Impuesto sobre el combustibl</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_7">
+     <g id="g39efba_line2d_7"/>
+     <g id="g39efba_text_7">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="266.812031" transform="rotate(-0 210 266.812031)">CL08 Mantenimiento ordinario</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_8">
+     <g id="g39efba_line2d_8"/>
+     <g id="g39efba_text_8">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="303.62931" transform="rotate(-0 210 303.62931)">CL09 Servicios y seguros</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_9">
+     <g id="g39efba_line2d_9"/>
+     <g id="g39efba_text_9">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="340.568463" transform="rotate(-0 210 340.568463)">CL03 Impuesto sobre el valor de l</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_10">
+     <g id="g39efba_line2d_10"/>
+     <g id="g39efba_text_10">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="377.44668" transform="rotate(-0 210 377.44668)">CL11 Mantenimiento en parada</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_11">
+     <g id="g39efba_line2d_11"/>
+     <g id="g39efba_text_11">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="414.419349" transform="rotate(-0 210 414.419349)">CL13 Amortización de la revisión</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_12">
+     <g id="g39efba_line2d_12"/>
+     <g id="g39efba_text_12">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="451.203112" transform="rotate(-0 210 451.203112)">CL06 Tasa del CSN</text>
+     </g>
+    </g>
+    <g id="g39efba_ytick_13">
+     <g id="g39efba_line2d_13"/>
+     <g id="g39efba_text_13">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="210" y="488.175781" transform="rotate(-0 210 488.175781)">CL14 Baja de la revisión anterior</text>
+     </g>
+    </g>
+   </g>
+   <g id="g39efba_patch_3">
+    <path d="M 213.5 520 
+L 213.5 4 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g39efba_text_14">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="569.104167" y="44.094961" transform="rotate(-0 569.104167 44.094961)">20,2 %</text>
+   </g>
+   <g id="g39efba_text_15">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="489.897353" y="80.973177" transform="rotate(-0 489.897353 80.973177)">15,7 %</text>
+   </g>
+   <g id="g39efba_text_16">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="393.947324" y="117.851393" transform="rotate(-0 393.947324 117.851393)">10,2 %</text>
+   </g>
+   <g id="g39efba_text_17">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="387.33929" y="154.729609" transform="rotate(-0 387.33929 154.729609)">9,8 %</text>
+   </g>
+   <g id="g39efba_text_18">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="379.314306" y="191.607826" transform="rotate(-0 379.314306 191.607826)">9,3 %</text>
+   </g>
+   <g id="g39efba_text_19">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="365.486011" y="228.486042" transform="rotate(-0 365.486011 228.486042)">8,5 %</text>
+   </g>
+   <g id="g39efba_text_20">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="361.661695" y="265.364258" transform="rotate(-0 361.661695 265.364258)">8,3 %</text>
+   </g>
+   <g id="g39efba_text_21">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="331.350494" y="302.242474" transform="rotate(-0 331.350494 302.242474)">6,6 %</text>
+   </g>
+   <g id="g39efba_text_22">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="323.223441" y="339.12069" transform="rotate(-0 323.223441 339.12069)">6,1 %</text>
+   </g>
+   <g id="g39efba_text_23">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="262.182658" y="375.998906" transform="rotate(-0 262.182658 375.998906)">2,6 %</text>
+   </g>
+   <g id="g39efba_text_24">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="240.038413" y="412.877122" transform="rotate(-0 240.038413 412.877122)">1,3 %</text>
+   </g>
+   <g id="g39efba_text_25">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="236.993329" y="449.755338" transform="rotate(-0 236.993329 449.755338)">1,1 %</text>
+   </g>
+   <g id="g39efba_text_26">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="221.520733" y="486.633555" transform="rotate(-0 221.520733 486.633555)">0,3 %</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g39efba_p645cac6ece">
+   <rect x="213.5" y="4" width="422.5" height="516"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><div class="grafico"><p class="g-titulo">7 de 13 combinaciones suman el 80 % del real</p><p class="g-subtitulo">Parte acumulada del real de 2025, con las combinaciones de clase y centro de mayor a menor.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="360" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="gb39e31_figure_1">
+  <g id="gb39e31_patch_1">
+   <path d="M 0 360 
+L 640 360 
+L 640 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="gb39e31_axes_1">
+   <g id="gb39e31_patch_2">
+    <path d="M 48 323.299805 
+L 618 323.299805 
+L 618 22.746902 
+L 48 22.746902 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="gb39e31_matplotlib.axis_1">
+    <g id="gb39e31_xtick_1">
+     <g id="gb39e31_line2d_1">
+      <path d="M 48 323.299805 
+L 48 22.746902 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb39e31_line2d_2"/>
+     <g id="gb39e31_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="48" y="336.26416" transform="rotate(-0 48 336.26416)">0 %</text>
+     </g>
+    </g>
+    <g id="gb39e31_xtick_2">
+     <g id="gb39e31_line2d_3">
+      <path d="M 162 323.299805 
+L 162 22.746902 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb39e31_line2d_4"/>
+     <g id="gb39e31_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="162" y="336.26416" transform="rotate(-0 162 336.26416)">20 %</text>
+     </g>
+    </g>
+    <g id="gb39e31_xtick_3">
+     <g id="gb39e31_line2d_5">
+      <path d="M 276 323.299805 
+L 276 22.746902 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb39e31_line2d_6"/>
+     <g id="gb39e31_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="276" y="336.26416" transform="rotate(-0 276 336.26416)">40 %</text>
+     </g>
+    </g>
+    <g id="gb39e31_xtick_4">
+     <g id="gb39e31_line2d_7">
+      <path d="M 390 323.299805 
+L 390 22.746902 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb39e31_line2d_8"/>
+     <g id="gb39e31_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="390" y="336.26416" transform="rotate(-0 390 336.26416)">60 %</text>
+     </g>
+    </g>
+    <g id="gb39e31_xtick_5">
+     <g id="gb39e31_line2d_9">
+      <path d="M 504 323.299805 
+L 504 22.746902 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb39e31_line2d_10"/>
+     <g id="gb39e31_text_5">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="504" y="336.26416" transform="rotate(-0 504 336.26416)">80 %</text>
+     </g>
+    </g>
+    <g id="gb39e31_xtick_6">
+     <g id="gb39e31_line2d_11">
+      <path d="M 618 323.299805 
+L 618 22.746902 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb39e31_line2d_12"/>
+     <g id="gb39e31_text_6">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="618" y="336.26416" transform="rotate(-0 618 336.26416)">100 %</text>
+     </g>
+    </g>
+    <g id="gb39e31_text_7">
+     <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="333" y="352.624063" transform="rotate(-0 333 352.624063)">% de las combinaciones, de mayor a menor</text>
+    </g>
+   </g>
+   <g id="gb39e31_matplotlib.axis_2">
+    <g id="gb39e31_ytick_1">
+     <g id="gb39e31_line2d_13">
+      <path d="M 48 266.051633 
+L 618 266.051633 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb39e31_line2d_14"/>
+     <g id="gb39e31_text_8">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="270.78381" transform="rotate(-0 44.5 270.78381)">20 %</text>
+     </g>
+    </g>
+    <g id="gb39e31_ytick_2">
+     <g id="gb39e31_line2d_15">
+      <path d="M 48 208.803461 
+L 618 208.803461 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb39e31_line2d_16"/>
+     <g id="gb39e31_text_9">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="213.535638" transform="rotate(-0 44.5 213.535638)">40 %</text>
+     </g>
+    </g>
+    <g id="gb39e31_ytick_3">
+     <g id="gb39e31_line2d_17">
+      <path d="M 48 151.555289 
+L 618 151.555289 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb39e31_line2d_18"/>
+     <g id="gb39e31_text_10">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="156.287466" transform="rotate(-0 44.5 156.287466)">60 %</text>
+     </g>
+    </g>
+    <g id="gb39e31_ytick_4">
+     <g id="gb39e31_line2d_19">
+      <path d="M 48 94.307117 
+L 618 94.307117 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb39e31_line2d_20"/>
+     <g id="gb39e31_text_11">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="99.039294" transform="rotate(-0 44.5 99.039294)">80 %</text>
+     </g>
+    </g>
+    <g id="gb39e31_ytick_5">
+     <g id="gb39e31_line2d_21">
+      <path d="M 48 37.058945 
+L 618 37.058945 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb39e31_line2d_22"/>
+     <g id="gb39e31_text_12">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="41.791122" transform="rotate(-0 44.5 41.791122)">100 %</text>
+     </g>
+    </g>
+   </g>
+   <g id="gb39e31_line2d_23">
+    <path d="M 48 323.299805 
+L 618 37.058945 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #898781"/>
+   </g>
+   <g id="gb39e31_line2d_24">
+    <path d="M 48 323.299805 
+L 91.846154 265.40613 
+L 135.692308 220.536569 
+L 179.538462 191.444239 
+L 223.384615 163.438479 
+L 267.230769 136.752281 
+L 311.076923 112.339894 
+L 354.923077 88.556346 
+L 398.769231 69.756921 
+L 442.615385 52.293841 
+L 486.461538 44.867804 
+L 530.307692 41.082983 
+L 574.153846 37.798871 
+L 618 37.058945 
+" clip-path="url(#gb39e31_p501335141c)" style="fill: none; stroke: #2a78d6; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="gb39e31_patch_3">
+    <path d="M 48 323.299805 
+L 48 22.746902 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="gb39e31_patch_4">
+    <path d="M 48 323.299805 
+L 618 323.299805 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="gb39e31_text_13">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #52514e" x="447" y="138.280082" transform="rotate(-0 447 138.280082)">reparto igual</text>
+   </g>
+   <g id="gb39e31_dato0" class="dato" tabindex="0"><title>el 20 % de los elementos (3 de 13) reúne el 46,1 % del total</title>
+    <defs>
+     <path id="gb39e31_m5373cf439a" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+"/>
+    </defs>
+    <g clip-path="url(#gb39e31_p501335141c)">
+     <use xlink:href="#gb39e31_m5373cf439a" x="179.538462" y="191.444239" style="fill: #2a78d6"/>
+    </g>
+   </g>
+   <g id="gb39e31_text_14">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="188.088462" y="201.257208" transform="rotate(-0 188.088462 201.257208)">el 20 % reúne el 46,1 %</text>
+   </g>
+   <g id="gb39e31_dato1" class="dato" tabindex="0"><title>el 50 % de los elementos (7 de 13) reúne el 82,0 % del total</title>
+    <g clip-path="url(#gb39e31_p501335141c)">
+     <use xlink:href="#gb39e31_m5373cf439a" x="354.923077" y="88.556346" style="fill: #2a78d6"/>
+    </g>
+   </g>
+   <g id="gb39e31_text_15">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="363.473077" y="98.369314" transform="rotate(-0 363.473077 98.369314)">el 50 % reúne el 82,0 %</text>
+   </g>
+   <g id="gb39e31_text_16">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #52514e" x="48" y="14.000004" transform="rotate(-0 48 14.000004)">% del real</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="gb39e31_p501335141c">
+   <rect x="48" y="22.746902" width="570" height="300.552903"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><table><thead><tr><th>Elemento</th><th>Magnitud</th><th class="num">Elementos</th><th class="num">Suman el 80 %</th><th class="num">% de elementos</th><th>Dibujada</th></tr></thead><tbody><tr><td>combinación de clase y centro</td><td>real de 2025</td><td class="num">13</td><td class="num">7</td><td class="num">53,8 %</td><td>sí</td></tr><tr><td>centro de coste</td><td>real de 2025</td><td class="num">3</td><td class="num">2</td><td class="num">66,7 %</td><td>no: con tres elementos el Pareto no dice nada; va solo en la tabla</td></tr></tbody></table><p class="fuente">Fuente: la tabla de 156 filas.</p><table><thead><tr><th>Clase</th><th>Centro</th><th class="num">Real</th><th class="num">Parte (%)</th><th class="num">Acumulado (%)</th><th>ABC</th></tr></thead><tbody><tr><td>CL12</td><td>ESTR</td><td class="num">92.500.000,00 €</td><td class="num">20,2</td><td class="num">20,2</td><td>A</td></tr><tr><td>CL01</td><td>ESTR</td><td class="num">71.690.635,99 €</td><td class="num">15,7</td><td class="num">35,9</td><td>A</td></tr><tr><td>CL02</td><td>ESTR</td><td class="num">46.482.462,60 €</td><td class="num">10,2</td><td class="num">46,1</td><td>A</td></tr><tr><td>CL07</td><td>OPER</td><td class="num">44.746.387,50 €</td><td class="num">9,8</td><td class="num">55,8</td><td>A</td></tr><tr><td>CL04</td><td>OPER</td><td class="num">42.638.048,40 €</td><td class="num">9,3</td><td class="num">65,2</td><td>A</td></tr><tr><td>CL05</td><td>ESTR</td><td class="num">39.005.052,60 €</td><td class="num">8,5</td><td class="num">73,7</td><td>A</td></tr><tr><td>CL08</td><td>MANT</td><td class="num">38.000.321,06 €</td><td class="num">8,3</td><td class="num">82,0</td><td>A</td></tr><tr><td>CL09</td><td>ESTR</td><td class="num">30.036.905,00 €</td><td class="num">6,6</td><td class="num">88,6</td><td>B</td></tr><tr><td>CL03</td><td>ESTR</td><td class="num">27.901.750,10 €</td><td class="num">6,1</td><td class="num">94,7</td><td>B</td></tr><tr><td>CL11</td><td>MANT</td><td class="num">11.865.000,00 €</td><td class="num">2,6</td><td class="num">97,3</td><td>B</td></tr><tr><td>CL13</td><td>ESTR</td><td class="num">6.047.222,22 €</td><td class="num">1,3</td><td class="num">98,6</td><td>C</td></tr><tr><td>CL06</td><td>ESTR</td><td class="num">5.247.211,78 €</td><td class="num">1,1</td><td class="num">99,7</td><td>C</td></tr><tr><td>CL14</td><td>ESTR</td><td class="num">1.182.222,24 €</td><td class="num">0,3</td><td class="num">100,0</td><td>C</td></tr></tbody></table><p class="fuente">Fuente: la tabla de 156 filas. Porcentajes sobre el real de 2025.</p><p>Clase A: 7 combinaciones con el 82,0 %. Clase B: 3 con el 15,3 %. Clase C: 3 con el 2,7 %. Ninguna combinación tiene real negativo (0). No hay un grupo pequeño que acumule casi todo: los demás análisis no cambian sin la clase A.</p><h2 id="s6">Análisis temporal</h2><p>Los doce meses de 2025 están cerrados y enteros. Septiembre y octubre no son periodos incompletos: son meses con parada y se leen con sus días de parada.</p><div class="grafico"><p class="g-titulo">El real va de 31.026.241 € en octubre a 40.446.096 € en diciembre</p><p class="g-subtitulo">Real y presupuesto de cada mes de 2025, en millones de euros.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="320" viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g2b52fc_figure_1">
+  <g id="g2b52fc_patch_1">
+   <path d="M 0 320 
+L 640 320 
+L 640 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g2b52fc_axes_1">
+   <g id="g2b52fc_patch_2">
+    <path d="M 48 299.5 
+L 603.152449 299.5 
+L 603.152449 4 
+L 48 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g2b52fc_matplotlib.axis_1">
+    <g id="g2b52fc_xtick_1">
+     <g id="g2b52fc_line2d_1"/>
+     <g id="g2b52fc_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="56.811944" y="312.464355" transform="rotate(-0 56.811944 312.464355)">ene</text>
+     </g>
+    </g>
+    <g id="g2b52fc_xtick_2">
+     <g id="g2b52fc_line2d_2"/>
+     <g id="g2b52fc_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="100.871662" y="312.762187" transform="rotate(-0 100.871662 312.762187)">feb</text>
+     </g>
+    </g>
+    <g id="g2b52fc_xtick_3">
+     <g id="g2b52fc_line2d_3"/>
+     <g id="g2b52fc_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="144.93138" y="312.464355" transform="rotate(-0 144.93138 312.464355)">mar</text>
+     </g>
+    </g>
+    <g id="g2b52fc_xtick_4">
+     <g id="g2b52fc_line2d_4"/>
+     <g id="g2b52fc_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="188.991098" y="312.624062" transform="rotate(-0 188.991098 312.624062)">abr</text>
+     </g>
+    </g>
+    <g id="g2b52fc_xtick_5">
+     <g id="g2b52fc_line2d_5"/>
+     <g id="g2b52fc_text_5">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="233.050816" y="312.464355" transform="rotate(-0 233.050816 312.464355)">may</text>
+     </g>
+    </g>
+    <g id="g2b52fc_xtick_6">
+     <g id="g2b52fc_line2d_6"/>
+     <g id="g2b52fc_text_6">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="277.110534" y="312.502187" transform="rotate(-0 277.110534 312.502187)">jun</text>
+     </g>
+    </g>
+    <g id="g2b52fc_xtick_7">
+     <g id="g2b52fc_line2d_7"/>
+     <g id="g2b52fc_text_7">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="321.170252" y="312.624062" transform="rotate(-0 321.170252 312.624062)">jul</text>
+     </g>
+    </g>
+    <g id="g2b52fc_xtick_8">
+     <g id="g2b52fc_line2d_8"/>
+     <g id="g2b52fc_text_8">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="365.229971" y="312.464355" transform="rotate(-0 365.229971 312.464355)">ago</text>
+     </g>
+    </g>
+    <g id="g2b52fc_xtick_9">
+     <g id="g2b52fc_line2d_9"/>
+     <g id="g2b52fc_text_9">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="409.289689" y="312.464355" transform="rotate(-0 409.289689 312.464355)">sep</text>
+     </g>
+    </g>
+    <g id="g2b52fc_xtick_10">
+     <g id="g2b52fc_line2d_10"/>
+     <g id="g2b52fc_text_10">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="453.349407" y="312.464355" transform="rotate(-0 453.349407 312.464355)">oct</text>
+     </g>
+    </g>
+    <g id="g2b52fc_xtick_11">
+     <g id="g2b52fc_line2d_11"/>
+     <g id="g2b52fc_text_11">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="497.409125" y="312.464355" transform="rotate(-0 497.409125 312.464355)">nov</text>
+     </g>
+    </g>
+    <g id="g2b52fc_xtick_12">
+     <g id="g2b52fc_line2d_12"/>
+     <g id="g2b52fc_text_12">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="541.468843" y="312.624062" transform="rotate(-0 541.468843 312.624062)">dic</text>
+     </g>
+    </g>
+   </g>
+   <g id="g2b52fc_matplotlib.axis_2">
+    <g id="g2b52fc_ytick_1">
+     <g id="g2b52fc_line2d_13">
+      <path d="M 48 258.298423 
+L 603.152449 258.298423 
+" clip-path="url(#g2b52fc_pd3d3dcfb31)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="g2b52fc_line2d_14"/>
+     <g id="g2b52fc_text_13">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="263.030601" transform="rotate(-0 44.5 263.030601)">32</text>
+     </g>
+    </g>
+    <g id="g2b52fc_ytick_2">
+     <g id="g2b52fc_line2d_15">
+      <path d="M 48 201.262225 
+L 603.152449 201.262225 
+" clip-path="url(#g2b52fc_pd3d3dcfb31)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="g2b52fc_line2d_16"/>
+     <g id="g2b52fc_text_14">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="205.994403" transform="rotate(-0 44.5 205.994403)">34</text>
+     </g>
+    </g>
+    <g id="g2b52fc_ytick_3">
+     <g id="g2b52fc_line2d_17">
+      <path d="M 48 144.226027 
+L 603.152449 144.226027 
+" clip-path="url(#g2b52fc_pd3d3dcfb31)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="g2b52fc_line2d_18"/>
+     <g id="g2b52fc_text_15">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="148.958205" transform="rotate(-0 44.5 148.958205)">36</text>
+     </g>
+    </g>
+    <g id="g2b52fc_ytick_4">
+     <g id="g2b52fc_line2d_19">
+      <path d="M 48 87.189829 
+L 603.152449 87.189829 
+" clip-path="url(#g2b52fc_pd3d3dcfb31)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="g2b52fc_line2d_20"/>
+     <g id="g2b52fc_text_16">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="91.922007" transform="rotate(-0 44.5 91.922007)">38</text>
+     </g>
+    </g>
+    <g id="g2b52fc_ytick_5">
+     <g id="g2b52fc_line2d_21">
+      <path d="M 48 30.153631 
+L 603.152449 30.153631 
+" clip-path="url(#g2b52fc_pd3d3dcfb31)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="g2b52fc_line2d_22"/>
+     <g id="g2b52fc_text_17">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="34.885809" transform="rotate(-0 44.5 34.885809)">40</text>
+     </g>
+    </g>
+   </g>
+   <g id="g2b52fc_line2d_23">
+    <path d="M 56.811944 23.874699 
+L 100.871662 98.628223 
+L 144.93138 29.629742 
+L 188.991098 71.798462 
+L 233.050816 51.88161 
+L 277.110534 125.80799 
+L 321.170252 32.31447 
+L 365.229971 32.461759 
+L 409.289689 191.185063 
+L 453.349407 286.068182 
+L 497.409125 46.889865 
+L 541.468843 17.431818 
+" clip-path="url(#g2b52fc_pd3d3dcfb31)" style="fill: none; stroke: #2a78d6; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="g2b52fc_dato0" class="dato" tabindex="0"><title>ene · real · M€: 40</title>
+    <defs>
+     <path id="g2b52fc_me6bf60eb94" d="M 0 5 
+C 1.326016 5 2.597899 4.473168 3.535534 3.535534 
+C 4.473168 2.597899 5 1.326016 5 0 
+C 5 -1.326016 4.473168 -2.597899 3.535534 -3.535534 
+C 2.597899 -4.473168 1.326016 -5 0 -5 
+C -1.326016 -5 -2.597899 -4.473168 -3.535534 -3.535534 
+C -4.473168 -2.597899 -5 -1.326016 -5 0 
+C -5 1.326016 -4.473168 2.597899 -3.535534 3.535534 
+C -2.597899 4.473168 -1.326016 5 0 5 
+z
+" style="stroke: #2a78d6; stroke-opacity: 0"/>
+    </defs>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="56.811944" y="23.874699" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato1" class="dato" tabindex="0"><title>feb · real · M€: 38</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="100.871662" y="98.628223" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato2" class="dato" tabindex="0"><title>mar · real · M€: 40</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="144.93138" y="29.629742" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato3" class="dato" tabindex="0"><title>abr · real · M€: 39</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="188.991098" y="71.798462" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato4" class="dato" tabindex="0"><title>may · real · M€: 39</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="233.050816" y="51.88161" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato5" class="dato" tabindex="0"><title>jun · real · M€: 37</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="277.110534" y="125.80799" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato6" class="dato" tabindex="0"><title>jul · real · M€: 40</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="321.170252" y="32.31447" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato7" class="dato" tabindex="0"><title>ago · real · M€: 40</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="365.229971" y="32.461759" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato8" class="dato" tabindex="0"><title>sep · real · M€: 34</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="409.289689" y="191.185063" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato9" class="dato" tabindex="0"><title>oct · real · M€: 31</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="453.349407" y="286.068182" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato10" class="dato" tabindex="0"><title>nov · real · M€: 39</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="497.409125" y="46.889865" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato11" class="dato" tabindex="0"><title>dic · real · M€: 40</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="541.468843" y="17.431818" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_line2d_24">
+    <path d="M 56.811944 42.458154 
+L 100.871662 96.647924 
+L 144.93138 57.389096 
+L 188.991098 81.066063 
+L 233.050816 64.847884 
+L 277.110534 73.847882 
+L 321.170252 49.916942 
+L 365.229971 49.916942 
+L 409.289689 193.167199 
+L 453.349407 236.512674 
+L 497.409125 68.224868 
+L 541.468843 47.795652 
+" clip-path="url(#g2b52fc_pd3d3dcfb31)" style="fill: none; stroke: #eb6834; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="g2b52fc_dato12" class="dato" tabindex="0"><title>ene · presupuesto · M€: 40</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="56.811944" y="42.458154" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato13" class="dato" tabindex="0"><title>feb · presupuesto · M€: 38</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="100.871662" y="96.647924" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato14" class="dato" tabindex="0"><title>mar · presupuesto · M€: 39</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="144.93138" y="57.389096" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato15" class="dato" tabindex="0"><title>abr · presupuesto · M€: 38</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="188.991098" y="81.066063" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato16" class="dato" tabindex="0"><title>may · presupuesto · M€: 39</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="233.050816" y="64.847884" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato17" class="dato" tabindex="0"><title>jun · presupuesto · M€: 38</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="277.110534" y="73.847882" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato18" class="dato" tabindex="0"><title>jul · presupuesto · M€: 39</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="321.170252" y="49.916942" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato19" class="dato" tabindex="0"><title>ago · presupuesto · M€: 39</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="365.229971" y="49.916942" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato20" class="dato" tabindex="0"><title>sep · presupuesto · M€: 34</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="409.289689" y="193.167199" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato21" class="dato" tabindex="0"><title>oct · presupuesto · M€: 33</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="453.349407" y="236.512674" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato22" class="dato" tabindex="0"><title>nov · presupuesto · M€: 39</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="497.409125" y="68.224868" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_dato23" class="dato" tabindex="0"><title>dic · presupuesto · M€: 39</title>
+    <g clip-path="url(#g2b52fc_pd3d3dcfb31)">
+     <use xlink:href="#g2b52fc_me6bf60eb94" x="541.468843" y="47.795652" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g2b52fc_patch_3">
+    <path d="M 48 299.5 
+L 603.152449 299.5 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g2b52fc_text_18">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="544.993621" y="51.03283" transform="rotate(-0 544.993621 51.03283)">presupuesto 39</text>
+   </g>
+   <g id="g2b52fc_text_19">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="544.993621" y="20.87593" transform="rotate(-0 544.993621 20.87593)">real 40</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g2b52fc_pd3d3dcfb31">
+   <rect x="48" y="4" width="555.152449" height="295.5"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><table><thead><tr><th>Mes</th><th class="num">Real</th><th class="num">Presupuesto</th><th class="num">Desviación</th><th>Palabra</th><th class="num">Días de parada</th><th class="num">Media móvil de 3 meses</th></tr></thead><tbody><tr><td>enero</td><td class="num">40.220.173,59 €</td><td class="num">39.568.536,37 €</td><td class="num">+651.637,22 €</td><td>desfavorable</td><td class="num">0</td><td class="num">-</td></tr><tr><td>febrero</td><td class="num">37.598.907,56 €</td><td class="num">37.668.347,65 €</td><td class="num">−69.440,09 €</td><td>favorable</td><td class="num">0</td><td class="num">-</td></tr><tr><td>marzo</td><td class="num">40.018.370,40 €</td><td class="num">39.044.976,13 €</td><td class="num">+973.394,27 €</td><td>desfavorable</td><td class="num">0</td><td class="num">39.279.150,52 €</td></tr><tr><td>abril</td><td class="num">38.539.705,22 €</td><td class="num">38.214.732,61 €</td><td class="num">+324.972,61 €</td><td>desfavorable</td><td class="num">0</td><td class="num">38.718.994,39 €</td></tr><tr><td>mayo</td><td class="num">39.238.098,62 €</td><td class="num">38.783.430,37 €</td><td class="num">+454.668,25 €</td><td>desfavorable</td><td class="num">0</td><td class="num">39.265.391,41 €</td></tr><tr><td>junio</td><td class="num">36.645.836,79 €</td><td class="num">38.467.841,41 €</td><td class="num">−1.822.004,62 €</td><td>favorable</td><td class="num">0</td><td class="num">38.141.213,54 €</td></tr><tr><td>julio</td><td class="num">39.924.229,22 €</td><td class="num">39.306.990,61 €</td><td class="num">+617.238,61 €</td><td>desfavorable</td><td class="num">0</td><td class="num">38.602.721,54 €</td></tr><tr><td>agosto</td><td class="num">39.919.064,45 €</td><td class="num">39.306.990,61 €</td><td class="num">+612.073,84 €</td><td>desfavorable</td><td class="num">0</td><td class="num">38.829.710,15 €</td></tr><tr><td>septiembre</td><td class="num">34.353.360,23 €</td><td class="num">34.283.855,74 €</td><td class="num">+69.504,49 €</td><td>desfavorable</td><td class="num">16</td><td class="num">38.065.551,30 €</td></tr><tr><td>octubre</td><td class="num">31.026.240,89 €</td><td class="num">32.763.927,10 €</td><td class="num">−1.737.686,21 €</td><td>favorable</td><td class="num">26</td><td class="num">35.099.555,19 €</td></tr><tr><td>noviembre</td><td class="num">39.413.136,41 €</td><td class="num">38.665.014,92 €</td><td class="num">+748.121,49 €</td><td>desfavorable</td><td class="num">0</td><td class="num">34.930.912,51 €</td></tr><tr><td>diciembre</td><td class="num">40.446.096,11 €</td><td class="num">39.381.374,58 €</td><td class="num">+1.064.721,53 €</td><td>desfavorable</td><td class="num">0</td><td class="num">36.961.824,47 €</td></tr></tbody></table><p class="fuente">Fuente: la tabla de 156 filas y la operación de 2025.</p><table><thead><tr><th>Trimestre</th><th class="num">Real</th><th class="num">Presupuesto</th><th class="num">Desviación</th><th>Palabra</th></tr></thead><tbody><tr><td>1.º</td><td class="num">117.837.451,55 €</td><td class="num">116.281.860,15 €</td><td class="num">+1.555.591,40 €</td><td>desfavorable</td></tr><tr><td>2.º</td><td class="num">114.423.640,63 €</td><td class="num">115.466.004,39 €</td><td class="num">−1.042.363,76 €</td><td>favorable</td></tr><tr><td>3.º</td><td class="num">114.196.653,90 €</td><td class="num">112.897.836,96 €</td><td class="num">+1.298.816,94 €</td><td>desfavorable</td></tr><tr><td>4.º</td><td class="num">110.885.473,41 €</td><td class="num">110.810.316,60 €</td><td class="num">+75.156,81 €</td><td>desfavorable</td></tr></tbody></table><p class="fuente">Fuente: la tabla de 156 filas.</p><p>La tendencia lineal del real sube −208.889 € al mes, con un R² de 0,07. La exponencial da −0,60 % al mes, con un R² de 0,08. Describen el año; no son una previsión.</p><p>No se calcula: variación contra el mes anterior, porque las reglas de negocio (§2) comparan cada mes con su presupuesto; un mes de parada no se compara con el anterior; variación interanual, porque solo hay un año con presupuesto (2025); hacen falta trece meses; estacionalidad, porque hace falta un mínimo de dos ciclos completos; hay uno; CAGR, porque hacen falta dos años completos o más; hay uno.</p><div class="grafico"><p class="g-titulo">El real de cada mes del personal, el mantenimiento ordinario y los servicios</p><p class="g-subtitulo">Real de cada mes de 2025, en millones de euros.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="320" viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="g34a05e_figure_1">
+  <g id="g34a05e_patch_1">
+   <path d="M 0 320 
+L 640 320 
+L 640 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g34a05e_axes_1">
+   <g id="g34a05e_patch_2">
+    <path d="M 48 299.5 
+L 636 299.5 
+L 636 4 
+L 48 4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g34a05e_matplotlib.axis_1">
+    <g id="g34a05e_xtick_1">
+     <g id="g34a05e_line2d_1"/>
+     <g id="g34a05e_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="57.333333" y="312.464355" transform="rotate(-0 57.333333 312.464355)">ene</text>
+     </g>
+    </g>
+    <g id="g34a05e_xtick_2">
+     <g id="g34a05e_line2d_2"/>
+     <g id="g34a05e_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="104" y="312.762187" transform="rotate(-0 104 312.762187)">feb</text>
+     </g>
+    </g>
+    <g id="g34a05e_xtick_3">
+     <g id="g34a05e_line2d_3"/>
+     <g id="g34a05e_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="150.666667" y="312.464355" transform="rotate(-0 150.666667 312.464355)">mar</text>
+     </g>
+    </g>
+    <g id="g34a05e_xtick_4">
+     <g id="g34a05e_line2d_4"/>
+     <g id="g34a05e_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="197.333333" y="312.624062" transform="rotate(-0 197.333333 312.624062)">abr</text>
+     </g>
+    </g>
+    <g id="g34a05e_xtick_5">
+     <g id="g34a05e_line2d_5"/>
+     <g id="g34a05e_text_5">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="244" y="312.464355" transform="rotate(-0 244 312.464355)">may</text>
+     </g>
+    </g>
+    <g id="g34a05e_xtick_6">
+     <g id="g34a05e_line2d_6"/>
+     <g id="g34a05e_text_6">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="290.666667" y="312.502187" transform="rotate(-0 290.666667 312.502187)">jun</text>
+     </g>
+    </g>
+    <g id="g34a05e_xtick_7">
+     <g id="g34a05e_line2d_7"/>
+     <g id="g34a05e_text_7">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="337.333333" y="312.624062" transform="rotate(-0 337.333333 312.624062)">jul</text>
+     </g>
+    </g>
+    <g id="g34a05e_xtick_8">
+     <g id="g34a05e_line2d_8"/>
+     <g id="g34a05e_text_8">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="384" y="312.464355" transform="rotate(-0 384 312.464355)">ago</text>
+     </g>
+    </g>
+    <g id="g34a05e_xtick_9">
+     <g id="g34a05e_line2d_9"/>
+     <g id="g34a05e_text_9">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="430.666667" y="312.464355" transform="rotate(-0 430.666667 312.464355)">sep</text>
+     </g>
+    </g>
+    <g id="g34a05e_xtick_10">
+     <g id="g34a05e_line2d_10"/>
+     <g id="g34a05e_text_10">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="477.333333" y="312.464355" transform="rotate(-0 477.333333 312.464355)">oct</text>
+     </g>
+    </g>
+    <g id="g34a05e_xtick_11">
+     <g id="g34a05e_line2d_11"/>
+     <g id="g34a05e_text_11">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="524" y="312.464355" transform="rotate(-0 524 312.464355)">nov</text>
+     </g>
+    </g>
+    <g id="g34a05e_xtick_12">
+     <g id="g34a05e_line2d_12"/>
+     <g id="g34a05e_text_12">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="570.666667" y="312.624062" transform="rotate(-0 570.666667 312.624062)">dic</text>
+     </g>
+    </g>
+   </g>
+   <g id="g34a05e_matplotlib.axis_2">
+    <g id="g34a05e_ytick_1">
+     <g id="g34a05e_line2d_13">
+      <path d="M 48 273.836814 
+L 636 273.836814 
+" clip-path="url(#g34a05e_p2a58f19969)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="g34a05e_line2d_14"/>
+     <g id="g34a05e_text_13">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="278.568991" transform="rotate(-0 44.5 278.568991)">2,50</text>
+     </g>
+    </g>
+    <g id="g34a05e_ytick_2">
+     <g id="g34a05e_line2d_15">
+      <path d="M 48 179.553546 
+L 636 179.553546 
+" clip-path="url(#g34a05e_p2a58f19969)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="g34a05e_line2d_16"/>
+     <g id="g34a05e_text_14">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="184.285724" transform="rotate(-0 44.5 184.285724)">3,00</text>
+     </g>
+    </g>
+    <g id="g34a05e_ytick_3">
+     <g id="g34a05e_line2d_17">
+      <path d="M 48 85.270279 
+L 636 85.270279 
+" clip-path="url(#g34a05e_p2a58f19969)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="g34a05e_line2d_18"/>
+     <g id="g34a05e_text_15">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="44.5" y="90.002457" transform="rotate(-0 44.5 90.002457)">3,50</text>
+     </g>
+    </g>
+   </g>
+   <g id="g34a05e_line2d_19">
+    <path d="M 57.333333 52.91674 
+L 104 58.871436 
+L 150.666667 17.431818 
+L 197.333333 19.188315 
+L 244 52.479737 
+L 290.666667 55.427032 
+L 337.333333 51.398544 
+L 384 40.687022 
+L 430.666667 46.438065 
+L 477.333333 25.864278 
+L 524 44.713389 
+L 570.666667 39.950198 
+" clip-path="url(#g34a05e_p2a58f19969)" style="fill: none; stroke: #2a78d6; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="g34a05e_dato0" class="dato" tabindex="0"><title>ene · CL07 · real (M€): 3,67</title>
+    <defs>
+     <path id="g34a05e_me6bf60eb94" d="M 0 5 
+C 1.326016 5 2.597899 4.473168 3.535534 3.535534 
+C 4.473168 2.597899 5 1.326016 5 0 
+C 5 -1.326016 4.473168 -2.597899 3.535534 -3.535534 
+C 2.597899 -4.473168 1.326016 -5 0 -5 
+C -1.326016 -5 -2.597899 -4.473168 -3.535534 -3.535534 
+C -4.473168 -2.597899 -5 -1.326016 -5 0 
+C -5 1.326016 -4.473168 2.597899 -3.535534 3.535534 
+C -2.597899 4.473168 -1.326016 5 0 5 
+z
+" style="stroke: #2a78d6; stroke-opacity: 0"/>
+    </defs>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="57.333333" y="52.91674" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato1" class="dato" tabindex="0"><title>feb · CL07 · real (M€): 3,64</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="104" y="58.871436" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato2" class="dato" tabindex="0"><title>mar · CL07 · real (M€): 3,86</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="150.666667" y="17.431818" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato3" class="dato" tabindex="0"><title>abr · CL07 · real (M€): 3,85</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="197.333333" y="19.188315" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato4" class="dato" tabindex="0"><title>may · CL07 · real (M€): 3,67</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="244" y="52.479737" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato5" class="dato" tabindex="0"><title>jun · CL07 · real (M€): 3,66</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="290.666667" y="55.427032" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato6" class="dato" tabindex="0"><title>jul · CL07 · real (M€): 3,68</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="337.333333" y="51.398544" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato7" class="dato" tabindex="0"><title>ago · CL07 · real (M€): 3,74</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="384" y="40.687022" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato8" class="dato" tabindex="0"><title>sep · CL07 · real (M€): 3,71</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="430.666667" y="46.438065" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato9" class="dato" tabindex="0"><title>oct · CL07 · real (M€): 3,82</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="477.333333" y="25.864278" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato10" class="dato" tabindex="0"><title>nov · CL07 · real (M€): 3,72</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="524" y="44.713389" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato11" class="dato" tabindex="0"><title>dic · CL07 · real (M€): 3,74</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="570.666667" y="39.950198" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_line2d_20">
+    <path d="M 57.333333 152.232009 
+L 104 141.265272 
+L 150.666667 135.422245 
+L 197.333333 148.895004 
+L 244 149.279906 
+L 290.666667 149.837063 
+L 337.333333 148.060455 
+L 384 164.567287 
+L 430.666667 144.823833 
+L 477.333333 161.153658 
+L 524 145.291299 
+L 570.666667 136.620914 
+" clip-path="url(#g34a05e_p2a58f19969)" style="fill: none; stroke: #eb6834; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="g34a05e_dato12" class="dato" tabindex="0"><title>ene · CL08 · real (M€): 3,14</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="57.333333" y="152.232009" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato13" class="dato" tabindex="0"><title>feb · CL08 · real (M€): 3,20</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="104" y="141.265272" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato14" class="dato" tabindex="0"><title>mar · CL08 · real (M€): 3,23</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="150.666667" y="135.422245" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato15" class="dato" tabindex="0"><title>abr · CL08 · real (M€): 3,16</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="197.333333" y="148.895004" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato16" class="dato" tabindex="0"><title>may · CL08 · real (M€): 3,16</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="244" y="149.279906" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato17" class="dato" tabindex="0"><title>jun · CL08 · real (M€): 3,16</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="290.666667" y="149.837063" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato18" class="dato" tabindex="0"><title>jul · CL08 · real (M€): 3,17</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="337.333333" y="148.060455" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato19" class="dato" tabindex="0"><title>ago · CL08 · real (M€): 3,08</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="384" y="164.567287" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato20" class="dato" tabindex="0"><title>sep · CL08 · real (M€): 3,18</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="430.666667" y="144.823833" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato21" class="dato" tabindex="0"><title>oct · CL08 · real (M€): 3,10</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="477.333333" y="161.153658" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato22" class="dato" tabindex="0"><title>nov · CL08 · real (M€): 3,18</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="524" y="145.291299" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato23" class="dato" tabindex="0"><title>dic · CL08 · real (M€): 3,23</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="570.666667" y="136.620914" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_line2d_21">
+    <path d="M 57.333333 281.727852 
+L 104 269.262661 
+L 150.666667 272.301882 
+L 197.333333 264.199649 
+L 244 264.527755 
+L 290.666667 277.530832 
+L 337.333333 271.10637 
+L 384 286.068182 
+L 430.666667 282.893664 
+L 477.333333 265.348491 
+L 524 277.88298 
+L 570.666667 266.232397 
+" clip-path="url(#g34a05e_p2a58f19969)" style="fill: none; stroke: #1baf7a; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="g34a05e_dato24" class="dato" tabindex="0"><title>ene · CL09 · real (M€): 2,46</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="57.333333" y="281.727852" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato25" class="dato" tabindex="0"><title>feb · CL09 · real (M€): 2,52</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="104" y="269.262661" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato26" class="dato" tabindex="0"><title>mar · CL09 · real (M€): 2,51</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="150.666667" y="272.301882" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato27" class="dato" tabindex="0"><title>abr · CL09 · real (M€): 2,55</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="197.333333" y="264.199649" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato28" class="dato" tabindex="0"><title>may · CL09 · real (M€): 2,55</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="244" y="264.527755" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato29" class="dato" tabindex="0"><title>jun · CL09 · real (M€): 2,48</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="290.666667" y="277.530832" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato30" class="dato" tabindex="0"><title>jul · CL09 · real (M€): 2,51</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="337.333333" y="271.10637" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato31" class="dato" tabindex="0"><title>ago · CL09 · real (M€): 2,44</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="384" y="286.068182" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato32" class="dato" tabindex="0"><title>sep · CL09 · real (M€): 2,45</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="430.666667" y="282.893664" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato33" class="dato" tabindex="0"><title>oct · CL09 · real (M€): 2,55</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="477.333333" y="265.348491" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato34" class="dato" tabindex="0"><title>nov · CL09 · real (M€): 2,48</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="524" y="277.88298" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_dato35" class="dato" tabindex="0"><title>dic · CL09 · real (M€): 2,54</title>
+    <g clip-path="url(#g34a05e_p2a58f19969)">
+     <use xlink:href="#g34a05e_me6bf60eb94" x="570.666667" y="266.232397" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="g34a05e_patch_3">
+    <path d="M 48 299.5 
+L 636 299.5 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g34a05e_text_16">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="574.4" y="269.596654" transform="rotate(-0 574.4 269.596654)">CL09 2,54</text>
+   </g>
+   <g id="g34a05e_text_17">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="574.4" y="139.985172" transform="rotate(-0 574.4 139.985172)">CL08 3,23</text>
+   </g>
+   <g id="g34a05e_text_18">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="574.4" y="43.314456" transform="rotate(-0 574.4 43.314456)">CL07 3,74</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g34a05e_p2a58f19969">
+   <rect x="48" y="4" width="588" height="295.5"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><table><thead><tr><th>Clase</th><th class="num">ene</th><th class="num">feb</th><th class="num">mar</th><th class="num">abr</th><th class="num">may</th><th class="num">jun</th><th class="num">jul</th><th class="num">ago</th><th class="num">sep</th><th class="num">oct</th><th class="num">nov</th><th class="num">dic</th></tr></thead><tbody><tr><td>CL07</td><td class="num">3.671.576 €</td><td class="num">3.639.998 €</td><td class="num">3.859.759 €</td><td class="num">3.850.444 €</td><td class="num">3.673.894 €</td><td class="num">3.658.264 €</td><td class="num">3.679.628 €</td><td class="num">3.736.433 €</td><td class="num">3.705.934 €</td><td class="num">3.815.040 €</td><td class="num">3.715.080 €</td><td class="num">3.740.340 €</td></tr><tr><td>CL08</td><td class="num">3.144.891 €</td><td class="num">3.203.049 €</td><td class="num">3.234.036 €</td><td class="num">3.162.587 €</td><td class="num">3.160.546 €</td><td class="num">3.157.592 €</td><td class="num">3.167.013 €</td><td class="num">3.079.475 €</td><td class="num">3.184.178 €</td><td class="num">3.097.578 €</td><td class="num">3.181.698 €</td><td class="num">3.227.679 €</td></tr><tr><td>CL09</td><td class="num">2.458.153 €</td><td class="num">2.524.258 €</td><td class="num">2.508.140 €</td><td class="num">2.551.108 €</td><td class="num">2.549.368 €</td><td class="num">2.480.410 €</td><td class="num">2.514.480 €</td><td class="num">2.435.135 €</td><td class="num">2.451.970 €</td><td class="num">2.545.015 €</td><td class="num">2.478.543 €</td><td class="num">2.540.328 €</td></tr></tbody></table><p class="fuente">Fuente: extracto de SAP de 2025, en euros sin decimales.</p><h3>Los MWh reales frente a los presupuestados</h3><p>Los MWh presupuestados son 1000 MW × horas del mes sin la parada presupuestada (2025-09-15 a 2025-10-19) × 0.9 (reglas de negocio R3). Los reales suman 6.989.844 MWh frente a 7.128.000; son el 98,06 %, desfavorable.</p><div class="grafico"><p class="g-titulo">Octubre es el mes más alejado de sus MWh presupuestados</p><p class="g-subtitulo">MWh brutos reales y presupuestados de cada mes de 2025.</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="320" viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="gb73980_figure_1">
+  <g id="gb73980_patch_1">
+   <path d="M 0 320 
+L 640 320 
+L 640 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="gb73980_axes_1">
+   <g id="gb73980_patch_2">
+    <path d="M 52.5 299.5 
+L 544.548348 299.5 
+L 544.548348 11.158592 
+L 52.5 11.158592 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="gb73980_matplotlib.axis_1">
+    <g id="gb73980_xtick_1">
+     <g id="gb73980_line2d_1"/>
+     <g id="gb73980_text_1">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="60.310291" y="312.464355" transform="rotate(-0 60.310291 312.464355)">ene</text>
+     </g>
+    </g>
+    <g id="gb73980_xtick_2">
+     <g id="gb73980_line2d_2"/>
+     <g id="gb73980_text_2">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="99.361747" y="312.762187" transform="rotate(-0 99.361747 312.762187)">feb</text>
+     </g>
+    </g>
+    <g id="gb73980_xtick_3">
+     <g id="gb73980_line2d_3"/>
+     <g id="gb73980_text_3">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="138.413204" y="312.464355" transform="rotate(-0 138.413204 312.464355)">mar</text>
+     </g>
+    </g>
+    <g id="gb73980_xtick_4">
+     <g id="gb73980_line2d_4"/>
+     <g id="gb73980_text_4">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="177.46466" y="312.624062" transform="rotate(-0 177.46466 312.624062)">abr</text>
+     </g>
+    </g>
+    <g id="gb73980_xtick_5">
+     <g id="gb73980_line2d_5"/>
+     <g id="gb73980_text_5">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="216.516116" y="312.464355" transform="rotate(-0 216.516116 312.464355)">may</text>
+     </g>
+    </g>
+    <g id="gb73980_xtick_6">
+     <g id="gb73980_line2d_6"/>
+     <g id="gb73980_text_6">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="255.567572" y="312.502187" transform="rotate(-0 255.567572 312.502187)">jun</text>
+     </g>
+    </g>
+    <g id="gb73980_xtick_7">
+     <g id="gb73980_line2d_7"/>
+     <g id="gb73980_text_7">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="294.619029" y="312.624062" transform="rotate(-0 294.619029 312.624062)">jul</text>
+     </g>
+    </g>
+    <g id="gb73980_xtick_8">
+     <g id="gb73980_line2d_8"/>
+     <g id="gb73980_text_8">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="333.670485" y="312.464355" transform="rotate(-0 333.670485 312.464355)">ago</text>
+     </g>
+    </g>
+    <g id="gb73980_xtick_9">
+     <g id="gb73980_line2d_9"/>
+     <g id="gb73980_text_9">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="372.721941" y="312.464355" transform="rotate(-0 372.721941 312.464355)">sep</text>
+     </g>
+    </g>
+    <g id="gb73980_xtick_10">
+     <g id="gb73980_line2d_10"/>
+     <g id="gb73980_text_10">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="411.773397" y="312.464355" transform="rotate(-0 411.773397 312.464355)">oct</text>
+     </g>
+    </g>
+    <g id="gb73980_xtick_11">
+     <g id="gb73980_line2d_11"/>
+     <g id="gb73980_text_11">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="450.824853" y="312.464355" transform="rotate(-0 450.824853 312.464355)">nov</text>
+     </g>
+    </g>
+    <g id="gb73980_xtick_12">
+     <g id="gb73980_line2d_12"/>
+     <g id="gb73980_text_12">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: middle; fill: #52514e" x="489.87631" y="312.624062" transform="rotate(-0 489.87631 312.624062)">dic</text>
+     </g>
+    </g>
+   </g>
+   <g id="gb73980_matplotlib.axis_2">
+    <g id="gb73980_ytick_1">
+     <g id="gb73980_line2d_13">
+      <path d="M 52.5 244.080641 
+L 544.548348 244.080641 
+" clip-path="url(#gb73980_p8f187b8c8d)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb73980_line2d_14"/>
+     <g id="gb73980_text_13">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="49" y="248.812819" transform="rotate(-0 49 248.812819)">200.000</text>
+     </g>
+    </g>
+    <g id="gb73980_ytick_2">
+     <g id="gb73980_line2d_15">
+      <path d="M 52.5 154.411804 
+L 544.548348 154.411804 
+" clip-path="url(#gb73980_p8f187b8c8d)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb73980_line2d_16"/>
+     <g id="gb73980_text_14">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="49" y="159.143982" transform="rotate(-0 49 159.143982)">400.000</text>
+     </g>
+    </g>
+    <g id="gb73980_ytick_3">
+     <g id="gb73980_line2d_17">
+      <path d="M 52.5 64.742967 
+L 544.548348 64.742967 
+" clip-path="url(#gb73980_p8f187b8c8d)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="gb73980_line2d_18"/>
+     <g id="gb73980_text_15">
+      <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: end; fill: #52514e" x="49" y="69.475145" transform="rotate(-0 49 69.475145)">600.000</text>
+     </g>
+    </g>
+   </g>
+   <g id="gb73980_line2d_19">
+    <path d="M 60.310291 24.265019 
+L 99.361747 65.754432 
+L 138.413204 24.56523 
+L 177.46466 44.287712 
+L 216.516116 33.13793 
+L 255.567572 75.503227 
+L 294.619029 28.101052 
+L 333.670485 24.531874 
+L 372.721941 200.896847 
+L 411.773397 286.393572 
+L 450.824853 37.734713 
+L 489.87631 25.966216 
+" clip-path="url(#gb73980_p8f187b8c8d)" style="fill: none; stroke: #2a78d6; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="gb73980_dato0" class="dato" tabindex="0"><title>ene · reales · MWh: 690.283</title>
+    <defs>
+     <path id="gb73980_me6bf60eb94" d="M 0 5 
+C 1.326016 5 2.597899 4.473168 3.535534 3.535534 
+C 4.473168 2.597899 5 1.326016 5 0 
+C 5 -1.326016 4.473168 -2.597899 3.535534 -3.535534 
+C 2.597899 -4.473168 1.326016 -5 0 -5 
+C -1.326016 -5 -2.597899 -4.473168 -3.535534 -3.535534 
+C -4.473168 -2.597899 -5 -1.326016 -5 0 
+C -5 1.326016 -4.473168 2.597899 -3.535534 3.535534 
+C -2.597899 4.473168 -1.326016 5 0 5 
+z
+" style="stroke: #2a78d6; stroke-opacity: 0"/>
+    </defs>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="60.310291" y="24.265019" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato1" class="dato" tabindex="0"><title>feb · reales · MWh: 597.744</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="99.361747" y="65.754432" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato2" class="dato" tabindex="0"><title>mar · reales · MWh: 689.614</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="138.413204" y="24.56523" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato3" class="dato" tabindex="0"><title>abr · reales · MWh: 645.624</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="177.46466" y="44.287712" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato4" class="dato" tabindex="0"><title>may · reales · MWh: 670.493</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="216.516116" y="33.13793" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato5" class="dato" tabindex="0"><title>jun · reales · MWh: 576.000</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="255.567572" y="75.503227" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato6" class="dato" tabindex="0"><title>jul · reales · MWh: 681.727</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="294.619029" y="28.101052" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato7" class="dato" tabindex="0"><title>ago · reales · MWh: 689.688</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="333.670485" y="24.531874" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato8" class="dato" tabindex="0"><title>sep · reales · MWh: 296.318</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="372.721941" y="200.896847" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato9" class="dato" tabindex="0"><title>oct · reales · MWh: 105.624</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="411.773397" y="286.393572" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato10" class="dato" tabindex="0"><title>nov · reales · MWh: 660.240</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="450.824853" y="37.734713" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato11" class="dato" tabindex="0"><title>dic · reales · MWh: 686.489</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="489.87631" y="25.966216" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_line2d_20">
+    <path d="M 60.310291 33.538212 
+L 99.361747 62.590915 
+L 138.413204 33.538212 
+L 177.46466 43.222446 
+L 216.516116 33.538212 
+L 255.567572 43.222446 
+L 294.619029 33.538212 
+L 333.670485 33.538212 
+L 372.721941 198.170197 
+L 411.773397 217.538666 
+L 450.824853 43.222446 
+L 489.87631 33.538212 
+" clip-path="url(#gb73980_p8f187b8c8d)" style="fill: none; stroke: #eb6834; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="gb73980_dato12" class="dato" tabindex="0"><title>ene · presupuestados · MWh: 669.600</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="60.310291" y="33.538212" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato13" class="dato" tabindex="0"><title>feb · presupuestados · MWh: 604.800</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="99.361747" y="62.590915" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato14" class="dato" tabindex="0"><title>mar · presupuestados · MWh: 669.600</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="138.413204" y="33.538212" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato15" class="dato" tabindex="0"><title>abr · presupuestados · MWh: 648.000</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="177.46466" y="43.222446" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato16" class="dato" tabindex="0"><title>may · presupuestados · MWh: 669.600</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="216.516116" y="33.538212" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato17" class="dato" tabindex="0"><title>jun · presupuestados · MWh: 648.000</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="255.567572" y="43.222446" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato18" class="dato" tabindex="0"><title>jul · presupuestados · MWh: 669.600</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="294.619029" y="33.538212" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato19" class="dato" tabindex="0"><title>ago · presupuestados · MWh: 669.600</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="333.670485" y="33.538212" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato20" class="dato" tabindex="0"><title>sep · presupuestados · MWh: 302.400</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="372.721941" y="198.170197" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato21" class="dato" tabindex="0"><title>oct · presupuestados · MWh: 259.200</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="411.773397" y="217.538666" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato22" class="dato" tabindex="0"><title>nov · presupuestados · MWh: 648.000</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="450.824853" y="43.222446" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_dato23" class="dato" tabindex="0"><title>dic · presupuestados · MWh: 669.600</title>
+    <g clip-path="url(#gb73980_p8f187b8c8d)">
+     <use xlink:href="#gb73980_me6bf60eb94" x="489.87631" y="33.538212" style="fill: #2a78d6; fill-opacity: 0; stroke: #2a78d6; stroke-opacity: 0"/>
+    </g>
+   </g>
+   <g id="gb73980_patch_3">
+    <path d="M 52.5 299.5 
+L 544.548348 299.5 
+" style="fill: none; stroke: #898781; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="gb73980_text_16">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="493.000426" y="36.855243" transform="rotate(-0 493.000426 36.855243)">presupuestados 669.600</text>
+   </g>
+   <g id="gb73980_text_17">
+    <text style="font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; text-anchor: start; fill: #0b0b0b" x="493.000426" y="13.812031" transform="rotate(-0 493.000426 13.812031)">reales 686.489</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="gb73980_p8f187b8c8d">
+   <rect x="52.5" y="11.158592" width="492.048348" height="288.341408"/>
+  </clipPath>
+ </defs>
+</svg>
+<p class="g-fuente">Fuente: extracto de SAP, presupuesto de gasto y operación de 2025.</p></div><table><thead><tr><th>Mes</th><th class="num">MWh reales</th><th class="num">MWh presupuestados</th><th class="num">Reales sobre presupuestados</th><th>Palabra</th><th class="num">Factor de carga</th><th class="num">Días de parada</th><th class="num">Días presupuestados</th></tr></thead><tbody><tr><td>enero</td><td class="num">690.283</td><td class="num">669.600</td><td class="num">103,09 %</td><td>favorable</td><td class="num">0,9278</td><td class="num">0</td><td class="num">0</td></tr><tr><td>febrero</td><td class="num">597.744</td><td class="num">604.800</td><td class="num">98,83 %</td><td>desfavorable</td><td class="num">0,8895</td><td class="num">0</td><td class="num">0</td></tr><tr><td>marzo</td><td class="num">689.614</td><td class="num">669.600</td><td class="num">102,99 %</td><td>favorable</td><td class="num">0,9269</td><td class="num">0</td><td class="num">0</td></tr><tr><td>abril</td><td class="num">645.624</td><td class="num">648.000</td><td class="num">99,63 %</td><td>desfavorable</td><td class="num">0,8967</td><td class="num">0</td><td class="num">0</td></tr><tr><td>mayo</td><td class="num">670.493</td><td class="num">669.600</td><td class="num">100,13 %</td><td>favorable</td><td class="num">0,9012</td><td class="num">0</td><td class="num">0</td></tr><tr><td>junio</td><td class="num">576.000</td><td class="num">648.000</td><td class="num">88,89 %</td><td>desfavorable</td><td class="num">0,8000</td><td class="num">0</td><td class="num">0</td></tr><tr><td>julio</td><td class="num">681.727</td><td class="num">669.600</td><td class="num">101,81 %</td><td>favorable</td><td class="num">0,9163</td><td class="num">0</td><td class="num">0</td></tr><tr><td>agosto</td><td class="num">689.688</td><td class="num">669.600</td><td class="num">103,00 %</td><td>favorable</td><td class="num">0,9270</td><td class="num">0</td><td class="num">0</td></tr><tr><td>septiembre</td><td class="num">296.318</td><td class="num">302.400</td><td class="num">97,99 %</td><td>desfavorable</td><td class="num">0,8819</td><td class="num">16</td><td class="num">16</td></tr><tr><td>octubre</td><td class="num">105.624</td><td class="num">259.200</td><td class="num">40,75 %</td><td>desfavorable</td><td class="num">0,8802</td><td class="num">26</td><td class="num">19</td></tr><tr><td>noviembre</td><td class="num">660.240</td><td class="num">648.000</td><td class="num">101,89 %</td><td>favorable</td><td class="num">0,9170</td><td class="num">0</td><td class="num">0</td></tr><tr><td>diciembre</td><td class="num">686.489</td><td class="num">669.600</td><td class="num">102,52 %</td><td>favorable</td><td class="num">0,9227</td><td class="num">0</td><td class="num">0</td></tr></tbody></table><p class="fuente">Fuente: operación de la planta de 2025 y reglas de negocio R3.</p><p>El factor de carga más bajo es el de junio, 0,8000: es un valor posible y se queda. Los días de parada suman 42 reales y 35 presupuestados.</p><h2 id="s7">Frente al objetivo</h2><p>No aplica: el caso no tiene modelo predictivo (ficha del caso, apartado 1).</p><h2 id="s8">Hallazgos principales</h2><p>Cada hallazgo se enseña en el gráfico de su apartado, que no se repite aquí.</p><ul><li>El grupo fijo reúne el 47,4 % del real de 2025 y el centro ESTR (Estructura y servicios), el 70,0 % (156 filas; columna real, base el real del año). Dimensiones comprobadas: grupo, centro, clase.</li><li>7 de las 13 combinaciones de clase y centro suman el 80 % del real (53,8 % de las combinaciones). La clase A tiene 7, la B 3 y la C 3. Dimensiones comprobadas: clase, centro.</li><li>De las 156 filas, 54 son desfavorables, 34 favorables y 68 sin desviación (columna desviacion). Dimensiones comprobadas: grupo, combinación, mes.</li><li>CL08 MANT (Mantenimiento ordinario) es desfavorable en 12 de 12 meses; en el año queda un 8,57 % por encima de su presupuesto (12 filas; columna desviacion). Dimensiones comprobadas: mes.</li><li>Los MWh reales de 2025 son el 98,06 % de los presupuestados, desfavorable. El mes más alejado es octubre, con 26 días de parada frente a 19 presupuestados (12 meses; columnas mwh_brutos y dias_parada). Dimensiones comprobadas: mes.</li><li>El real más bajo es el de octubre, 31.026.241 €, con 26 días de parada; el más alto, el de diciembre, 40.446.096 € (columna real por mes). Dimensiones comprobadas: mes, trimestre.</li><li>Hay 23 filas sin apuntes, con real 0,00 €. De ellas, 0 tienen presupuesto distinto de cero (columna sin_apuntes). Dimensiones comprobadas: clase, mes.</li></ul><h2 id="s9">Alertas y limitaciones</h2><ul><li>El real de 2025 suma 457.343.219,49 € frente a un presupuesto de 455.456.018,10 €. La desviación es de +1.887.201,39 €, desfavorable (156 filas; columnas real y presupuesto). Al separar por grupo cambia de palabra en variable: escalonado, +2.240.000,00 € desfavorable; fijo, +3.032.502,46 € desfavorable; variable, −3.385.301,07 € favorable. El total no se lee solo.</li><li>Heredado de calidad: 2 valores marcados por los dos métodos en clase CL07 (apunte 520 de 202503, 3.859.758,75 €; apunte 556 de 202504, 3.850.443,75 €). mediana 3.679.026,30; ninguna regla del caso los explica. Un atípico no es un error. Nombra 2025 y se lleva al ritmo del real (bloque 2). Origen: calidad-datos C-01.</li><li>Heredado de calidad: marzo de 2024 trae un factor de 0,8823 con 0 horas disponibles. contradice al diccionario de la organización: sin horas no hay factor. No mueve ninguna cifra: los MWh del mes son 0 con cualquier factor. Qué representa no se puede saber con los datos. No nombra 2025: queda fuera de la población de este análisis. Origen: calidad-datos C-02.</li><li>Heredado de calidad: junio de 2025 trae un factor de 0,8000, con z robusto -5,64 frente a los otros 19 meses sin parada, cuyo mínimo es 0,8852. sus MWh son los de la fórmula con ese factor y de ellos salen los 4 devengos variables del mes, 15.362.438,40 €. Si el dato es bueno solo lo puede decir la planta: no se puede saber con los datos. Nombra 2025 y se lleva a los MWh (bloque 4). Origen: calidad-datos C-03.</li><li>dias_parada da la señal de cuartiles iguales en 0: 10 de 12 meses valen 0. Es un valor real de la magnitud, no un código de ausencia.</li><li>Los meses con parada (septiembre, octubre) están cerrados y enteros. Su real se lee con sus días de parada frente a su presupuesto, nunca frente al mes anterior.</li><li>Solo 2025 tiene presupuesto de gasto: no hay variación interanual, estacionalidad ni CAGR.</li></ul><h2 id="s10">Hipótesis y preguntas abiertas</h2><ul><li>La partida «Mantenimiento ordinario» (CL08 MANT) queda por encima de su presupuesto todos los meses. Puede ser un presupuesto por debajo del gasto habitual o un gasto que creció. No es el tamaño del grupo ni el calendario, porque pasa en los doce meses, con parada y sin ella. Haría falta: el criterio con que se hizo su presupuesto y el detalle de sus facturas.</li><li>El factor de carga de junio, 0,8000, queda por debajo del de todos los meses sin parada. Puede ser un error del dato o una bajada real de producción. Haría falta: la confirmación del dato por operación de la planta.</li></ul><h2 id="s11">Observaciones de la persona</h2><ul><li>2026-12-02 · todo el informe · decisión: Sin observaciones (persona responsable, 02/12/2026).</li></ul><h2 id="s12">Comprobaciones aplicadas</h2><table><thead><tr><th>Comprobación</th><th>Estado</th><th>Detalle</th></tr></thead><tbody><tr><td>1 Tiempo</td><td>aplicada con resultado</td><td>Meses ordenados; los doce cerrados y enteros, sin periodo incompleto. Septiembre y octubre llevan parada y se leen con sus días. Serie mirada por mes y por trimestre.</td></tr><tr><td>2 Pareto y ABC</td><td>aplicada con resultado</td><td>Dos parejas. Combinación de clase y centro con el real: 7 de 13 suman el 80 %; sin negativos (0). Centro con el real: tres elementos, solo en tabla.</td></tr><tr><td>3 Respaldo de cada cifra</td><td>aplicada con resultado</td><td>Cada hallazgo dice su cifra, sus filas y su columna.</td></tr><tr><td>4 Datos personales en el informe</td><td>aplicada sin nada relevante</td><td>Ninguna columna de la tabla tiene nombres, correos, teléfonos, documentos ni cuentas; los centros van por su nombre.</td></tr><tr><td>5 Códigos sin etiqueta</td><td>aplicada sin nada relevante</td><td>Cada clase y cada centro tienen su nombre en sus dimensiones; cada magnitud, su unidad.</td></tr><tr><td>6 Reproducibilidad</td><td>aplicada con resultado</td><td>Versiones, fecha de ejecución, tamaño y huella de las cinco tablas en Contexto.</td></tr><tr><td>7 Correlaciones</td><td>no aplica</td><td>No hay variable objetivo y el análisis no las pide.</td></tr><tr><td>8 Forma de las hipótesis</td><td>aplicada con resultado</td><td>2 hipótesis, cada una con lo que haría falta y las explicaciones alternativas repasadas.</td></tr><tr><td>9 Variables asimétricas</td><td>aplicada con resultado</td><td>Muy asimétricas (|asimetría| &gt; 1,0): mwh_brutos, mwh_presupuestados, factor_carga, dias_parada. El real por grupo se compara con la mediana: escalonado 0 €; fijo 2.815.291 €; variable 4.058.735 €.</td></tr><tr><td>10 Gráficos</td><td>aplicada con resultado</td><td>Un eje vertical por gráfico, meses con su nombre, títulos sacados del dato y cada porcentaje con su base.</td></tr><tr><td>11 Series de negocio</td><td>aplicada con resultado</td><td>Media móvil de tres meses y tendencias lineal y exponencial con su R². No se calcula: variación contra el mes anterior, porque las reglas de negocio (§2) comparan cada mes con su presupuesto; un mes de parada no se compara con el anterior; variación interanual, porque solo hay un año con presupuesto (2025); hacen falta trece meses; estacionalidad, porque hace falta un mínimo de dos ciclos completos; hay uno; CAGR, porque hacen falta dos años completos o más; hay uno.</td></tr><tr><td>12 Frente al objetivo</td><td>no aplica</td><td>El caso no tiene modelo predictivo (ficha, apartado 1).</td></tr><tr><td>13 Discreta o continua</td><td>aplicada con resultado</td><td>Regla min(20, 5 % de las filas) sobre cada magnitud en su nivel: 156 filas para los importes y 12 meses para la operación.</td></tr><tr><td>14 Texto</td><td>no aplica</td><td>La tabla no tiene columnas de texto libre.</td></tr><tr><td>15 Alta cardinalidad</td><td>aplicada sin nada relevante</td><td>La categórica con más valores tiene 4; el límite es 50. Las claves tienen 13 combinaciones.</td></tr><tr><td>16 Observaciones de la persona</td><td>aplicada con resultado</td><td>El apartado se conserva entre ejecuciones; queda pendiente la revisión de la persona.</td></tr><tr><td>17 La tabla de estadísticos se lee</td><td>aplicada con resultado</td><td>real: sin señales; presupuesto: sin señales; desviacion: sin señales; mwh_brutos: sin señales; mwh_presupuestados: sin señales; factor_carga: sin señales; dias_parada: cuartiles iguales a un mismo valor.</td></tr><tr><td>18 Lo esperable</td><td>no aplica</td><td>Las reglas de negocio del caso no tienen la tabla «Lo esperable».</td></tr></tbody></table><p class="fuente">Fuente: comprobaciones del análisis exploratorio.</p><h2 id="s13">Parámetros usados</h2><table><thead><tr><th>Parámetro</th><th>Valor</th><th>De dónde sale</th></tr></thead><tbody><tr><td>numérica discreta</td><td>entera y como mucho min(20, 5 % de las filas) valores distintos</td><td>por defecto</td></tr><tr><td>filas mínimas frente al objetivo</td><td>30</td><td>por defecto; no se usa, el caso no tiene objetivo</td></tr><tr><td>alta cardinalidad</td><td>más de 50 valores</td><td>por defecto</td></tr><tr><td>las más frecuentes en alta cardinalidad</td><td>10</td><td>por defecto</td></tr><tr><td>texto muy corto</td><td>menos de 3 caracteres</td><td>por defecto; no se usa, no hay texto</td></tr><tr><td>diagrama de caja</td><td>solo si aporta y nunca con más de 1000 filas</td><td>por defecto; no se dibuja ninguno</td></tr><tr><td>parte con que se cruza el objetivo</td><td>entrenamiento</td><td>por defecto; no se usa, el caso no tiene objetivo</td></tr><tr><td>ventana de la media móvil</td><td>3 meses</td><td>este script</td></tr><tr><td>cortes ABC</td><td>A hasta el 80 % con el elemento que lo alcanza; B hasta el 95 %; empates por clave</td><td>comprobación 2; el corte, este script</td></tr><tr><td>grupo pequeño que acumula casi todo</td><td>el 20 % de los elementos o menos suma el 80 %</td><td>este script</td></tr><tr><td>señal media lejos de la mediana</td><td>más de 0,5 desviaciones típicas</td><td>este script</td></tr><tr><td>señal de órdenes de magnitud</td><td>máximo de 1.000 veces el mínimo positivo o más</td><td>este script</td></tr><tr><td>variable muy asimétrica</td><td>|asimetría| &gt; 1,0</td><td>este script</td></tr><tr><td>actividad presupuestada</td><td>1000 MW; factor 0,90; parada del 15/09/2025 al 19/10/2025</td><td>reglas de negocio R3 y §5</td></tr></tbody></table><p class="fuente">Fuente: parámetros del método y reglas de negocio.</p><h2 id="s14">Datos personales</h2><p>No existe docs/fuentes/proteccion-datos.json: los datos no pasaron por la protección, porque el caso no tiene datos personales (reglas de negocio §9). Los responsables de los centros van por su cargo. Este análisis no usa ni deja ninguna columna con datos de personas.</p><h2 id="s15">Siguiente paso</h2><p>Con esto basta para seguir: indicadores-y-analisis, las seis preguntas, tras las observaciones de la persona.</p></div></main></body></html>

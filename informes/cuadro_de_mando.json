@@ -1,0 +1,65 @@
+{
+  "fecha_datos": "2025-12-31",
+  "fecha_ejecucion": "2026-12-04T12:50:02",
+  "paginas": [
+    {
+      "nombre": "El gasto",
+      "visuales": 12,
+      "tarjetas": 4,
+      "graficos": 1,
+      "medidas": [
+        "Color de la desviación",
+        "Desviación €",
+        "Ejecución del presupuesto",
+        "Gasto real con presupuesto €",
+        "Gasto real €",
+        "Presupuesto €"
+      ]
+    },
+    {
+      "nombre": "Las desviaciones",
+      "visuales": 12,
+      "tarjetas": 4,
+      "graficos": 1,
+      "medidas": [
+        "A quién se pide",
+        "Color del umbral",
+        "Combinaciones revisadas",
+        "Desviación frente al flexible €",
+        "Desviación sobre el umbral €",
+        "Flexible sobre el umbral €",
+        "Real sobre el umbral €",
+        "Sobre el umbral",
+        "Sobre el umbral, a sus responsables"
+      ]
+    },
+    {
+      "nombre": "Producción y coste por MWh",
+      "visuales": 12,
+      "tarjetas": 4,
+      "graficos": 2,
+      "medidas": [
+        "Coste por MWh acumulado del año €",
+        "Coste por MWh €",
+        "Factor de carga",
+        "MWh presupuestados",
+        "MWh producidos"
+      ]
+    },
+    {
+      "nombre": "La recarga",
+      "visuales": 11,
+      "tarjetas": 4,
+      "graficos": 1,
+      "medidas": [
+        "Color de la desviación de la recarga",
+        "Coste de la recarga €",
+        "Desviación de la recarga €",
+        "Días de parada",
+        "Días de parada de la recarga",
+        "Presupuesto de la recarga €"
+      ]
+    }
+  ],
+  "estado": "OK"
+}
