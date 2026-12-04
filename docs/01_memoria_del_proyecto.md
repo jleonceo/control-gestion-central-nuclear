@@ -9,6 +9,10 @@ Este documento cuenta cómo se construyó el análisis de la Central Nuclear Mer
 qué y qué dejó cada etapa. Sirve para leer el repositorio con contexto y para saber de dónde sale cada documento, cada
 script y cada cifra.
 
+**Las cifras son las de la versión 1.1.** Esa versión corrige en los datos de entrada el impuesto del 7 % de 2024,
+cuenta en neto los dos efectos de los días de más de la recarga en la cifra que mide valor y prepara el cierre para
+2026.
+
 ## 1 · El proyecto en pocas líneas
 
 **Qué contesta.** La Central Nuclear Meridiana es una central española ficticia de un reactor de 1.000 MW. La explota
@@ -19,24 +23,26 @@ coste por MWh. El equipo directivo pidió seis respuestas sobre 2024 y 2025 más
 **Las seis preguntas y lo que salió.**
 
 - **Cierre de cada mes.** Los 24 meses de 2024 y 2025 cuadran con los ficheros de SAP. Los 911 apuntes suman
-  980.311.169 €, con 82.505.000 € de activaciones que no son gasto.
+  975.891.011 €: 893.386.011 € de gasto y 82.505.000 € de activaciones, que no son gasto.
 - **Proyectos y amortización.** Ningún proyecto queda con saldo a fin de mes y la amortización cuadra con la tabla
-  fiscal. Con el prorrateo por meses, el ajuste fiscal sube 699.387,50 €, mientras sigan abiertos tres puntos fiscales.
+  fiscal. Con el prorrateo por meses, el ajuste a la base del impuesto sube 699.387,50 €, mientras sigan abiertos tres
+  puntos fiscales.
 - **Desviaciones de 2025.** Pasan el umbral 16 de las 156 combinaciones de partida, centro y mes. Se piden 13 a sus
   responsables; las otras tres se explican en el proyecto de la recarga.
 - **La recarga de 2025.** Costó 4.480.000 € más de lo previsto. De ellos, 3.850.000 € vienen de los siete días de más y
   630.000 € del coste por día.
-- **El coste del MWh.** Pasó de 61,98 € en 2024 a 65,43 € en 2025. De la subida, 2,41 € vienen de gastar más y 1,04 €
+- **El coste del MWh.** Pasó de 61,36 € en 2024 a 65,43 € en 2025. De la subida, 3,05 € vienen de gastar más y 1,03 €
   de producir menos.
 - **El presupuesto de 2026.** En el escenario base suma 480.226.508 €, que son 3.366.212 € más que la plantilla. Casi
   toda la diferencia es mantenimiento ordinario.
 
-**La cifra que mide valor.** De cada 100 € de desviación de 2025, 68,18 dependen de la gestión de la central. Las
-desviaciones se suman sin signo, para que un mes favorable no tape uno desfavorable.
+**La cifra que mide valor.** El 46,0 % de la desviación de 2025 depende de la gestión de la central. Las desviaciones
+se suman sin signo, para que un mes favorable no tape uno desfavorable. Los dos efectos de los días de más de la
+recarga van en neto, porque tienen la misma causa.
 
-**Las cuatro decisiones que propone.** Aprobar el presupuesto de 2026 del escenario base. Pedir a mantenimiento el plan
-de su gasto ordinario. Presupuestar la próxima recarga con los días reales. Adoptar el cierre mensual con los ficheros
-de SAP.
+**Las cuatro decisiones que propone, en este orden.** Pedir a mantenimiento el plan de su gasto ordinario. Aprobar con
+ese plan el presupuesto de 2026 del escenario base. Presupuestar la próxima recarga con los días reales. Adoptar el
+cierre mensual con los ficheros de SAP.
 
 ## 2 · Cómo se trabajó
 
@@ -164,7 +170,9 @@ abrirlo no se entendía, aunque sus cifras eran correctas.
 **La corrección de fondo del auditor.** La cifra que mide valor contaba como gestión el coste de los siete días de más
 de la recarga, pero no la producción perdida esos días. El glosario del Organismo Internacional de Energía Atómica pone
 esa energía bajo el control de la dirección de la planta. Con el volumen de los días de más dentro, la cifra pasó de
-46,47 a 68,18.
+46,47 a 68,18 euros de cada 100. Después, una revisión externa vio que así se contaban dos veces los mismos siete días.
+Por un lado iba el coste de los trabajos, desfavorable; por otro, lo que no se pagó por no producir, favorable.
+Sumados en neto, la cifra quedó en el 46,0 %, que desde la versión 1.1 se escribe como porcentaje.
 
 **Lo que no era un problema.** El gasto de personal de marzo y abril de 2025 llegó a tratarse como un problema. No
 pasaba el umbral y era una variación normal de los datos. Las dos cuestiones que se abrieron por él se cerraron sin
@@ -178,7 +186,7 @@ una cifra del texto no sale en el informe. Dos lectores ajenos lo leyeron y se a
 arreglaron fallos que el informe ya no tiene: una cifra de gestión que salía sin el volumen al lado y la recarga entera
 puesta junto a la desviación neta, cuando solo la mitad de la recarga es gasto.
 
-**El informe final** (`informes/informe_final.html`, once páginas y cuatro de anexo). Sigue el mismo camino: texto
+**El informe final** (`informes/informe_final.html`, once páginas y seis anexos, de la A a la F, en cinco páginas más). Sigue el mismo camino: texto
 aprobado (`docs/metodo/informe_final_texto.md`), prueba en rojo, `scripts/09_informe_final.py` y comprobación en el
 navegador de que cada página cabe en una pantalla de 1366 × 650. Tres lectores ajenos y la revisión del responsable
 dejaron catorce cambios aprobados.
@@ -186,7 +194,7 @@ dejaron catorce cambios aprobados.
 **El cuadro de mando en Power BI** (`powerbi/control_gestion_central_nuclear.pbip`, cuatro páginas: el gasto, las desviaciones, la
 producción con el coste por MWh y la recarga). Las páginas las escribe `scripts/10_cuadro_de_mando.py`, que para si una
 tarjeta usa una medida sin comprobar o si un texto lleva una cifra escrita a mano. Cada tarjeta se cuadra con la cifra
-del informe en la tabla `comprobaciones_cuadro`: 19 de 19. Las cuatro páginas están exportadas en
+del informe en la tabla `comprobaciones_cuadro`: 22 de 22. Las cuatro páginas están exportadas en
 `powerbi/cuadro_de_mando.pdf` y en imagen en `powerbi/capturas/`.
 
 **El mismo cuadro en HTML** (`informes/cuadro_de_mando.html`). Es un solo fichero que se abre en cualquier navegador
@@ -200,11 +208,13 @@ HTML en el navegador y compara las cifras que pinta con las de Python en siete c
 está cerrado si es el de esa fecha o anterior. Lo de un año entero sigue la práctica del control de gestión: la
 conciliación fiscal, con los años cerrados; la subida del coste por MWh, con los mismos meses de los dos años; el
 presupuesto siguiente, al cerrar diciembre. El cierre de noviembre de 2025 se ensayó en una copia del proyecto, con 23
-meses cerrados y todas las validaciones en verde.
+meses cerrados y todas las validaciones en verde. El de enero de 2026, el cambio de año, se ensayó con una entrega de
+prueba: la parada presupuestada y las tarifas se leen de `data/parametros/` y no del código.
 
-**El entorno y la revisión final.** `environment_congelado.yml` fija las versiones de todo el entorno. En un entorno
-creado desde cero con él pasan todas las pruebas: los scripts comprueban que Python y pandas tienen esas versiones,
-estén donde estén instalados (`scripts/entorno_del_caso.py`). Un auditor que no conocía el proyecto revisó la entrega
+**El entorno y la revisión final.** `environment_congelado.yml` fija las versiones exactas de todo el entorno y
+`environment.yml`, las mínimas. En un entorno creado desde cero con el congelado pasan todas las pruebas. Con otras
+versiones de Python o de pandas, los scripts avisan de que las cifras pueden no ser exactamente las publicadas
+(`scripts/entorno_del_caso.py`). Un auditor que no conocía el proyecto revisó la entrega
 entera; cada crítica se midió antes de aceptarla. Qué se entrega y qué se vigila lo dice
 `docs/metodo/05_entrega_y_seguimiento.md`.
 
@@ -225,7 +235,8 @@ datos.
 | Linaje del dato | De dónde sale cada cifra y qué le pasa por el camino | El registro de transformaciones (`docs/modelo/registro-transformaciones.md`), las comprobaciones de Power BI frente a Python y el anexo D del informe final, que dice de qué fichero sale cada cifra |
 
 Tres aclaraciones evitan confusiones frecuentes. El presupuesto de 2026 no es anual: va por mes. Las clases de coste
-son 17: quince de gasto o de proyecto, la liquidación y la activación. El modelo de Power BI no tiene una dimensión de
+son 17: trece de gasto y cuatro técnicas, que son los trabajos de la recarga, la inversión, la liquidación y la
+activación. El modelo de Power BI no tiene una dimensión de
 escenarios: los escenarios van en una columna de las tablas del presupuesto de 2026. Es una decisión de tamaño: son
 tres escenarios y cada medida de 2026 fija el suyo, así que nunca se suman entre sí.
 
@@ -264,20 +275,24 @@ espera a diciembre o compara los mismos meses.
 
 **Reproducir es fijar versiones, no carpetas.** Al crear un entorno nuevo desde las versiones congeladas, tres scripts
 paraban porque comprobaban la carpeta donde estaba instalado Python. Lo que importa son las versiones de Python y de
-pandas: eso es lo que comprueban ahora.
+pandas: eso es lo que miran ahora. Desde la versión 1.1, una versión distinta da un aviso y el script sigue.
 
 ## 12 · Dónde está cada cosa
 
 - `docs/02_glosario_de_control_de_gestion.md`: los términos de control de gestión del proyecto, con su ejemplo.
+- `docs/03_las_preguntas_y_sus_respuestas.md`: cada respuesta con su detalle y la función que la calcula.
+- `docs/04_como_esta_hecho_el_repositorio.md`: los datos, los árboles, los scripts, el modelo de Power BI y las pruebas.
 - `docs/empresa/`: los cinco documentos sobre la central como negocio.
 - `docs/negocio/`: briefing, ficha, reglas de negocio y de transformación, variables, objetos de coste y cuestiones
   pendientes.
 - `docs/fuentes/`: las fuentes leídas, los datos necesarios y el diccionario de origen.
-- `docs/modelo/`: el diseño del modelo y el registro de transformaciones.
+- `docs/modelo/`: el diseño del modelo, el diccionario de las medidas de Power BI y el registro de transformaciones.
 - `docs/metodo/`: los planteamientos, los textos aprobados de los dos informes, la guía del cierre y la entrega y su
   seguimiento.
 - `data/raw/`: los datos tal como llegaron, de solo lectura. `data/processed/`: las diez tablas del modelo.
-- `scripts/` y `tests/`: los once scripts, los módulos de la fecha de cierre y del entorno y sus pruebas.
-- `environment.yml` y `environment_congelado.yml`: el entorno de Python y sus versiones exactas.
+  `data/parametros/`: la parada presupuestada de cada año y las tarifas por MWh, que SAP no trae.
+- `scripts/` y `tests/`: los doce scripts, los módulos de la fecha de cierre y del entorno, sus pruebas y los ensayos
+  del cierre de noviembre de 2025 y de enero de 2026.
+- `environment.yml` y `environment_congelado.yml`: el entorno de Python con sus versiones mínimas y con las exactas.
 - `informes/`: lo que deja cada etapa, los dos informes, el cuadro de mando en HTML y el libro de Excel de 2026.
 - `powerbi/`: el modelo de Power BI, su exportación en PDF y sus capturas.

@@ -10,7 +10,8 @@ definición general, la que vale para cualquier empresa y cualquier ERP. Despué
 Nuclear Meridiana, con un ejemplo de sus datos. Los nombres siguen el uso habitual de SAP, el sistema del que salen los datos.
 Al final están los términos habituales que este proyecto no usa, con el motivo.
 
-Las cifras son de 2025 y salen de `informes/indicadores.json`.
+Las cifras son de 2025 y salen de `informes/indicadores.json`. Son las de la versión 1.1, que corrige el impuesto del
+7 % de 2024 en los datos de entrada: por eso el coste por MWh de 2024 pasa de 61,98 € a 61,36 €.
 
 ## 1 · El presupuesto y su comparación con el real
 
@@ -105,8 +106,9 @@ el de los centros.
 
 ### Clase de coste
 
-El código que dice en qué se gastó: personal, combustible, mantenimiento. El proyecto tiene 17. Cada
-una lleva el comportamiento de su gasto, que decide cómo se compara con el presupuesto:
+El código que dice en qué se gastó: personal, combustible, mantenimiento. El proyecto tiene 17. Trece son de gasto y
+reciben los apuntes de los centros; cuatro son técnicas y no llevan centro. Cada una lleva el comportamiento de su
+gasto, que decide cómo se compara con el presupuesto:
 
 - variable: sigue a la producción, como el combustible consumido o la prestación a Enresa;
 - escalonado: salta con cada recarga, como el mantenimiento en parada;
@@ -155,7 +157,8 @@ una revisión cuando llega la recarga siguiente y la sustituye.
 ### Amortización contable y fiscal
 
 La contable reparte el coste del activo según su uso. La fiscal es la que admite
-Hacienda, con sus propios límites. La diferencia entre las dos es un ajuste del impuesto. En el proyecto la fiscal de
+Hacienda, con sus propios límites. La diferencia entre las dos es un ajuste a la base del impuesto sobre sociedades:
+cambia la base sobre la que se calcula el impuesto; el tipo sigue igual. En el proyecto la fiscal de
 las revisiones se prorratea por los meses que están en servicio. Con ese prorrateo el ajuste sube 699.387,50 € frente
 a la tabla fiscal que llega.
 
@@ -163,7 +166,7 @@ a la tabla fiscal que llega.
 
 ### Coste unitario
 
-El gasto entre las unidades producidas. En la central es el coste por MWh: 61,98 € en 2024 y 65,43 €
+El gasto entre las unidades producidas. En la central es el coste por MWh: 61,36 € en 2024 y 65,43 €
 en 2025. Se parte en cuatro componentes: combustible, tributos, operación y mantenimiento y amortización.
 
 ### El informe que compara el plan con el real
