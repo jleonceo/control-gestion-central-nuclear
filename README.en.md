@@ -2,7 +2,18 @@ Versión en español: [README.md](README.md)
 
 # Management accounting for a nuclear power plant (Central Nuclear Meridiana, 2024-2025)
 
-<!-- PORTADA PENDIENTE: the front page goes here (what the project is, the main answer and the dashboard screenshot). -->
+**A practice case with fictitious data.** Central Nuclear Meridiana does not exist and no data belongs to a person.
+Fees and taxes follow Spanish regulations.
+
+The project runs management accounting for a nuclear power plant from start to finish. Each month it closes the actual
+costs that come from SAP, compares them with the budget and asks the manager of each cost centre to explain each
+variance. At year end it prepares the next year's budget. Python, Power BI and Excel do the work. The figures from
+Python and Power BI match to the cent.
+
+**The main result.** In 2025 the refuelling outage lasted 42 days against the 35 budgeted. It cost €4.48 million more
+than planned. Of that, €3.85 million comes from the extra days and €0.63 million from the cost of each day. Half of
+the outage cost is an expense of the year; the other half is an overhaul that is capitalised and depreciated until the
+next outage.
 
 [![CI](https://github.com/jleonceo/control-gestion-central-nuclear/actions/workflows/ci.yml/badge.svg)](https://github.com/jleonceo/control-gestion-central-nuclear/actions/workflows/ci.yml)
 
@@ -10,6 +21,38 @@ Reports (in Spanish): [final report](https://jleonceo.github.io/control-gestion-
 [executive report](https://jleonceo.github.io/control-gestion-central-nuclear/informes/informe_ejecutivo.html)
 ([PDF](https://jleonceo.github.io/control-gestion-central-nuclear/informes/informe_ejecutivo.pdf)) ·
 [dashboard](https://jleonceo.github.io/control-gestion-central-nuclear/informes/cuadro_de_mando.html)
+
+![The «El gasto» (Spending) page of the Power BI dashboard: 2025 spending against budget, by month and by cost item](powerbi/capturas/01_el_gasto.png)
+
+*The Power BI dashboard, «El gasto» (Spending) page: 2025 spending against its budget, by month and by cost item.*
+
+## How it fits together
+
+```text
+SAP cost extract       ─┐
+Budget template        ─┼─► Python closes the month, answers the six
+Plant operating data   ─┘   questions and prepares the 2026 budget
+                              │
+                              ├─► Final report and executive report
+                              ├─► Dashboard in Power BI and in HTML
+                              └─► 2026 budget in Excel
+
+Power BI reads the same files with Power Query
+and reconciles each figure with Python.
+```
+
+## Contents
+
+| Looking for | Where it is |
+|---|---|
+| The answers | [The six questions and their answers](#the-six-questions-and-their-answers) · [The reports](#the-reports) |
+| How the project was done | [Project report](docs/01_memoria_del_proyecto.md) (in Spanish): the problem, the decisions and the lessons learned |
+| Management accounting terms | [Glossary](docs/02_glosario_de_control_de_gestion.md) (in Spanish), with an example from the plant for each term |
+| Running it | [How to run it](#how-to-run-it) · [The monthly close](#the-monthly-close) |
+| The data and the company | [The data](#the-data) · [The cost centre tree](#the-cost-centre-tree) |
+| The tools | [Python, Power BI and Excel](#the-tools) · [The Power BI model](#the-power-bi-model) |
+| Reviewing the code | [Reviewing the code](#reviewing-the-code) · [Tests](#tests) |
+| The whole repository | [Repository structure](#repository-structure) · [Documentation index](docs/00_indice.md) (in Spanish) |
 
 ## The six questions and their answers
 

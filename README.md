@@ -2,7 +2,18 @@ English version: [README.en.md](README.en.md)
 
 # Control de gestión de una central nuclear (Central Nuclear Meridiana, 2024-2025)
 
-<!-- PORTADA PENDIENTE: aquí va la portada (qué es el proyecto, la respuesta principal y la captura del cuadro de mando). -->
+**Caso de práctica con datos ficticios.** La Central Nuclear Meridiana no existe y ningún dato es de una persona. Las
+tarifas y los impuestos siguen la norma española.
+
+El proyecto lleva el control de gestión de una central nuclear de principio a fin. Cada mes cierra el gasto real que
+llega de SAP, lo compara con el presupuesto y pide la explicación de cada desviación al responsable de su centro. Al
+cerrar el año prepara el presupuesto del siguiente. Lo hacen Python, Power BI y Excel. Las cifras de Python y de
+Power BI coinciden al céntimo.
+
+**El resultado principal.** En 2025 la parada para recargar el combustible duró 42 días frente a los 35 presupuestados.
+Costó 4,48 millones de euros más de lo previsto. De ellos, 3,85 millones vienen de los días de más y 0,63 millones de lo
+que costó cada día. La mitad del coste de la recarga es gasto del año; la otra mitad es una revisión que se activa y se
+amortiza hasta la recarga siguiente.
 
 [![CI](https://github.com/jleonceo/control-gestion-central-nuclear/actions/workflows/ci.yml/badge.svg)](https://github.com/jleonceo/control-gestion-central-nuclear/actions/workflows/ci.yml)
 
@@ -10,6 +21,37 @@ Informes: [informe final](https://jleonceo.github.io/control-gestion-central-nuc
 [informe ejecutivo](https://jleonceo.github.io/control-gestion-central-nuclear/informes/informe_ejecutivo.html)
 ([PDF](https://jleonceo.github.io/control-gestion-central-nuclear/informes/informe_ejecutivo.pdf)) ·
 [cuadro de mando](https://jleonceo.github.io/control-gestion-central-nuclear/informes/cuadro_de_mando.html)
+
+![La página «El gasto» del cuadro de mando de Power BI: el gasto de 2025 frente al presupuesto, por mes y por partida](powerbi/capturas/01_el_gasto.png)
+
+*El cuadro de mando de Power BI, página «El gasto»: el gasto de 2025 frente a su presupuesto, por mes y por partida.*
+
+## Cómo está montado
+
+```text
+Extracto de costes de SAP ─┐
+Plantilla del presupuesto ─┼─► Python cierra el mes, contesta las seis
+Datos de la planta        ─┘   preguntas y prepara el presupuesto de 2026
+                                 │
+                                 ├─► Informe final e informe ejecutivo
+                                 ├─► Cuadro de mando en Power BI y en HTML
+                                 └─► Presupuesto de 2026 en Excel
+
+Power BI lee los mismos ficheros con Power Query y cuadra cada cifra con Python.
+```
+
+## Contenido
+
+| Qué buscas | Dónde está |
+|---|---|
+| Las respuestas | [Las seis preguntas y su respuesta](#las-seis-preguntas-y-su-respuesta) · [Los informes](#los-informes) |
+| Cómo se hizo el proyecto | [Memoria del proyecto](docs/01_memoria_del_proyecto.md): el problema, las decisiones y lo que se aprendió |
+| Los términos de control de gestión | [Glosario](docs/02_glosario_de_control_de_gestion.md), con un ejemplo de la central en cada término |
+| Ejecutarlo | [Cómo se ejecuta](#cómo-se-ejecuta) · [El cierre de cada mes](#el-cierre-de-cada-mes) |
+| Los datos y la empresa | [Los datos](#los-datos) · [El árbol de centros de coste](#el-árbol-de-centros-de-coste) |
+| Las herramientas | [Python, Power BI y Excel](#las-herramientas) · [El modelo de Power BI](#el-modelo-de-power-bi) |
+| Revisar el código | [Para revisar el código](#para-revisar-el-código) · [Las pruebas](#las-pruebas) |
+| Todo el repositorio | [Estructura del repositorio](#estructura-del-repositorio) · [Índice de la documentación](docs/00_indice.md) |
 
 ## Las seis preguntas y su respuesta
 
