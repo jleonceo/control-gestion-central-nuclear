@@ -1,0 +1,18 @@
+clase_coste,nombre,grupo,tributo,inductor
+CL01,Prestación a Enresa,variable,si,kWh brutos
+CL02,Ecotasa,variable,si,kWh brutos
+CL03,Impuesto sobre el valor de la producción,variable,si,valor de la energía
+CL04,Combustible consumido,variable,no,MWh
+CL05,Impuesto sobre el combustible gastado,escalonado,si,kilos por ciclo
+CL06,Tasa del CSN,fijo,si,reactor
+CL07,Personal,fijo,no,plantilla
+CL08,Mantenimiento ordinario,fijo,no,plan de mantenimiento
+CL09,Servicios y seguros,fijo,no,contratos
+CL10,Trabajos de la recarga,proyecto,no,días de parada
+CL11,Mantenimiento en parada,escalonado,no,liquidación del proyecto
+CL12,Amortización de la instalación y las inversiones,fijo,no,fecha de cierre
+CL13,Amortización de la revisión,fijo,no,18 meses
+CL14,Baja de la revisión anterior,escalonado,no,recarga siguiente
+CL15,Inversión,proyecto,no,plan de inversión
+CL20,Liquidación,proyecto,no,cierre del mes
+CL30,Activación,balance,no,liquidación

@@ -1,0 +1,8 @@
+activo,nombre,clase,fecha_alta,coste,pendiente_1_1_2024,fecha_fin_amortizacion,fiscal_acumulada_1_1_2024
+INST,Instalación de la central,instalacion,1988-01-01,2400000000.00,420000000.00,2029-12-31,1980000000.00
+INVPRE,Inversiones anteriores a 2024,inversion,2018-12-31,300000000.00,99000000.00,2029-12-31,201000000.00
+INV2024,Inversión de 2024,inversion,2024-12-31,30000000.00,,2029-12-31,
+INV2025,Inversión de 2025,inversion,2025-12-31,30000000.00,,2029-12-31,
+REV2022,Revisión de la recarga de 2022,revision,2022-10-31,9625000.00,2138888.92,2024-04-30,7486111.08
+REV2024,Revisión de la recarga de 2024,revision,2024-04-30,10640000.00,,2025-10-31,
+REV2025,Revisión de la recarga de 2025,revision,2025-10-31,11865000.00,,2027-04-30,

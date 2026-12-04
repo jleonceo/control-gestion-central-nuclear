@@ -1,0 +1,7 @@
+nodo,nodo_padre,nombre,tipo
+MERIDIANA,,Central Nuclear Meridiana,raiz
+EXPL,MERIDIANA,Explotación,nodo
+ESTRN,MERIDIANA,Estructura,nodo
+OPER,EXPL,Operación,centro
+MANT,EXPL,Mantenimiento,centro
+ESTR,ESTRN,Estructura y servicios,centro

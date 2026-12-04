@@ -1,0 +1,8 @@
+elemento_pep,proyecto,nombre,receptor,porcentaje
+REC2024-MANT,REC2024,Mantenimiento en parada,MANT,50
+REC2024-REV,REC2024,Inspección y revisión,activo en curso,50
+REC2025-MANT,REC2025,Mantenimiento en parada,MANT,50
+REC2025-REV,REC2025,Inspección y revisión,activo en curso,50
+INV2024-01,INV2024,Modificaciones e inversión,activo en curso,100
+INV2025-01,INV2025,Modificaciones e inversión,activo en curso,100
+INV2026-01,INV2026,Modificaciones e inversión,activo en curso,100

@@ -1,0 +1,6 @@
+proyecto,nombre,tipo,estado,fecha_liberacion,fecha_fin,presupuesto
+REC2024,Recarga de 2024,recarga,cerrado,2024-02-01,2024-04-30,20900000.00
+REC2025,Recarga de 2025,recarga,cerrado,2025-08-01,2025-10-31,19250000.00
+INV2024,Inversión de 2024,inversion,cerrado,2024-01-01,2024-12-31,30000000.00
+INV2025,Inversión de 2025,inversion,cerrado,2025-01-01,2025-12-31,30000000.00
+INV2026,Inversión de 2026,inversion,creado,2026-01-01,2026-12-31,30000000.00

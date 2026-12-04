@@ -1,0 +1,4 @@
+centro_coste,nombre,nodo_padre,responsable,valido_desde,valido_hasta,centro_beneficio
+OPER,Operación,EXPL,Jefe de operación,1988-01-01,9999-12-31,MERIDIANA
+MANT,Mantenimiento,EXPL,Jefe de mantenimiento,1988-01-01,9999-12-31,MERIDIANA
+ESTR,Estructura y servicios,ESTRN,Director de administración,1988-01-01,9999-12-31,MERIDIANA
