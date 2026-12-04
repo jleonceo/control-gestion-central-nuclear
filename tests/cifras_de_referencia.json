@@ -1,4 +1,5 @@
 {
+  "cambio_04122026": "entrega corregida de los extractos de enero a junio de 2024 (impuesto del 7 % sobre la base del Real Decreto-ley 8/2023): el total del extracto, lo apuntado a centros y los tributos bajan 4.420.158,47 €, rehechos con el módulo csv y Decimal sobre data/raw/ (reglas 1.11)",
   "fuente": "controles del diccionario del origen, leyendo los CSV tal cual: filas, columnas y huella SHA-256; la huella de cada fichero del extracto, en data/raw/manifest.json",
   "fecha_datos": "2025-12-31",
   "tablas": {
@@ -14,13 +15,13 @@
     "presupuesto_gasto_2026": {"filas": 39, "columnas": 15, "sha256": "2479692899f55c46d26433327c6fb283d8fe9047fb66a32032ad6fd54a014769"},
     "presupuesto_proyectos": {"filas": 4, "columnas": 14, "sha256": "08d94a70ae9313fe4bef0457c70175f56a2a699ef1389a6c6154aaa24a75357a"}
   },
-  "extracto": {"filas": 911, "ficheros": 24, "columnas": 17, "suma_importe": "980311169.17"},
+  "extracto": {"filas": 911, "ficheros": 24, "columnas": 17, "suma_importe": "975891010.70"},
   "filas_total": 1047,
   "calidad": {
     "origen": "controles de la calidad de los datos (01/12/2026), leyendo los CSV de data/raw/ tal cual sobre las tablas enteras; las del plan de calidad aprobado el 01/12/2026 y las reglas de negocio 1.4, apartado 5, con las ocho comprobaciones básicas aparte",
     "apuntes": 911,
     "ficheros_extracto": 24,
-    "suma_extracto": "980311169.17",
+    "suma_extracto": "975891010.70",
     "apuntes_fecha_fuera_de_su_fichero": 0,
     "presupuestos": {
       "presupuesto_gasto_2025": {"filas_antes": 13, "filas_despues": 156, "suma": "455456018.10"},
@@ -89,16 +90,16 @@
       "dim_activo": {"filas": 7, "coste": "2792130000.00"}
     },
     "hechos_extracto": {
-      "ficheros": 24, "filas": 911, "importe": "980311169.17",
+      "ficheros": 24, "filas": 911, "importe": "975891010.70",
       "vacios": {"centro_coste": 110, "elemento_pep": 829, "activo": 801},
       "elemento_pep_liquidado": {"4900000101": "REC2024-MANT", "4900000141": "REC2024-MANT", "4900000699": "REC2025-MANT", "4900000739": "REC2025-MANT"}
     },
-    "apuntes_a_centros": {"apuntes": 801, "importe": "897806169.17"},
+    "apuntes_a_centros": {"apuntes": 801, "importe": "893386010.70"},
     "componente_mwh": {
       "amortizacion": {"apuntes": 82, "importe": "193097222.26"},
       "combustible": {"apuntes": 23, "importe": "85988508.48"},
       "operacion_mantenimiento": {"apuntes": 579, "importe": "243114997.62"},
-      "tributos": {"apuntes": 117, "importe": "375605440.81"}
+      "tributos": {"apuntes": 117, "importe": "371185282.34"}
     },
     "hechos_presupuesto_gasto": {
       "filas": 624,

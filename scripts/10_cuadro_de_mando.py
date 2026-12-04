@@ -50,8 +50,9 @@ ESQUEMA_VISUAL = "https://developer.microsoft.com/json-schemas/fabric/item/repor
 ESQUEMA_PAGINA = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json"
 ESQUEMA_PAGINAS = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json"
 
-# Colores de las reglas de salida (G3): azul la serie, naranja solo lo desfavorable o la alerta, gris la referencia
-AZUL, NARANJA, GRIS, TINTA, SECUNDARIO = "#2a78d6", "#eb6834", "#898781", "#0b0b0b", "#52514e"
+# Colores (G3 y versión 1.1): azul la serie y gris el presupuesto, como antes; una desviación va
+# en naranja si es desfavorable y en verde si es favorable, con el color que da su medida (el gris no)
+AZUL, NARANJA, VERDE, GRIS, TINTA, SECUNDARIO = "#2a78d6", "#eb6834", "#1baf7a", "#898781", "#0b0b0b", "#52514e"
 REJILLA, FONDO_TARJETA = "#e1e0d9", "#f3f3f1"
 
 # Los filtros, de lo general a lo concreto (D8): el tiempo, el árbol de centros, la partida y el proyecto
@@ -64,10 +65,13 @@ MESES = ("enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|n
          "|ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic")
 CIFRA = re.compile(rf"\b({MESES})\b|\b20[2-9]\d\b|\d{{1,2}}/\d{{1,2}}/\d{{2,4}}|\b\d{{1,3}}(\.\d{{3}})+\b|\b\d{{3,}}\b",
                    re.IGNORECASE)
+# Lo que ocupa una letra de 18 px en un rótulo o un subtítulo, medido en el PDF del 04/12/2026
+PX_POR_LETRA = 11
 # Textos fijos con una cifra que no cambia con el cierre: la regla que la fija
 EXCEPCIONES = {
-    "Presupuesto flexible: el presupuesto con el gasto variable ajustado a los MWh producidos. Una desviación se explica "
-    "si pasa a la vez el 5 % del flexible y 100.000 €.": "el umbral de R1; cambia solo si cambia la regla",
+    "Presupuesto flexible: el presupuesto con el gasto variable ajustado a los MWh producidos, sin el efecto de producir "
+    "distinto. Una desviación se explica si pasa a la vez el 5 % del flexible y 100.000 €.":
+        "el umbral de R1; cambia solo si cambia la regla",
 }
 
 
@@ -203,9 +207,11 @@ def texto(nombre, pos, valor, tam, negrita=False, col=TINTA):
                                    "padding": [{"properties": {k: lit("0D") for k in ("top", "bottom", "left", "right")}}]}})
 
 
-def tarjeta(nombre, pos, m, rotulo, alerta=False):
-    """Tarjeta: cifra de 36 entera, como en las tablas, y rótulo de 18 sobre fondo gris claro."""
-    valor = {"fontSize": lit("36D"), "fontColor": color(NARANJA if alerta else AZUL), "labelDisplayUnits": lit("1D")}
+def tarjeta(nombre, pos, m, rotulo, color_medida=None):
+    """Tarjeta: cifra de 36 entera, como en las tablas, y rótulo de 18 sobre fondo gris claro. La cifra va en azul;
+    si es una desviación, en el color que da su medida: naranja si es desfavorable y verde si es favorable."""
+    valor = {"fontSize": lit("36D"), "fontColor": color_de_medida(color_medida) if color_medida else color(AZUL),
+             "labelDisplayUnits": lit("1D")}
     return visual(nombre, pos, {
         "visualType": "cardVisual",
         "query": {"queryState": {"Data": {"projections": [medida(m)]}}},
@@ -340,22 +346,28 @@ def pagina_gasto(p):
     """¿Cómo va el gasto frente al presupuesto?"""
     v = [titulo(p + "01", "El gasto de la central frente a su presupuesto")]
     v += filtros(p, ORDEN_FILTROS[:4], {"Calendario.anio": ANIO_CON_PRESUPUESTO})
-    v += tarjetas(p, [("Gasto real €", "Gasto real (€)", False), ("Presupuesto €", "Presupuesto (€)", False),
-                      ("Desviación €", "Desviación (€; positiva, desfavorable)", True),
-                      ("Ejecución del presupuesto", "Ejecución del presupuesto", False)])
+    v += tarjetas(p, [("Gasto real €", "Gasto real (€)", None), ("Presupuesto €", "Presupuesto (€)", None),
+                      ("Desviación €", "Desviación (€; positiva, desfavorable)", "Color de la desviación"),
+                      ("Ejecución del presupuesto", "Ejecución del presupuesto", None)])
     v.append(texto(p + "02", (32, 316, 1856, 36),
                    "Gasto: los apuntes a los tres centros de coste. Solo el último año cerrado tiene presupuesto, así "
                    "que la desviación compara esos meses.", 18, col=SECUNDARIO))
-    v.append(grafico(p + "03", (32, 360, 900, 704), "clusteredColumnChart", MES,
-                     [medida("Gasto real €", "Gasto real"), medida("Presupuesto €", "Presupuesto")],
-                     "Gasto real y presupuesto de cada mes", "En €. Azul: gasto real · gris: presupuesto",
-                     "Gráfico de columnas: gasto real y presupuesto de cada mes cerrado",
-                     colores=[AZUL, GRIS], ordenar=ORDEN_MES, etiquetas=False))
+    # El puente del presupuesto al real (versión 1.1): lo que separa la tarjeta del presupuesto de la del real, paso a paso.
+    # Barras y no cascada: en la cascada el presupuesto de partida salía como subida, en el color de lo desfavorable
+    v.append(grafico(p + "03", (32, 360, 900, 704), "clusteredBarChart",
+                     columna("pasos_puente", "paso", "Paso"),
+                     [medida("Puente del presupuesto al real €", "Importe")],
+                     "Del presupuesto al real: qué explica la desviación",
+                     "En €. Suman la desviación. Naranja: sube el gasto · verde: lo baja",
+                     "Gráfico de barras: la desviación partida en producir distinto de lo previsto, el precio de las "
+                     "partidas que siguen a los MWh, la recarga y los gastos fijos",
+                     color_medida="Color del paso del puente", ordenar=orden_columna("pasos_puente", "orden"),
+                     leyenda=False))
     # El real de los mismos meses que el presupuesto: sin filtro de año, el real de dos años no se compara con uno
     v.append(tabla(p + "04", (948, 360, 940, 704), [columna("dim_clase_coste", "nombre", "Partida")],
                    [medida("Gasto real con presupuesto €", "Real"), medida("Presupuesto €", "Presupuesto"),
                     medida("Desviación €", "Desviación")],
-                   "Gasto y presupuesto por partida", "En €. Desviación en naranja si es desfavorable",
+                   "Gasto y presupuesto por partida", "En €. Desviación en naranja si es desfavorable y en verde si es favorable",
                    "Tabla por partida: gasto real, presupuesto y desviación",
                    ordenar=orden_medida("Gasto real con presupuesto €"),
                    color_fila=("Desviación €", "Color de la desviación")))
@@ -366,21 +378,25 @@ def pagina_desviaciones(p):
     """¿Qué desviaciones pasan el umbral y a quién se piden?"""
     v = [titulo(p + "01", "Las desviaciones frente al presupuesto flexible y a quién se piden")]
     v += filtros(p, ORDEN_FILTROS[:4], {"Calendario.anio": ANIO_CON_PRESUPUESTO})
-    v += tarjetas(p, [("Desviación frente al flexible €", "Desviación frente al flexible (€)", True),
-                      ("Combinaciones revisadas", "Partida, centro y mes revisados", False),
-                      ("Sobre el umbral", "Pasan el umbral", True),
-                      ("Sobre el umbral, a sus responsables", "Se piden a su responsable", False)])
+    # La desviación frente al flexible no es la de la página 1: no lleva lo que cambió el gasto por producir distinto.
+    # El rótulo lo dice corto, porque el largo salía cortado en el PDF del 04/12; la nota de debajo lo explica entero
+    v += tarjetas(p, [("Desviación frente al flexible €", "Desviación sin producir distinto (€)",
+                       "Color de la desviación frente al flexible"),
+                      ("Combinaciones revisadas", "Partida, centro y mes revisados", None),
+                      ("Sobre el umbral", "Pasan el umbral", None),
+                      ("Sobre el umbral, a sus responsables", "Se piden a su responsable", None)])
     v.append(texto(p + "02", (32, 316, 1856, 36), list(EXCEPCIONES)[0], 18, col=SECUNDARIO))
     # La tabla lleva siete columnas: con 940 px la desviación quedaba detrás de la barra (revisión del 03/12)
-    v.append(grafico(p + "03", (32, 360, 760, 704), "clusteredBarChart", columna("dim_clase_coste", "nombre", "Partida"),
+    # 700 px y no 760: la tabla necesita 1.140 para «Director de administración» sin barra de desplazamiento (PDF del 04/12)
+    v.append(grafico(p + "03", (32, 360, 700, 704), "clusteredBarChart", columna("dim_clase_coste", "nombre", "Partida"),
                      [medida("Desviación frente al flexible €", "Desviación frente al flexible")],
                      "Desviación frente al flexible por partida",
-                     "En €. Naranja: la partida tiene alguna desviación que pasa el umbral",
-                     "Gráfico de barras: desviación frente al flexible de cada partida, en naranja si alguna de sus "
-                     "desviaciones pasa el umbral", color_medida="Color del umbral",
+                     "En €. En color si pasa el umbral: naranja sube, verde baja",
+                     "Gráfico de barras: desviación frente al flexible de cada partida; en color, las que tienen alguna "
+                     "desviación que pasa el umbral", color_medida="Color del umbral",
                      ordenar=orden_medida("Desviación frente al flexible €"), leyenda=False))
     # Sin la columna del centro: el responsable ya lo dice, y con ella «A quién se pide» no cabía (captura del 03/12)
-    v.append(tabla(p + "04", (808, 360, 1080, 704),
+    v.append(tabla(p + "04", (748, 360, 1140, 704),
                    [columna("dim_clase_coste", "nombre", "Partida"), MES | {}],
                    [medida("Real sobre el umbral €", "Real"), medida("Flexible sobre el umbral €", "Flexible"),
                     medida("Desviación sobre el umbral €", "Desviación"), medida("A quién se pide", "A quién se pide")],
@@ -396,8 +412,8 @@ def pagina_produccion(p):
     v = [titulo(p + "01", "La producción de la central y el coste de cada MWh")]
     # Con un año elegido: sin él, los MWh producidos de dos años salían junto a los presupuestados de uno (revisión)
     v += filtros(p, ORDEN_FILTROS[:4], {"Calendario.anio": ANIO_CON_PRESUPUESTO})
-    v += tarjetas(p, [("MWh producidos", "MWh producidos", False), ("MWh presupuestados", "MWh presupuestados", False),
-                      ("Factor de carga", "Factor de carga", False), ("Coste por MWh €", "Coste por MWh (€)", False)])
+    v += tarjetas(p, [("MWh producidos", "MWh producidos", None), ("MWh presupuestados", "MWh presupuestados", None),
+                      ("Factor de carga", "Factor de carga", None), ("Coste por MWh €", "Coste por MWh (€)", None)])
     v.append(texto(p + "02", (32, 316, 1856, 36),
                    "La producción es de toda la central: no cambia con el centro ni con la partida. Un mes entero en "
                    "parada no tiene coste por MWh.", 18, col=SECUNDARIO))
@@ -423,20 +439,23 @@ def pagina_recarga(p):
     v = [titulo(p + "01", "La recarga: su coste frente al presupuesto")]
     v += filtros(p, [ORDEN_FILTROS[0], ORDEN_FILTROS[1], ORDEN_FILTROS[4]],
                  {"Calendario.anio": ANIO_CON_PRESUPUESTO, "dim_elemento_pep.nombre_proyecto": RECARGA_CON_PRESUPUESTO})
-    v += tarjetas(p, [("Coste de la recarga €", "Coste de la recarga (€)", False),
-                      ("Presupuesto de la recarga €", "Presupuesto (€)", False),
-                      ("Desviación de la recarga €", "Desviación (€; positiva, desfavorable)", True),
-                      ("Días de parada", "Días de parada de la central", False)])
+    v += tarjetas(p, [("Coste de la recarga €", "Coste de la recarga (€)", None),
+                      ("Presupuesto de la recarga €", "Presupuesto (€)", None),
+                      ("Desviación de la recarga €", "Desviación (€; positiva, desfavorable)",
+                       "Color de la desviación de la recarga"),
+                      ("Días de parada", "Días de parada de la central", None)])
+    # La recarga anterior sí tiene presupuesto de proyecto; lo que no tiene es su reparto por meses (versión 1.1)
     v.append(texto(p + "02", (32, 316, 1856, 36),
-                   "Coste: los trabajos de la recarga cargados a su proyecto. La recarga no lleva centro de coste: se "
-                   "filtra por proyecto. La recarga anterior no tiene presupuesto.", 18, col=SECUNDARIO))
+                   "Coste: los trabajos de la recarga cargados a su proyecto, que no lleva centro de coste. La recarga "
+                   "anterior tiene presupuesto de proyecto, no repartido por meses: no se compara mes a mes.", 18,
+                   col=SECUNDARIO))
     v.append(grafico(p + "03", (32, 360, 900, 704), "clusteredBarChart",
                      columna("dim_elemento_pep", "nombre_elemento", "Elemento"),
                      [medida("Coste de la recarga €", "Coste"), medida("Presupuesto de la recarga €", "Presupuesto")],
                      "Coste y presupuesto por elemento del proyecto", "En €. Azul: coste · gris: presupuesto",
                      "Gráfico de barras: coste y presupuesto de cada elemento del proyecto de la recarga",
                      colores=[AZUL, GRIS]))
-    v.append(tabla(p + "04", (948, 360, 940, 704), [MES | {}],
+    v.append(tabla(p + "04", (948, 360, 940, 380), [MES | {}],
                    # Solo los meses con coste de la recarga y la desviación en naranja si es desfavorable (revisión)
                    [medida("Coste de la recarga €", "Coste"), medida("Presupuesto de la recarga €", "Presupuesto"),
                     medida("Desviación de la recarga €", "Desviación"),
@@ -445,6 +464,15 @@ def pagina_recarga(p):
                    "Tabla por mes: coste y presupuesto de la recarga, desviación y días de parada",
                    ordenar=ORDEN_MES,
                    color_fila=("Desviación de la recarga €", "Color de la desviación de la recarga")))
+    # La desviación de la recarga del último año partida en días de más y coste por día, con los días presupuestados al
+    # lado de los reales y la energía que no se produjo (versión 1.1). Son las cifras del informe: no cambian con los filtros
+    v.append(tabla(p + "05", (948, 756, 940, 308), [],
+                   [medida("P4 Días presupuestados", "Días previstos"), medida("P4 Días reales", "Días reales"),
+                    medida("P4 Eficiencia €", "Días de más (€)"), medida("P4 Coste por día €", "Coste por día (€)"),
+                    medida("P4 Energía no producida MWh", "MWh no producidos")],
+                   "La desviación de la recarga partida", "No cambia con los filtros. La energía no producida no es gasto",
+                   "Tabla: días presupuestados y reales, la desviación por los días de más y por el coste por día, y la "
+                   "energía que no se produjo", totales=False))
     return "La recarga", v
 
 
@@ -486,6 +514,20 @@ def textos_fijos(vis):
             yield valor.strip("'")
 
 
+def textos_que_no_caben(vis):
+    """Los rótulos de tarjeta y los subtítulos más largos que su visual: salen cortados con «...». Con la letra de 18
+    caben unas 11 px por letra, medido en el PDF del 04/12/2026; se dejan 20 px de margen."""
+    ancho = vis["position"]["width"]
+    cabe = int((ancho - 20) / PX_POR_LETRA)
+    largos = []
+    for camino, valor in recorrer(vis):
+        if (isinstance(valor, str) and camino[-1] == "Value" and valor.startswith("'") and "text" in camino
+                and ("subTitle" in camino or (vis["visual"]["visualType"] == "cardVisual" and "label" in camino))):
+            if len(valor.strip("'")) > cabe:
+                largos.append(valor.strip("'"))
+    return largos
+
+
 def cifra_escrita(t):
     """La cifra que caduca escrita en un texto, o None."""
     if t in EXCEPCIONES:
@@ -522,6 +564,8 @@ def faltas(lista, medidas, comprobadas):
                 m = v["visual"]["query"]["queryState"]["Data"]["projections"][0]["field"]["Measure"]["Property"]
                 if m not in comprobadas:
                     malas.append(f"{p['nombre']}: la tarjeta de «{m}» no está en la tabla de comprobaciones")
+            for t in textos_que_no_caben(v):
+                malas.append(f"{p['nombre']}: el texto «{t}» no cabe en su visual de {v['position']['width']} px")
             for t in textos_fijos(v):
                 c = cifra_escrita(t)
                 if c:
@@ -577,10 +621,7 @@ def escribir(lista, informe):
 
 def principal():
     """Comprueba el intérprete, monta las páginas, pasa las guardias y escribe. Devuelve el código de salida."""
-    motivo = entorno_del_caso.motivo_para_parar()
-    if motivo:
-        print(f"PARADO: hay que lanzarlo con el entorno del caso: {motivo}")
-        return 1
+    entorno_del_caso.avisar()
     try:
         lista = paginas()
         malas = faltas(lista, medidas_del_modelo(TMDL_MEDIDAS), medidas_comprobadas(TMDL_COMPROBACIONES))

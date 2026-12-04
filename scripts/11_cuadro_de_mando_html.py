@@ -23,6 +23,7 @@ Sale con 0 si escribe y con 1 si para.
 """
 
 import calendar
+import csv
 import datetime as dt
 import hashlib
 import html
@@ -53,12 +54,23 @@ import entorno_del_caso  # noqa: E402
 ORDEN = [(RUTA_IND, CASO / "scripts" / "06_indicadores.py"),
          (PROC / "hechos_extracto.parquet", CASO / "scripts" / "04_transformacion_datos.py")]
 
-# Los filtros con los que el cuadro se abre, los de las páginas del Power BI: el último año cerrado con presupuesto
-FILTROS_DE_PARTIDA = {"anio": 2025, "mes": "Todos", "centro": "Todos", "partida": "Todos", "proyecto": "Recarga de 2025"}
-
-# La actividad presupuestada de la regla R3 y las fechas de la parada presupuestada (reglas de negocio §5)
+# La actividad presupuestada de la regla R3. La parada presupuestada de cada año la mantiene control de gestión en
+# data/parametros/ (reglas de negocio §5); un año con la fila vacía no tiene recarga
 POTENCIA_MW, FACTOR_PRESUPUESTADO = 1000, 0.90
-PARADA_PRESUPUESTADA = (dt.date(2025, 9, 15), dt.date(2025, 10, 19))
+RUTA_PARADAS = DATA / "parametros" / "paradas_presupuestadas.csv"
+
+
+def paradas_presupuestadas():
+    """La parada presupuestada de cada año, de su primer a su último día, o None si el año no tiene recarga."""
+    with open(RUTA_PARADAS, encoding="utf-8", newline="") as h:
+        return {int(f["anio"]): (dt.date.fromisoformat(f["primer_dia"]), dt.date.fromisoformat(f["ultimo_dia"]))
+                if f["primer_dia"] else None for f in csv.DictReader(h)}
+
+
+def filtros_de_partida(d):
+    """Los filtros con los que se abre el cuadro: el año de la fecha de cierre y la última recarga."""
+    return {"anio": int(d["fecha_datos"][:4]), "mes": "Todos", "centro": "Todos", "partida": "Todos",
+            "proyecto": d["listas"]["proyectos"][0]}
 CLASE_RECARGA = "CL10"          # los trabajos de la recarga cargados a su proyecto (reglas de negocio §3)
 
 CENTIMO = 0.005
@@ -113,10 +125,11 @@ def cerca(a, b, tol=CENTIMO):
 
 def mwh_presupuestados(anio, mes):
     """MWh presupuestados de un mes por la regla R3: cada día fuera de la parada presupuestada, 24 h a 1.000 MW y 0,90."""
+    parada = paradas_presupuestadas().get(anio)
     dias = 0
     for d in range(1, calendar.monthrange(anio, mes)[1] + 1):
         dia = dt.date(anio, mes, d)
-        if not PARADA_PRESUPUESTADA[0] <= dia <= PARADA_PRESUPUESTADA[1]:
+        if parada is None or not parada[0] <= dia <= parada[1]:
             dias += 1
     return dias * 24 * POTENCIA_MW * FACTOR_PRESUPUESTADO
 
@@ -157,7 +170,8 @@ def preparar_datos():
         pasa, recarga = bool(f["pasa_umbral"]), bool(f["con_la_recarga"])
         quien = "Proyecto de la recarga" if recarga else centros.loc[f["centro_coste"], "responsable"]
         desv.append([anio, mes, centros.loc[f["centro_coste"], "nombre"], f["nombre"], f["real"], f["flexible"],
-                     f["desviacion_flexible"], int(pasa), int(recarga), quien if pasa else None])
+                     f["desviacion_flexible"], int(pasa), int(recarga), quien if pasa else None, f["presupuesto"],
+                     f["grupo"]])
 
     # La operación de la planta, con los MWh presupuestados solo en los años con presupuesto de gasto
     anios_con_presupuesto = set(presupuesto["anio"])
@@ -181,6 +195,11 @@ def preparar_datos():
     def filas(df, cols):
         return [[x.item() if hasattr(x, "item") else x for x in fila] for fila in df[cols].itertuples(index=False)]
 
+    # La recarga del último año partida en días y coste por día, con la energía que no se produjo (pregunta 4, versión 1.1)
+    p4 = {c["nombre"]: c["valor"] for c in next(x for x in ind["preguntas"] if x["id"] == "P4")["cifras"]}
+    reparto = [p4.get(k) for k in ("dias_presupuestados", "dias_reales", "eficiencia", "coste_por_dia",
+                                   "energia_no_producida_mwh")]
+
     return {
         "fecha_datos": ind["fecha_datos"],
         "gasto": filas(gasto, ["anio", "mes", "centro", "partida", "importe"]),
@@ -189,6 +208,7 @@ def preparar_datos():
         "oper": operacion,
         "recarga": filas(recarga, ["proyecto", "elemento", "anio", "mes", "importe"]),
         "recarga_presu": filas(recarga_presu, ["proyecto", "elemento", "anio", "mes", "importe"]),
+        "recarga_reparto": reparto,
         "listas": {
             "anios": sorted({int(x) for x in gasto["anio"]}),
             "centros": [centros.loc[c, "nombre"] for c in ["OPER", "MANT", "ESTR"] if c in centros.index],
@@ -255,6 +275,19 @@ def resumen(d, f):
     }
 
 
+PASOS_PUENTE = [("Producir distinto de lo previsto", None), ("Precio de las partidas que siguen a los MWh", "variable"),
+                ("La recarga, la parte que va a gasto", "escalonado"), ("Gastos fijos", "fijo")]
+
+
+def puente(d, f):
+    """Los cuatro pasos del presupuesto al real con los filtros `f` (versión 1.1): producir distinto, el flexible menos el
+    presupuesto (R3 y R4); y lo que queda frente al flexible en las partidas variables, en las de la recarga y en las
+    fijas. Suman el real menos el presupuesto de las combinaciones de la pregunta 3."""
+    dv = [r for r in d["desv"] if _vale(f, r[0], r[1], r[2], r[3])]
+    return [(paso, sum(r[5] - r[10] for r in dv) if grupo is None else sum(r[4] - r[5] for r in dv if r[11] == grupo))
+            for paso, grupo in PASOS_PUENTE]
+
+
 # =====================================================================================================================
 # 4 · Comprobaciones: las cifras sin filtros contra indicadores.json (scripts/06), antes de escribir
 # =====================================================================================================================
@@ -267,26 +300,39 @@ def comparaciones(d):
         p = next(x for x in ind["preguntas"] if x["id"] == pregunta)
         return next(c["valor"] for c in p["cifras"] if c["nombre"] == nombre)
 
-    r = resumen(d, FILTROS_DE_PARTIDA)
-    r24 = resumen(d, FILTROS_DE_PARTIDA | {"anio": 2024})
+    f = d["filtros_de_partida"]
+    a = f["anio"]
+    r = resumen(d, f)
+    ranterior = resumen(d, f | {"anio": a - 1})
     p3 = next(x for x in ind["preguntas"] if x["id"] == "P3")
+    p4 = next(x for x in ind["preguntas"] if x["id"] == "P4")
     filas = [
-        ("gasto real de 2025", r["gasto"]["real"], "P3 real", cifra("P3", "real"), CENTIMO),
-        ("presupuesto de 2025", r["gasto"]["presupuesto"], "P3 presupuesto", cifra("P3", "presupuesto"), CENTIMO),
+        (f"gasto real de {a}", r["gasto"]["real"], "P3 real", cifra("P3", "real"), CENTIMO),
+        (f"presupuesto de {a}", r["gasto"]["presupuesto"], "P3 presupuesto", cifra("P3", "presupuesto"), CENTIMO),
         ("partida, centro y mes revisados", r["desviaciones"]["combinaciones"], "P3 combinaciones",
          cifra("P3", "combinaciones"), 0),
         ("pasan el umbral", r["desviaciones"]["pasan"], "P3 pasan_umbral", cifra("P3", "pasan_umbral"), 0),
         ("se piden a su responsable", r["desviaciones"]["a_responsable"], "P3 al_centro", cifra("P3", "al_centro"), 0),
-        ("MWh presupuestados de 2025", r["produccion"]["mwh_presupuestados"], "P3 mwh presupuestado",
+        (f"MWh presupuestados de {a}", r["produccion"]["mwh_presupuestados"], "P3 mwh presupuestado",
          p3["detalle"]["mwh"]["presupuestado"], CENTIMO),
-        ("coste por MWh de 2025", r["produccion"]["coste_mwh"], "P5 coste_mwh_2025", cifra("P5", "coste_mwh_2025"), CENTIMO),
-        ("coste por MWh de 2024", r24["produccion"]["coste_mwh"], "P5 coste_mwh_2024", cifra("P5", "coste_mwh_2024"), CENTIMO),
-        ("coste de la recarga de 2025", r["recarga"]["coste"], "P4 coste_real_proyecto", cifra("P4", "coste_real_proyecto"), CENTIMO),
-        ("presupuesto de la recarga", r["recarga"]["presupuesto"], "P4 presupuesto_proyecto",
-         cifra("P4", "presupuesto_proyecto"), CENTIMO),
-        ("desviación de la recarga", r["recarga"]["desviacion"], "P4 desviacion_recarga", cifra("P4", "desviacion_recarga"), CENTIMO),
-        ("días de parada de 2025", r["recarga"]["dias"], "P4 dias_reales", cifra("P4", "dias_reales"), 0),
+        (f"coste por MWh de {a}", r["produccion"]["coste_mwh"], f"P5 coste_mwh_{a}", cifra("P5", f"coste_mwh_{a}"),
+         CENTIMO),
+        (f"coste por MWh de {a - 1}", ranterior["produccion"]["coste_mwh"], f"P5 coste_mwh_{a - 1}",
+         cifra("P5", f"coste_mwh_{a - 1}"), CENTIMO),
+        ("puente del presupuesto al real", sum(v for _, v in puente(d, f)), "P3 real menos presupuesto",
+         cifra("P3", "real") - cifra("P3", "presupuesto"), CENTIMO),
     ]
+    # La recarga solo se compara en un año que la tiene: en otro, la pregunta 4 va sin cifras (scripts/06)
+    if p4["cifras"]:
+        filas += [
+            (f"coste de la recarga de {a}", r["recarga"]["coste"], "P4 coste_real_proyecto",
+             cifra("P4", "coste_real_proyecto"), CENTIMO),
+            ("presupuesto de la recarga", r["recarga"]["presupuesto"], "P4 presupuesto_proyecto",
+             cifra("P4", "presupuesto_proyecto"), CENTIMO),
+            ("desviación de la recarga", r["recarga"]["desviacion"], "P4 desviacion_recarga",
+             cifra("P4", "desviacion_recarga"), CENTIMO),
+            (f"días de parada de {a}", r["recarga"]["dias"], "P4 dias_reales", cifra("P4", "dias_reales"), 0),
+        ]
     return [{"cifra": n, "cuadro": v, "referencia": ref, "valor_referencia": vr,
              "diferencia": None if v is None or vr is None else float(v) - float(vr),
              "coincide": cerca(v, vr, tol)} for n, v, ref, vr, tol in filas]
@@ -328,7 +374,7 @@ main{padding:0 24px}.pestana{display:none}.pestana.activa{display:block}
 h2{font-size:19px;margin:6px 0 8px}
 .cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .cifra{background:#f3f3f1;padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cifra .num{font-size:28px;font-weight:700;color:#2a78d6}.cifra .num.mal{color:#eb6834}
+.cifra .num{font-size:28px;font-weight:700;color:#2a78d6}.cifra .num.mal{color:#eb6834}.num.bien{color:#1baf7a}
 .cifra .eti{font-size:13px;color:#0b0b0b;overflow:hidden;text-overflow:ellipsis}.cifra .ctx{font-size:12px;color:#52514e}
 .nota{color:#52514e;font-size:12.5px;margin:6px 0 4px}
 .fila{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -336,7 +382,7 @@ h2{font-size:19px;margin:6px 0 8px}
 .tabla{max-height:300px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:12.5px}
 th{position:sticky;top:0;background:#fff;text-align:right;font-weight:600;border-bottom:1px solid #0b0b0b;padding:3px 6px}
 th:first-child,td:first-child{text-align:left}td{text-align:right;padding:2px 6px;white-space:nowrap}
-tr.total td{border-top:1px solid #0b0b0b;font-weight:700}td.mal{color:#eb6834}
+tr.total td{border-top:1px solid #0b0b0b;font-weight:700}td.mal{color:#eb6834}td.bien{color:#1baf7a}
 footer{padding:8px 24px;color:#52514e;font-size:12px}
 #tip{position:fixed;display:none;background:#fff;border:1px solid #898781;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:6px 8px;font-size:12px;max-width:320px;pointer-events:none;z-index:9}
 svg text{font-family:'Segoe UI',Arial,sans-serif}
@@ -372,14 +418,18 @@ CUERPO = (
               [("real", "Gasto real (€)"), ("presupuesto", "Presupuesto (€)"),
                ("desviacion", "Desviación (€; positiva, desfavorable)"), ("ejecucion", "Ejecución del presupuesto")],
               "Gasto: los apuntes a los tres centros de coste. Solo el último año cerrado tiene presupuesto.",
-              [("Gasto real y presupuesto de cada mes", "En €. Azul: real · gris: presupuesto"),
-               ("Gasto y presupuesto por partida", "En €, de los meses con presupuesto. Naranja: desfavorable")])
+              [("Del presupuesto al real: qué explica la desviación", "En €. Suman la desviación. Naranja: sube el "
+                "gasto · verde: lo baja"),
+               ("Gasto y presupuesto por partida", "En €, de los meses con presupuesto. Naranja: desfavorable · verde: "
+                "favorable")])
     + seccion("desviaciones", "Las desviaciones frente al presupuesto flexible y a quién se piden",
-              [("desviacion_flexible", "Desviación frente al flexible (€)"), ("combinaciones", "Partida, centro y mes revisados"),
+              [("desviacion_flexible", "Desviación sin producir distinto (€)"),
+               ("combinaciones", "Partida, centro y mes revisados"),
                ("pasan", "Pasan el umbral"), ("a_responsable", "Se piden a su responsable")],
               "Flexible: el presupuesto con el gasto variable ajustado a los MWh producidos. Se explica si pasa el 5 % y "
               "100.000 €.",
-              [("Desviación frente al flexible por partida", "En €. Naranja: pasa el umbral"),
+              [("Desviación frente al flexible por partida", "En €. Pasan el umbral: naranja, desfavorable; verde, "
+                "favorable"),
                ("Las desviaciones que pasan el umbral", "En €. Las de la recarga se explican en su proyecto")])
     + seccion("produccion", "La producción de la central y el coste de cada MWh",
               [("mwh", "MWh producidos"), ("mwh_presupuestados", "MWh presupuestados"), ("factor", "Factor de carga"),
@@ -390,18 +440,22 @@ CUERPO = (
     + seccion("recarga", "La recarga: su coste frente al presupuesto",
               [("coste", "Coste de la recarga (€)"), ("presupuesto", "Presupuesto (€)"),
                ("desviacion", "Desviación (€; positiva, desfavorable)"), ("dias", "Días de parada de la central")],
-              "Coste: los trabajos de la recarga cargados a su proyecto. La recarga de 2024 no tiene presupuesto.",
+              "Coste: los trabajos cargados a su proyecto. La recarga anterior tiene presupuesto de proyecto, no "
+              "repartido por meses.",
               [("Coste y presupuesto por elemento del proyecto", "En €. Azul: coste · gris: presupuesto"),
-               ("Coste y presupuesto de cada mes", "En €, con los días de parada")])
+               ("Coste y presupuesto de cada mes", "En €, con los días de parada. Debajo, la del último año partida")])
     + '</main><footer id="pie"></footer><div id="tip" role="tooltip"></div>'
 )
 
 JS = r"""
 const D = JSON.parse(document.getElementById('datos').textContent);
-const AZUL='#2a78d6', NARANJA='#eb6834', GRIS='#898781', TINTA='#0b0b0b', SEC='#52514e', REJ='#e1e0d9';
+const AZUL='#2a78d6', NARANJA='#eb6834', VERDE='#1baf7a', GRIS='#898781', TINTA='#0b0b0b', SEC='#52514e', REJ='#e1e0d9';
+// El color de una desviación por su signo: naranja si sube el gasto, verde si lo baja, gris si es cero
+function colorSigno(v){return v>0?NARANJA:(v<0?VERDE:SEC);}
+function claseSigno(v){return v>0?'mal':(v<0?'bien':'');}
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const MESES_L=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const PARTIDA={anio:2025,mes:'Todos',centro:'Todos',partida:'Todos',proyecto:'Recarga de 2025'};
+const PARTIDA=D.filtros_de_partida;
 const APLICA={gasto:['anio','mes','centro','partida'],desviaciones:['anio','mes','centro','partida'],
   produccion:['anio','mes','centro','partida'],recarga:['anio','mes','proyecto']};
 let F=Object.assign({},PARTIDA), P='gasto';
@@ -456,8 +510,8 @@ function textoViendo(){const a=APLICA[P],t=[];if(a.includes('mes')&&F.mes!=='Tod
   if(a.includes('proyecto'))t.push(F.proyecto);return 'Viendo: '+t.join(' · ');}
 
 // Piezas: cifra, etiqueta al pasar el ratón, SVG
-function cifra(p,n,v,texto,tip,mal){const el=document.getElementById('c-'+p+'-'+n);el.dataset.valor=v===null?'':String(v);
-  const nu=el.querySelector('.num');nu.textContent=texto;nu.classList.toggle('mal',!!mal);el.dataset.tip=tip;}
+function cifra(p,n,v,texto,tip,signo){const el=document.getElementById('c-'+p+'-'+n);el.dataset.valor=v===null?'':String(v);
+  const nu=el.querySelector('.num');nu.textContent=texto;nu.classList.toggle('mal',signo>0);nu.classList.toggle('bien',signo<0);el.dataset.tip=tip;}
 function svg(w,h){return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img">`;}
 function escala(max){if(max<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(max)));for(const m of[1,2,2.5,5,10])if(m*e>=max)return m*e;return 10*e;}
 // El eje de los euros escribe los millones como «M€», como los documentos del caso; los demás, el número entero
@@ -501,25 +555,29 @@ function mesesDelFiltro(){return F.mes==='Todos'?[1,2,3,4,5,6,7,8,9,10,11,12]:[F
 function dibujarGasto(r){const g=r.gasto;
   cifra('gasto','real',g.real,num(g.real),'Gasto real: suma de los apuntes a los tres centros de coste en la selección.');
   cifra('gasto','presupuesto',g.presupuesto,num(g.presupuesto),'Presupuesto del escenario base de los meses de la selección.');
-  cifra('gasto','desviacion',g.desviacion,num(g.desviacion),'Gasto real de los meses con presupuesto menos el presupuesto. Positiva: se gastó más.',g.desviacion>0);
+  cifra('gasto','desviacion',g.desviacion,num(g.desviacion),'Gasto real de los meses con presupuesto menos el presupuesto. Positiva: se gastó más.',g.desviacion);
   cifra('gasto','ejecucion',g.ejecucion,pct(g.ejecucion),'Gasto real de los meses con presupuesto entre el presupuesto.');
-  const ms=mesesDelFiltro(),gs=D.gasto.filter(x=>vale(x[0],x[1],x[2],x[3])),ps=D.presupuesto.filter(x=>vale(x[0],x[1],x[2],x[3]));
-  columnas('g-gasto-1',ms.map(m=>MESES[m-1]),ms.map(m=>gs.filter(x=>x[1]===m).reduce((s,x)=>s+x[4],0)),
-    ms.map(m=>{const q=ps.filter(x=>x[1]===m);return q.length?q.reduce((s,x)=>s+x[4],0):null;}),'Gasto real','Presupuesto','€');
+  const gs=D.gasto.filter(x=>vale(x[0],x[1],x[2],x[3])),ps=D.presupuesto.filter(x=>vale(x[0],x[1],x[2],x[3]));
+  // El puente: el mismo cálculo que puente() en Python
+  const dv=D.desv.filter(x=>vale(x[0],x[1],x[2],x[3]));
+  const pasos=[['Producir distinto de lo previsto',dv.reduce((s,x)=>s+x[5]-x[10],0)]].concat(
+    [['Precio de las partidas que siguen a los MWh','variable'],['La recarga, la parte que va a gasto','escalonado'],['Gastos fijos','fijo']]
+      .map(([n,gr])=>[n,dv.filter(x=>x[11]===gr).reduce((s,x)=>s+x[4]-x[5],0)]));
+  barras('g-gasto-1',pasos.map(x=>x[0]),pasos.map(x=>x[1]),pasos.map(x=>colorSigno(x[1])),pasos.map(x=>`${x[0]}: ${num(x[1])} €`));
   const mp=new Set(ps.map(x=>x[1]+'|'+x[3]+'|'+x[2])),parts=[...new Set(gs.map(x=>x[3]))];
   const filas=parts.map(pa=>{const rr=gs.filter(x=>x[3]===pa&&mp.has(x[1]+'|'+pa+'|'+x[2])).reduce((s,x)=>s+x[4],0),
     pp=ps.filter(x=>x[3]===pa).reduce((s,x)=>s+x[4],0);return [pa,rr,pp,rr-pp];}).filter(f=>f[2]!==0).sort((a,b)=>b[1]-a[1]);
-  tabla('g-gasto-2',['Partida','Real','Presupuesto','Desviación'],filas.map(f=>[f[0],num(f[1]),num(f[2]),{t:num(f[3]),cls:f[3]>0?'mal':''}]),
-    filas.length?['Total',num(filas.reduce((s,f)=>s+f[1],0)),num(filas.reduce((s,f)=>s+f[2],0)),{t:num(filas.reduce((s,f)=>s+f[3],0)),cls:filas.reduce((s,f)=>s+f[3],0)>0?'mal':''}]:null);}
+  tabla('g-gasto-2',['Partida','Real','Presupuesto','Desviación'],filas.map(f=>[f[0],num(f[1]),num(f[2]),{t:num(f[3]),cls:claseSigno(f[3])}]),
+    filas.length?['Total',num(filas.reduce((s,f)=>s+f[1],0)),num(filas.reduce((s,f)=>s+f[2],0)),{t:num(filas.reduce((s,f)=>s+f[3],0)),cls:claseSigno(filas.reduce((s,f)=>s+f[3],0))}]:null);}
 
 function dibujarDesviaciones(r){const v=r.desviaciones;
-  cifra('desviaciones','desviacion_flexible',v.desviacion_flexible,num(v.desviacion_flexible),'Gasto real menos el presupuesto flexible de las combinaciones de la selección.',v.desviacion_flexible>0);
+  cifra('desviaciones','desviacion_flexible',v.desviacion_flexible,num(v.desviacion_flexible),'Gasto real menos el presupuesto flexible de las combinaciones de la selección. No lleva lo que cambió el gasto por producir distinto de lo previsto.',v.desviacion_flexible);
   cifra('desviaciones','combinaciones',v.combinaciones,num(v.combinaciones),'Combinaciones de partida, centro y mes con presupuesto revisadas.');
-  cifra('desviaciones','pasan',v.pasan,num(v.pasan),'Desviaciones que pasan a la vez el 5 % del flexible y 100.000 €.',v.pasan>0);
+  cifra('desviaciones','pasan',v.pasan,num(v.pasan),'Desviaciones que pasan a la vez el 5 % del flexible y 100.000 €.');
   cifra('desviaciones','a_responsable',v.a_responsable,num(v.a_responsable),'De las que pasan el umbral, las que se piden al responsable del centro; las demás, al proyecto de la recarga.');
   const dv=D.desv.filter(x=>vale(x[0],x[1],x[2],x[3])),parts=[...new Set(dv.map(x=>x[3]))];
   const f=parts.map(pa=>{const q=dv.filter(x=>x[3]===pa);return [pa,redondeo(q.reduce((s,x)=>s+x[6],0),2),q.some(x=>x[7])];}).sort((a,b)=>b[1]-a[1]);
-  barras('g-desviaciones-1',f.map(x=>x[0]),f.map(x=>x[1]),f.map(x=>x[2]?NARANJA:AZUL),f.map(x=>`${x[0]} · desviación frente al flexible: ${num(x[1])} €${x[2]?' · alguna pasa el umbral':''}`));
+  barras('g-desviaciones-1',f.map(x=>x[0]),f.map(x=>x[1]),f.map(x=>x[2]?colorSigno(x[1]):SEC),f.map(x=>`${x[0]} · desviación frente al flexible: ${num(x[1])} €${x[2]?' · alguna pasa el umbral':''}`));
   const pas=dv.filter(x=>x[7]).sort((a,b)=>b[6]-a[6]);
   tabla('g-desviaciones-2',['Partida','Mes','Real','Flexible','Desviación','A quién se pide'],pas.map(x=>[x[3],MESES[x[1]-1]+' '+x[0],num(x[4]),num(x[5]),num(x[6]),x[9]]));}
 
@@ -539,7 +597,7 @@ function dibujarProduccion(r){const v=r.produccion;
 function dibujarRecarga(r){const v=r.recarga;
   cifra('recarga','coste',v.coste,num(v.coste),'Trabajos de la recarga cargados a los elementos de su proyecto.');
   cifra('recarga','presupuesto',v.presupuesto,num(v.presupuesto),'Presupuesto de los elementos del proyecto en los meses de la selección.');
-  cifra('recarga','desviacion',v.desviacion,num(v.desviacion),'Coste menos presupuesto de los elementos con presupuesto. Positiva: costó más.',v.desviacion>0);
+  cifra('recarga','desviacion',v.desviacion,num(v.desviacion),'Coste menos presupuesto de los elementos con presupuesto. Positiva: costó más.',v.desviacion);
   cifra('recarga','dias',v.dias,num(v.dias),'Días de parada de la central en los meses de la selección.');
   const rc=D.recarga.filter(x=>x[0]===F.proyecto&&vale(x[2],x[3])),rp=D.recarga_presu.filter(x=>x[0]===F.proyecto&&vale(x[2],x[3]));
   const els=[...new Set(rc.map(x=>x[1]).concat(rp.map(x=>x[1])))].sort();
@@ -549,8 +607,12 @@ function dibujarRecarga(r){const v=r.recarga;
   const f=ms.map(m=>{const c=rc.filter(x=>x[3]===m).reduce((s,x)=>s+x[4],0),q=rp.filter(x=>x[3]===m),p=q.length?q.reduce((s,x)=>s+x[4],0):null,
     dias=D.oper.filter(x=>x[0]===F.anio&&x[1]===m).reduce((s,x)=>s+x[4],0);return [MESES[m-1]+' '+F.anio,c,p,p===null?null:c-p,dias];});
   const tc=f.reduce((s,x)=>s+x[1],0),tp=f.some(x=>x[2]!==null)?f.reduce((s,x)=>s+(x[2]||0),0):null,td=f.some(x=>x[3]!==null)?f.reduce((s,x)=>s+(x[3]||0),0):null;
-  tabla('g-recarga-2',['Mes','Coste','Presupuesto','Desviación','Días de parada'],f.map(x=>[x[0],num(x[1]),num(x[2]),{t:num(x[3]),cls:x[3]>0?'mal':''},num(x[4])]),
-    f.length?['Total',num(tc),num(tp),{t:num(td),cls:td>0?'mal':''},num(f.reduce((s,x)=>s+x[4],0))]:null);}
+  tabla('g-recarga-2',['Mes','Coste','Presupuesto','Desviación','Días de parada'],f.map(x=>[x[0],num(x[1]),num(x[2]),{t:num(x[3]),cls:claseSigno(x[3])},num(x[4])]),
+    f.length?['Total',num(tc),num(tp),{t:num(td),cls:claseSigno(td)},num(f.reduce((s,x)=>s+x[4],0))]:null);
+  // La recarga del último año partida, debajo: las cifras de la pregunta 4, que no cambian con los filtros (versión 1.1)
+  const R=D.recarga_reparto;if(R&&R[0]!==null){const l=document.querySelector('#g-recarga-2 .lienzo');
+    l.innerHTML+='<div class="tabla"><table><thead><tr><th>Días previstos</th><th>Días reales</th><th>Días de más (€)</th><th>Coste por día (€)</th><th>MWh no producidos</th></tr></thead><tbody><tr>'
+      +[num(R[0]),num(R[1]),num(R[2]),num(R[3]),num(R[4])].map((c,i)=>`<td${i===2||i===3?' class="'+claseSigno(R[i])+'"':''}>${c}</td>`).join('')+'</tr></tbody></table></div>';}}
 
 // Un filtro en gris dice al pasar el ratón en qué pestañas se usa, para que no parezca un fallo
 function dondeSeUsa(k){const n=[...document.querySelectorAll('nav button')].filter(b=>APLICA[b.dataset.p].includes(k)).map(b=>b.textContent);
@@ -609,11 +671,11 @@ def montar_html(d):
 
 def main():
     """Comprueba, calcula, compara y escribe; para sin escribir si algo no cuadra."""
-    motivo = entorno_del_caso.motivo_para_parar()
-    exigir(motivo is None, f"hay que lanzarlo con el entorno del caso: {motivo}")
+    entorno_del_caso.avisar()
     comprobar_orden(ORDEN)
     antes = huella(DATA)
     d = preparar_datos()
+    d["filtros_de_partida"] = filtros_de_partida(d)
     comp = comparaciones(d)
     malas = [c for c in comp if not c["coincide"]]
     exigir(not malas, "cifras que no dan las de indicadores.json: " + "; ".join(
@@ -627,8 +689,8 @@ def main():
         "fecha_datos": d["fecha_datos"],
         "fecha_ejecucion": dt.datetime.now().isoformat(timespec="seconds"),
         "artefactos": [str(p.relative_to(CASO)).replace("\\", "/") for p in (RUTA_HTML, RUTA_CSV)],
-        "filtros_de_partida": FILTROS_DE_PARTIDA,
-        "cifras_sin_filtros": resumen(d, FILTROS_DE_PARTIDA),
+        "filtros_de_partida": d["filtros_de_partida"],
+        "cifras_sin_filtros": resumen(d, d["filtros_de_partida"]),
         "comparaciones_con_indicadores": comp,
         "todas_coinciden": all(c["coincide"] for c in comp),
         "minimo_de_casos": {"valor": None, "motivo": "no aplica: el caso no tiene clientes; cada cifra suma apuntes de la central"},

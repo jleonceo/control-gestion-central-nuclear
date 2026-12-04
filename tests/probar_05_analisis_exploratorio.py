@@ -206,7 +206,8 @@ def centros_pequenos():
          "nodo": "EXPL", "nombre_nodo": "Explotación", "raiz": "MERIDIANA", "nombre_raiz": "Central"}])
 
 
-def escribir_caso(carpeta, con_dos_objetos=False, estado_transformacion="OK", huella_distinta=False):
+def escribir_caso(carpeta, con_dos_objetos=False, estado_transformacion="OK", huella_distinta=False,
+                  parada=("2025-09-15", "2025-10-19")):
     """Escribe el caso pequeño entero: las cinco tablas, el JSON de transformación con sus huellas, el de calidad con
     un problema y unas reglas de negocio sin la tabla «Lo esperable»."""
     if carpeta.exists():
@@ -229,6 +230,11 @@ def escribir_caso(carpeta, con_dos_objetos=False, estado_transformacion="OK", hu
             {"id": "C-03", "tabla": "operacion_mensual", "columna": "factor_carga",
              "resultado": "junio de 2025 trae un factor de 0,8000", "observacion": "texto de prueba"}]},
         ensure_ascii=False), encoding="utf-8")
+    # La parada presupuestada se lee de data/parametros/, escrita aquí con la del caso pequeño (o la que se pruebe)
+    parametros = carpeta / "data" / "parametros"
+    parametros.mkdir(parents=True)
+    (parametros / "paradas_presupuestadas.csv").write_text(
+        f"anio,proyecto,primer_dia,ultimo_dia\n2025,REC2025,{parada[0]},{parada[1]}\n2026,,,\n", encoding="utf-8")
     negocio = carpeta / "docs" / "negocio"
     negocio.mkdir(parents=True)
     (negocio / "reglas-negocio.md").write_text("# Reglas de prueba\n\nSin tabla de lo que cabe esperar.\n",
@@ -335,6 +341,7 @@ def probar_codigo():
     importados = re.findall(r"^\s*(?:import|from)\s+\S*0[1-4]_\w+", texto, flags=re.M)
     comprobar(not importados, f"importa otro script del caso: {importados}")
     comprobar('if __name__ == "__main__":' in texto, "el trabajo del script no va dentro de __main__")
+    comprobar("date(2025, 9, 15)" not in texto, "la parada presupuestada sigue escrita en el script")
     for nombre, viejo, _ in MUTANTES:
         comprobar(texto.count(viejo) == 1, f"{nombre}: la línea que cambia el mutante aparece "
                                            f"{texto.count(viejo)} veces (tiene que aparecer una)")
@@ -360,6 +367,14 @@ def probar_calculo():
     r2 = modulo.calcular(modulo.leer_tablas(caso2)[0])
     dos2 = [v for v in r2["validaciones"] if "dos objetos" in v["validacion"]]
     comprobar(len(dos2) == 1 and not dos2[0]["pasa"], "la validación de los dos objetos no dispara con uno")
+
+    # La parada sale de data/parametros/: movida al 20/09, septiembre tiene 11 días presupuestados y no 16
+    caso3 = TMP / "otra_parada"
+    escribir_caso(caso3, parada=("2025-09-20", "2025-10-19"))
+    r3 = modulo.calcular(modulo.leer_tablas(caso3)[0])
+    m3 = {x["mes"]: x["dias_parada_presupuestados"] for x in r3["mwh"]["meses"]}
+    comprobar(m3.get(9) == 11 and m3.get(10) == 19, f"la parada no sale de data/parametros/: {m3.get(9)}, {m3.get(10)}")
+    modulo.leer_tablas(caso)
     return modulo, tablas
 
 

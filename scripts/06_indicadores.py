@@ -54,24 +54,27 @@ import fecha_cierre  # noqa: E402
 # =====================================================================================================================
 
 # 1.1 Versión del método y años. La fecha de referencia no se escribe aquí: es la del último extracto de data/raw/
-# (reglas de negocio §5, «Fechas»). El año de las desviaciones es 2025, el único con presupuesto de gasto y con sus paradas
-# fechadas; un cierre de otro año para (guía del cierre)
+# (reglas de negocio §5, «Fechas»). El año de las desviaciones es el de esa fecha: lo fija fijar_anio() al calcular
 VERSION_METODO = "27/11/2026"
 SCRIPT = "scripts/06_indicadores.py"
-ANIO = 2025                              # el único año con presupuesto de gasto: el de las desviaciones
-ANIO_PRESUPUESTO = ANIO + 1              # el presupuesto que se construye (R10)
-ESCENARIO_REAL = "base"                  # 2025 solo tiene el escenario base
+ANIO = None                              # el año de la fecha de cierre: el de las desviaciones
+ANIO_PRESUPUESTO = None                  # el presupuesto que se construye (R10): el año siguiente
+ESCENARIO_REAL = "base"                  # el escenario con el que se compara el real
 
-# 1.2 La actividad que lleva dentro el presupuesto (R3) y las dos paradas de 2025, fechadas de su primer a su último
-# día parado (reglas de negocio §5)
+# 1.2 La actividad que lleva dentro el presupuesto (R3) y las paradas del año, fechadas de su primer a su último día
+# parado (reglas de negocio §5). La presupuestada la mantiene control de gestión en data/parametros/; la real sale de los días
+# de parada de la operación. Un año sin recarga no tiene ninguna de las dos
 POTENCIA_MW = 1000
 FACTOR_PRESUPUESTADO = 0.90
-PARADA_PRESUPUESTADA = (date(2025, 9, 15), date(2025, 10, 19))
-PARADA_REAL = (date(2025, 9, 15), date(2025, 10, 26))
+PARAMETROS = Path(__file__).resolve().parents[1] / "data" / "parametros"
+PARADA_PRESUPUESTADA = None
+PARADA_REAL = None
 CAMBIO_TARIFA_ENRESA = date(2024, 7, 1)  # reglas de negocio §5: la tarifa de Enresa cambia el 01/07/2024
 
-# 1.3 Las clases de coste que nombran las reglas (§4 y R3 a R10), con su tarifa presupuestada donde la tienen
-TARIFAS = {"CL01": 10.2564, "CL02": 6.65, "CL04": 6.1}
+# 1.3 Las clases de coste que nombran las reglas (§4 y R3 a R10). La tarifa presupuestada de cada variable, la vigente
+# el 1 de enero del año, sale de data/parametros/tarifas.csv
+TARIFAS = {}
+NOMBRE_TARIFA = {"CL01": "Enresa", "CL02": "ecotasa", "CL04": "combustible"}     # cómo se nombran en los textos
 CL_IMPUESTO_7, TIPO_IMPUESTO_7 = "CL03", 0.07
 CL_IMPUESTO_COMBUSTIBLE, CL_CSN = "CL05", "CL06"
 CLASES_OM = ("CL07", "CL08", "CL09")
@@ -85,7 +88,8 @@ UMBRAL_PCT, UMBRAL_EUR = 0.05, 100000.0
 COEFICIENTE_FISCAL = 0.03
 SUBIDA_OM = 1.02
 CSN_2026 = 5299683.90
-IMPUESTO_COMBUSTIBLE_MES = 3250421.05
+# El impuesto sobre el combustible gastado de cada mes del presupuesto es el último del extracto: el ciclo de la última
+# recarga repartido en 18 meses. El Excel del script 07 lo calcula desde los kilos; los dos caminos se cuadran
 CIERRE = {"base": date(2029, 12, 31), "prorroga": date(2034, 12, 31), "prorroga_sin_ivpee": date(2034, 12, 31)}
 SIN_IMPUESTO_7 = {"prorroga_sin_ivpee"}
 
@@ -230,6 +234,53 @@ def leer_entradas(caso):
     return tablas, sumas, entradas
 
 
+def leer_parametros(anio, carpeta=None):
+    """La parada presupuestada del año y la tarifa de cada variable vigente el 1 de enero, de data/parametros/.
+
+    Un año sin fila en paradas_presupuestadas.csv para: no se supone que no tiene recarga. Un año con la fila vacía es
+    un año sin recarga presupuestada."""
+    carpeta = carpeta or PARAMETROS
+    paradas = pd.read_csv(carpeta / "paradas_presupuestadas.csv", dtype=str, keep_default_na=False)
+    fila = paradas[paradas["anio"] == str(anio)]
+    if len(fila) != 1:
+        raise Parada(f"data/parametros/paradas_presupuestadas.csv no trae una sola fila de {anio}")
+    fila = fila.iloc[0]
+    parada = None if not fila["primer_dia"] else (date.fromisoformat(fila["primer_dia"]),
+                                                  date.fromisoformat(fila["ultimo_dia"]))
+    tarifas = pd.read_csv(carpeta / "tarifas.csv", dtype={"clase_coste": str, "desde": str})
+    tarifas = tarifas[tarifas["desde"] <= date(anio, 1, 1).isoformat()].sort_values("desde")
+    return parada, {c: float(g["eur_mwh"].iloc[-1]) for c, g in tarifas.groupby("clase_coste")}
+
+
+def parada_de_la_operacion(oper, anio):
+    """La parada real del año, de su primer a su último día, desde los días de parada de cada mes de la operación.
+
+    La parada es seguida: el primer mes con días parados acaba parado y el último empieza parado. Sin días parados en
+    el año, no hay parada."""
+    del_anio = oper[(oper["mes"].dt.year == anio) & (oper["dias_parada"].fillna(0).astype(int) > 0)]
+    if del_anio.empty:
+        return None
+    primero, ultimo = del_anio.iloc[0], del_anio.iloc[-1]
+    fin_primero = primero["mes"].to_timestamp(how="end").date()
+    inicio = fin_primero - timedelta(days=int(primero["dias_parada"]) - 1)
+    fin = ultimo["mes"].to_timestamp().date() + timedelta(days=int(ultimo["dias_parada"]) - 1)
+    return inicio, fin
+
+
+def fijar_anio(fecha, oper):
+    """El año de las desviaciones es el de la fecha de cierre; con él, su parada presupuestada, su parada real y las
+    tarifas presupuestadas (reglas de negocio §5 y R3)."""
+    global ANIO, ANIO_PRESUPUESTO, PARADA_PRESUPUESTADA, PARADA_REAL, TARIFAS
+    ANIO, ANIO_PRESUPUESTO = fecha.year, fecha.year + 1
+    PARADA_PRESUPUESTADA, TARIFAS = leer_parametros(ANIO)
+    PARADA_REAL = parada_de_la_operacion(oper, ANIO)
+
+
+def dias_presupuestados_parados(mes):
+    """Días de un mes dentro de la parada presupuestada del año; cero si el año no tiene."""
+    return dias_parados_en_mes(mes.year, mes.month, *PARADA_PRESUPUESTADA) if PARADA_PRESUPUESTADA else 0
+
+
 def preparar(tablas, fecha):
     """Tipos de trabajo: meses como periodos, importes en céntimos y las dimensiones indexadas por su clave; la fecha de
     cierre y los años cerrados enteros a esa fecha, los únicos que se concilian con la tabla fiscal (reglas de negocio §5)."""
@@ -241,6 +292,7 @@ def preparar(tablas, fecha):
     oper = tablas["hechos_operacion"].copy()
     oper["mes"] = a_mes(oper["mes"])
     oper = oper.sort_values("mes").reset_index(drop=True)
+    fijar_anio(fecha, oper)
     pres = tablas["hechos_presupuesto_gasto"].copy()
     pres["mes"] = a_mes(pres["fecha_mes"])
     pproy = tablas["hechos_presupuesto_proyectos"].copy()
@@ -297,6 +349,19 @@ def proyecto_de_recarga(d, anio):
     if len(proyectos) != 1:
         raise Parada(f"hay {len(proyectos)} proyectos de recarga que terminan en {anio}")
     return proyectos[0]
+
+
+def hay_recarga(d, anio):
+    """Si el año tiene recarga. Sin parada presupuestada ni real y sin proyecto de recarga que termine en el año, no
+    tiene; si solo falta una de las tres cosas, para: los datos se contradicen."""
+    e = d["elem"]
+    proyectos = (e["tipo_proyecto"] == "recarga") & np.array([f.year == anio for f in e["fecha_fin"]])
+    if not proyectos.any() and PARADA_PRESUPUESTADA is None and PARADA_REAL is None:
+        return False
+    if PARADA_PRESUPUESTADA is None or PARADA_REAL is None:
+        raise Parada(f"{anio} tiene proyecto de recarga o días de parada, pero le falta la parada presupuestada en "
+                     "data/parametros/ o los días parados en la operación")
+    return True
 
 
 def activos_de_la_recarga(d, proyecto):
@@ -649,12 +714,14 @@ def pregunta_2(d, p1):
 
 def mwh_presupuestados(mes):
     """MWh presupuestados del mes (R3): 1.000 MW por las horas sin la parada presupuestada por 0,90."""
-    parados = dias_parados_en_mes(mes.year, mes.month, *PARADA_PRESUPUESTADA)
+    parados = dias_presupuestados_parados(mes)
     return POTENCIA_MW * (mes.days_in_month - parados) * 24 * FACTOR_PRESUPUESTADO
 
 
 def dias_de_mas_por_mes():
     """Días de parada de más de la recarga del año en cada mes: de la parada presupuestada a la real (R5 y R7)."""
+    if not PARADA_PRESUPUESTADA or not PARADA_REAL:
+        return {}
     dias, dia = {}, PARADA_PRESUPUESTADA[1] + timedelta(days=1)
     while dia <= PARADA_REAL[1]:
         clave = pd.Period(dia, "M")
@@ -665,6 +732,8 @@ def dias_de_mas_por_mes():
 
 def meses_de_la_revision_de_la_recarga(d):
     """Meses del año en que la amortización de la revisión es la de la recarga de ese año (va con la recarga, R6)."""
+    if not hay_recarga(d, ANIO):
+        return []
     activos = activos_de_la_recarga(d, proyecto_de_recarga(d, ANIO))
     ext = d["ext"]
     sel = (ext["clase_coste"] == CL_AMORT_REV) & ext["activo"].isin(activos) & (ext["mes"].dt.year == ANIO)
@@ -753,8 +822,9 @@ def pregunta_3(d, meses_validos):
     """Qué desviaciones de 2025 pasan el umbral, de qué tipo son y a quién se piden."""
     t = tabla_desviaciones(d, meses_validos)
     n = tabla_con_numpy(d, meses_validos)
-    proyecto = proyecto_de_recarga(d, ANIO)
-    nombre_proyecto = d["elem"].loc[d["elem"]["proyecto"] == proyecto, "nombre_proyecto"].iloc[0]
+    proyecto = proyecto_de_recarga(d, ANIO) if hay_recarga(d, ANIO) else None
+    nombre_proyecto = (d["elem"].loc[d["elem"]["proyecto"] == proyecto, "nombre_proyecto"].iloc[0] if proyecto
+                       else None)
     responsable = d["centros"]["responsable"]
     # 6.1 A quién (R11): al responsable del centro por su cargo; lo de la recarga, a su proyecto
     t["a_quien"] = np.where(~t["pasa_umbral"], None, np.where(
@@ -874,8 +944,26 @@ def recarga_del_anio(d, anio):
             "dias": int(op["dias_parada"].sum()), "op": op}
 
 
+def pregunta_4_sin_recarga(d):
+    """La pregunta 4 en un año sin recarga: sin cifras y con su motivo."""
+    return {
+        "id": "P4", "pregunta": f"¿Cuántos euros se desvió la recarga de {ANIO}? ¿Qué parte viene de los días de más y "
+                                "qué parte del coste por día?",
+        "decision": f"cuánto se desvió la recarga de {ANIO} y por qué",
+        "planteamiento": "metodo/04_planteamientos.md, fila 4", "funcion": "otra", "funcion_adaptada": "R6",
+        "poblacion": {"regla": "el proyecto de la recarga del año", "periodo": f"{ANIO}", "filas": 0,
+                      "unidad": "proyecto", "entidades": 0},
+        "cifras": [], "referencia": {"que_es": "la recarga del año anterior", "valor": None, "filas": 0},
+        "comprobaciones": {}, "motivos_null": {}, "comprobaciones_propias": {}, "estado": "SIN CALCULAR",
+        "sin_calcular": f"{ANIO} no tiene recarga: no hay parada presupuestada en data/parametros/, ni días parados "
+                        "en la operación, ni proyecto de recarga que termine en el año",
+        "sin_conclusion": [], "limites": [], "detalle": {}}
+
+
 def pregunta_4(d):
     """La desviación de la recarga de 2025 en días y en coste por día; al lado, la energía que no se produjo."""
+    if not hay_recarga(d, ANIO):
+        return pregunta_4_sin_recarga(d), {"eficiencia": 0.0, "coste_por_dia": 0.0}
     r = recarga_del_anio(d, ANIO)
     coste_real, presupuesto, dias_reales = r["coste"], r["presupuesto"], r["dias"]
     dias_reales_2 = (PARADA_REAL[1] - PARADA_REAL[0]).days + 1
@@ -902,7 +990,7 @@ def pregunta_4(d):
     valor_energia = sum(n * 24 * POTENCIA_MW * FACTOR_PRESUPUESTADO * float(precio_de[m])
                         for m, n in dias_de_mas.items())
     # Segunda vía de la energía: los días de más de cada mes en la operación frente a los presupuestados
-    de_mas_op = {m: max(0, int(x) - dias_parados_en_mes(m.year, m.month, *PARADA_PRESUPUESTADA))
+    de_mas_op = {m: max(0, int(x) - dias_presupuestados_parados(m))
                  for m, x in zip(r["op"]["mes"], r["op"]["dias_parada"])}
     energia_2 = sum(n * 24 * POTENCIA_MW * FACTOR_PRESUPUESTADO for n in de_mas_op.values())
     valor_energia_2 = sum(n * 24 * POTENCIA_MW * FACTOR_PRESUPUESTADO * float(precio_de[m])
@@ -1038,7 +1126,11 @@ def pregunta_5(d):
     # 8.3 La subida de un año al siguiente, con los mismos meses de los dos años (reglas de negocio §5, lo anual al cerrar el
     # año): con el año cerrado son los doce y se usa el año entero tal cual; a mitad de año, los que lleva el último.
     # La parte de Enresa (su coste por MWh de un año frente al otro) y el resto
-    comunes = sorted({m.month for m in meses if m.year == anios[-1]} & {m.month for m in meses if m.year == anios[0]})
+    # La subida compara el año de cierre con el anterior, no el primero y el último que traen los datos
+    anterior, actual = ANIO - 1, ANIO
+    if anterior not in por_anio or actual not in por_anio:
+        raise Parada(f"la subida del coste por MWh necesita {anterior} y {actual} en los datos")
+    comunes = sorted({m.month for m in meses if m.year == actual} & {m.month for m in meses if m.year == anterior})
 
     def mismos_meses(anio):
         """El año con solo los meses comunes a los dos años; si los tiene todos, el año entero ya calculado."""
@@ -1051,7 +1143,7 @@ def pregunta_5(d):
                 "componentes": {c: float(por_mes.loc[suyos, c].sum()) / mwh_suyo for c in componentes},
                 "enresa_mwh": float(enresa_mes[suyos].sum()) / mwh_suyo}
 
-    primero, ultimo = mismos_meses(anios[0]), mismos_meses(anios[-1])
+    primero, ultimo = mismos_meses(anterior), mismos_meses(actual)
     subida = ultimo["coste_mwh"] - primero["coste_mwh"]
     parte_enresa = ultimo["enresa_mwh"] - primero["enresa_mwh"]
     suma_comp = sum(ultimo["componentes"].values()) - sum(primero["componentes"].values())
@@ -1061,14 +1153,14 @@ def pregunta_5(d):
     subida_por_producir = primero["gasto"] / ultimo["mwh"] - primero["coste_mwh"]
     subida_por_gastar = (ultimo["gasto"] - primero["gasto"]) / ultimo["mwh"]
     en_comunes = np.isin(np.array([m.month for m in del_centro["mes"]]), comunes)
-    g0_np = float(a_gasto[(a_anio == anios[0]) & en_comunes].sum())
-    g1_np = float(a_gasto[(a_anio == anios[-1]) & en_comunes].sum())
-    q0_np = float(oper.loc[[m for m in meses if m.year == anios[0] and m.month in comunes], "mwh_brutos"]
+    g0_np = float(a_gasto[(a_anio == anterior) & en_comunes].sum())
+    g1_np = float(a_gasto[(a_anio == actual) & en_comunes].sum())
+    q0_np = float(oper.loc[[m for m in meses if m.year == anterior and m.month in comunes], "mwh_brutos"]
                   .to_numpy().sum())
-    q1_np = float(oper.loc[[m for m in meses if m.year == anios[-1] and m.month in comunes], "mwh_brutos"]
+    q1_np = float(oper.loc[[m for m in meses if m.year == actual and m.month in comunes], "mwh_brutos"]
                   .to_numpy().sum())
     enresa_np = {a: float(a_gasto[(a_anio == a) & en_comunes & (a_clase == CL_ENRESA)].sum()) / q
-                 for a, q in ((anios[0], q0_np), (anios[-1], q1_np))}
+                 for a, q in ((anterior, q0_np), (actual, q1_np))}
     gastar_np = (g1_np - g0_np) / q1_np
     cifras += [cifra("subida_por_producir", subida_por_producir, (g1_np / q1_np - g0_np / q0_np) - gastar_np,
                      "EUR/MWh", len(meses), "gasto del primer año entre los MWh de cada año · subida menos la parte de "
@@ -1078,7 +1170,7 @@ def pregunta_5(d):
                      EXACTO)]
     cifras += [cifra("subida_coste_mwh", subida, suma_comp, "EUR/MWh", len(meses),
                      "coste de un año menos el otro · suma de los componentes", EXACTO),
-               cifra("subida_parte_enresa", parte_enresa, enresa_np[anios[-1]] - enresa_np[anios[0]], "EUR/MWh",
+               cifra("subida_parte_enresa", parte_enresa, enresa_np[actual] - enresa_np[anterior], "EUR/MWh",
                      len(meses), "Enresa por MWh de un año menos el otro · numpy sobre los apuntes de los mismos meses",
                      EXACTO),
                cifra("subida_parte_resto", subida - parte_enresa, suma_comp - parte_enresa, "EUR/MWh", len(meses),
@@ -1095,7 +1187,7 @@ def pregunta_5(d):
               "despues": float(enresa_mes[despues].sum()) / float(oper.loc[despues, "mwh_brutos"].sum()),
               "desde": CAMBIO_TARIFA_ENRESA.isoformat()}
     comprobaciones, motivos = comprobaciones_metodo(
-        unidad=not d["oper"]["mes"].duplicated().any(), referencia=len(anios) == 2,
+        unidad=not d["oper"]["mes"].duplicated().any(), referencia={anterior, actual} <= set(anios),
         cobertura=all(x["coste_mwh"] is not None for x in filas if x["mwh"] > 0),
         periodos=all(pd.Period(x["mes"], "M") in meses for x in filas))
     return {
@@ -1122,8 +1214,8 @@ def pregunta_5(d):
         "detalle": {"meses": filas, "por_anio": {str(k): v for k, v in por_anio.items()},
                     "tarifa_enresa_en_su_anio": tarifa,
                     "comparacion": {"que_es": "la subida compara los mismos meses de los dos años (reglas de negocio §5)",
-                                    "meses": comunes, str(anios[0]): primero["coste_mwh"],
-                                    str(anios[-1]): ultimo["coste_mwh"]}}}
+                                    "meses": comunes, str(anterior): primero["coste_mwh"],
+                                    str(actual): ultimo["coste_mwh"]}}}
 
 
 # =====================================================================================================================
@@ -1204,6 +1296,11 @@ def pregunta_6(d):
             psel = (pres["escenario"] == ESCENARIO_REAL) & (pres["clase_coste"] == clase) & (
                 pres["mes"] == pd.Period(f"{ANIO}-{mes:02d}", "M"))
             pres_om[(clase, mes)] = float(pres.loc[psel, "importe"].sum())
+    # 9.3b El impuesto sobre el combustible gastado: el del último mes del extracto
+    comb = ext[ext["clase_coste"] == CL_IMPUESTO_COMBUSTIBLE].sort_values("fecha_contabilizacion")
+    if comb.empty:
+        raise Parada("el extracto no trae el impuesto sobre el combustible gastado")
+    impuesto_combustible_mes = float(comb["importe"].iloc[-1])
     # 9.4 La amortización: la de la instalación y las inversiones por escenario; la de la revisión de la recarga del año
     amort = amortizacion_2026(d)
     cuota_amort = {e: sum(x[f"cuota_{e}"] for x in amort) for e in CIERRE}
@@ -1230,7 +1327,7 @@ def pregunta_6(d):
                 elif clase == CL_IMPUESTO_7:
                     importe = 0.0 if escenario in SIN_IMPUESTO_7 else TIPO_IMPUESTO_7 * mwh[i] * precio[i]
                 elif clase == CL_IMPUESTO_COMBUSTIBLE:
-                    importe = IMPUESTO_COMBUSTIBLE_MES
+                    importe = impuesto_combustible_mes
                 elif clase == CL_CSN:
                     importe = CSN_2026 / 12
                 elif clase in CLASES_OM:
@@ -1280,7 +1377,7 @@ def pregunta_6(d):
     om_anual = SUBIDA_OM * sum(real_om.values())
     impuesto_anual = TIPO_IMPUESTO_7 * float(np.dot(mwh, precio))
     rev_anual = cuota_rev * sum(1 for m in meses_p if m <= fin_rev)
-    comun = sum(TARIFAS.values()) * float(mwh.sum()) + om_anual + CSN_2026 + 12 * IMPUESTO_COMBUSTIBLE_MES + rev_anual
+    comun = sum(TARIFAS.values()) * float(mwh.sum()) + om_anual + CSN_2026 + 12 * impuesto_combustible_mes + rev_anual
     totales = {}
     for e in escenarios:
         suyo = t[t["escenario"] == e]
@@ -1326,7 +1423,8 @@ def pregunta_6(d):
         "sin_conclusion": [],
         "limites": ["el precio de la energía de 2026 es el de la plantilla, porque no hay otra previsión (R10); si la "
                     "empresa da otra, cambia el impuesto del 7 %",
-                    "el tipo del impuesto del 7 % en la segunda mitad de 2026 no está en las fuentes: se usa el 7 %",
+                    "el impuesto del 7 % es el que fijaba la ley a 31/12/2025, la fecha del caso; el Real Decreto-ley "
+                    "18/2026, de 29 de junio, lo cambió después y no se usa",
                     "la tabla de favorable y desfavorable de las reglas (§6) no tiene fila para un presupuesto frente a "
                     "otro: la diferencia con la plantilla se dice por encima o por debajo"],
         "detalle": {"totales": totales, "precio_energia": [float(x) for x in precio],
@@ -1351,14 +1449,19 @@ def tipos_sin_signo(t, recarga, nivel=NIVEL_SIN_SIGNO):
             "precio_no_depende": sin_signo("precio", t["clase_coste"].isin(PRECIO_NO_DEPENDE)),
             "fijos_depende": sin_signo("gasto_fijos", ~variable & ~fuera & ~t["clase_coste"].isin(FIJOS_NO_DEPENDEN)),
             "fijos_no_depende": sin_signo("gasto_fijos", ~variable & t["clase_coste"].isin(FIJOS_NO_DEPENDEN)),
-            "recarga_eficiencia": abs(recarga["eficiencia"]), "recarga_coste_por_dia": abs(recarga["coste_por_dia"])}
+            "recarga_eficiencia": abs(recarga["eficiencia"]), "recarga_coste_por_dia": abs(recarga["coste_por_dia"]),
+            # Con su signo, para sumar en neto los dos efectos de los días de más (R5, reglas 1.11)
+            "recarga_eficiencia_con_signo": float(recarga["eficiencia"]),
+            "volumen_dias_de_mas_con_signo": float(t.loc[variable, "volumen_dias_de_mas"].sum())}
 
 
 def porcentaje_gestion(tipos):
-    """De cada 100 € de desviación, los que dependen de la gestión; el volumen de los días de más de la recarga, también
-    (R5, reglas 1.8)."""
-    depende = tipos["precio_depende"] + tipos["fijos_depende"] + tipos["recarga_eficiencia"] + tipos[
-        "recarga_coste_por_dia"] + tipos["volumen_dias_de_mas"]
+    """De cada 100 € de desviación, los que dependen de la gestión (R5).
+
+    La eficiencia de la recarga y el volumen de sus días de más tienen la misma causa, los días de parada de más: se
+    suman con su signo y la suma entra sin signo, para no contar dos veces el mismo hecho (reglas 1.11)."""
+    dias_neto = abs(tipos["recarga_eficiencia_con_signo"] + tipos["volumen_dias_de_mas_con_signo"])
+    depende = tipos["precio_depende"] + tipos["fijos_depende"] + dias_neto + tipos["recarga_coste_por_dia"]
     total = depende + tipos["volumen"] + tipos["precio_no_depende"] + tipos["fijos_no_depende"]
     return 100 * depende / total, depende, total
 
@@ -1375,7 +1478,7 @@ def cifra_que_mide_valor(d, t, recarga, meses_validos):
     fuera = (n["clase"] == CL_MANT_PARADA) | ((n["clase"] == CL_AMORT_REV) & np.isin(n["mes"], list(meses_rev)))
     v = n["variable"]
     # Los días de más de la segunda vía salen de los días de parada de la operación frente a la parada presupuestada
-    de_mas_op = {str(m): max(0, int(x) - dias_parados_en_mes(m.year, m.month, *PARADA_PRESUPUESTADA))
+    de_mas_op = {str(m): max(0, int(x) - dias_presupuestados_parados(m))
                  for m, x in zip(d["oper"]["mes"], d["oper"]["dias_parada"])}
     mwh_pres_n = np.array([mwh_presupuestados(pd.Period(m, "M")) for m in n["mes"]])
     por_mwh_n = np.array([TARIFAS.get(c, 0.0) for c in n["clase"]])
@@ -1386,10 +1489,10 @@ def cifra_que_mide_valor(d, t, recarga, meses_validos):
     dias_de_mas = float(np.abs(parte_n).sum())
     vol = float(np.abs(np.where(v, n["flexible"] - n["presupuesto"] - parte_n, 0.0)).sum())
     dep = float(np.abs(np.where(np.isin(n["clase"], list(PRECIO_DEPENDE)), n["real"] - n["flexible"], 0.0)).sum())
-    dep += dias_de_mas
     dep += float(np.abs(np.where(~v & ~fuera & ~np.isin(n["clase"], list(FIJOS_NO_DEPENDEN)),
                                  n["real"] - n["presupuesto"], 0.0)).sum())
-    dep += abs(recarga["eficiencia"]) + abs(recarga["coste_por_dia"])
+    # Los días de más en neto (reglas 1.11): la eficiencia con su signo más el volumen de esos días con el suyo
+    dep += abs(recarga["eficiencia"] + float(parte_n.sum())) + abs(recarga["coste_por_dia"])
     nodep = float(np.abs(np.where(np.isin(n["clase"], list(PRECIO_NO_DEPENDE)), n["real"] - n["flexible"], 0.0)).sum())
     nodep += float(np.abs(np.where(np.isin(n["clase"], list(FIJOS_NO_DEPENDEN)), n["real"] - n["presupuesto"],
                                    0.0)).sum())
@@ -1424,7 +1527,7 @@ def cifra_que_mide_valor(d, t, recarga, meses_validos):
         "funcion": "otra", "funcion_adaptada": "R5: suma de valores absolutos por tipo (absoluto frente a relativo)",
         "poblacion": {"regla": "las combinaciones de clase, centro y mes cerrado de 2025; la recarga por proyecto",
                       "periodo": f"{ANIO}", "filas": filas, "unidad": "clase, centro y mes", "entidades": filas},
-        "cifras": [cifra("pct_gestion", pct, pct_2, "EUR de cada 100", filas, "pandas por nivel · numpy fila a fila",
+        "cifras": [cifra("pct_gestion", pct, pct_2, "porcentaje", filas, "pandas por nivel · numpy fila a fila",
                          EXACTO),
                    cifra("depende", depende, dep, "EUR", filas, "pandas por nivel · numpy fila a fila"),
                    cifra("total_sin_signo", total, dep + nodep + vol, "EUR", filas,
@@ -1432,7 +1535,7 @@ def cifra_que_mide_valor(d, t, recarga, meses_validos):
                    cifra("volumen", tipos["volumen"], vol, "EUR", filas, "pandas por nivel · numpy fila a fila"),
                    cifra("volumen_dias_de_mas", tipos["volumen_dias_de_mas"], dias_de_mas, "EUR", filas,
                          "días de más de la parada fechada · días de parada de la operación frente a la presupuestada"),
-                   cifra("pct_gestion_rango", rango, rango_2, "EUR de cada 100", filas,
+                   cifra("pct_gestion_rango", rango, rango_2, "porcentaje", filas,
                          "pandas por nivel con el umbral de la tabla · numpy fila a fila con el umbral rehecho", EXACTO)],
         "referencia": {"que_es": "la misma cifra con el signo quitado por año, que deja a un mes favorable tapar uno "
                                  "desfavorable (caso en rojo del planteamiento)", "valor": pct_anio, "filas": filas},
@@ -1641,32 +1744,35 @@ def informe_md(d):
 
     # Pregunta 4
     p4 = p["P4"]
-    dt = p4["detalle"]
-    precio_txt = "; ".join(f"{mes_texto(m)}, {num(v, 2, ' €/MWh')}" for m, v in dt["precio_de_los_dias_de_mas"].items())
-    lineas += ["", "## Pregunta 4 · La desviación de la recarga de 2025", "",
-               f"La recarga de 2025 costó {eur(valor(d, 'P4', 'coste_real_proyecto'))} frente a los "
-               f"{eur(valor(d, 'P4', 'presupuesto_proyecto'))} de su proyecto: se desvió "
-               f"{eur(valor(d, 'P4', 'desviacion_recarga'))}, {dt['palabras']['desviacion']}.", "",
-               f"- **Días de más:** {num(valor(d, 'P4', 'dias_reales'))} días de parada frente a "
-               f"{num(valor(d, 'P4', 'dias_presupuestados'))} presupuestados. Los {dt['dias_de_mas']} días de más "
-               f"cuestan {eur(valor(d, 'P4', 'eficiencia'))} al coste por día presupuestado "
-               f"({dt['palabras']['eficiencia']}).",
-               f"- **Coste por día:** pasó de {eur(valor(d, 'P4', 'coste_dia_presupuestado'))} a "
-               f"{eur(valor(d, 'P4', 'coste_dia_real'))}. Por los días reales son "
-               f"{eur(valor(d, 'P4', 'coste_por_dia'))} ({dt['palabras']['coste_por_dia']}).", "",
-               f"Aparte, sin sumarla a la desviación porque no es un gasto de la central: los días de más dejaron de "
-               f"producir {num(valor(d, 'P4', 'energia_no_producida_mwh'), 0, ' MWh')}. Valen "
-               f"{eur(valor(d, 'P4', 'valor_energia_no_producida'))} al precio medio real del mes en que cayeron "
-               f"({precio_txt})."]
-    ra = dt["recarga_anterior"]
-    lineas += ["", f"Como referencia, la recarga de {int(d['fecha_datos'][:4]) - 1} costó {eur(ra['coste'])} frente a "
-                   f"{eur(ra['presupuesto'])} de su proyecto, en {ra['dias']} días ({eur(ra['coste_por_dia'])} por "
-                   f"día)."]
+    if p4.get("sin_calcular"):
+        lineas += ["", f"## Pregunta 4 · La recarga de {d['fecha_datos'][:4]}", "", f"Sin cifras: {p4['sin_calcular']}."]
+    else:
+        dt = p4["detalle"]
+        precio_txt = "; ".join(f"{mes_texto(m)}, {num(v, 2, ' €/MWh')}" for m, v in dt["precio_de_los_dias_de_mas"].items())
+        lineas += ["", f"## Pregunta 4 · La desviación de la recarga de {d['fecha_datos'][:4]}", "",
+                   f"La recarga de {d['fecha_datos'][:4]} costó {eur(valor(d, 'P4', 'coste_real_proyecto'))} frente a los "
+                   f"{eur(valor(d, 'P4', 'presupuesto_proyecto'))} de su proyecto: se desvió "
+                   f"{eur(valor(d, 'P4', 'desviacion_recarga'))}, {dt['palabras']['desviacion']}.", "",
+                   f"- **Días de más:** {num(valor(d, 'P4', 'dias_reales'))} días de parada frente a "
+                   f"{num(valor(d, 'P4', 'dias_presupuestados'))} presupuestados. Los {dt['dias_de_mas']} días de más "
+                   f"cuestan {eur(valor(d, 'P4', 'eficiencia'))} al coste por día presupuestado "
+                   f"({dt['palabras']['eficiencia']}).",
+                   f"- **Coste por día:** pasó de {eur(valor(d, 'P4', 'coste_dia_presupuestado'))} a "
+                   f"{eur(valor(d, 'P4', 'coste_dia_real'))}. Por los días reales son "
+                   f"{eur(valor(d, 'P4', 'coste_por_dia'))} ({dt['palabras']['coste_por_dia']}).", "",
+                   f"Aparte, sin sumarla a la desviación porque no es un gasto de la central: los días de más dejaron de "
+                   f"producir {num(valor(d, 'P4', 'energia_no_producida_mwh'), 0, ' MWh')}. Valen "
+                   f"{eur(valor(d, 'P4', 'valor_energia_no_producida'))} al precio medio real del mes en que cayeron "
+                   f"({precio_txt})."]
+        ra = dt["recarga_anterior"]
+        lineas += ["", f"Como referencia, la recarga de {int(d['fecha_datos'][:4]) - 1} costó {eur(ra['coste'])} frente a "
+                       f"{eur(ra['presupuesto'])} de su proyecto, en {ra['dias']} días ({eur(ra['coste_por_dia'])} por "
+                       f"día)."]
 
     # Pregunta 5
     p5 = p["P5"]
-    anios = sorted(p5["detalle"]["por_anio"])
-    a0, a1 = anios[0], anios[-1]
+    # Los dos años que compara la subida: el anterior al de cierre y el de cierre
+    a0, a1 = sorted(k for k in p5["detalle"]["comparacion"] if k.isdigit())
     pa = p5["detalle"]["por_anio"]
     tarifa = p5["detalle"]["tarifa_enresa_en_su_anio"]
     nombres_comp = {"combustible": "Combustible", "tributos": "Tributos",
@@ -1771,36 +1877,37 @@ def apartado_valor(d, p, mes_texto):
     meses_rev = [mes_texto(m).split(" de ")[0] for m in pv["detalle"]["meses_de_la_revision_con_la_recarga"]]
     meses_rev_texto = " y ".join([", ".join(meses_rev[:-1]), meses_rev[-1]] if len(meses_rev) > 1 else meses_rev)
     lineas = ["", "## La cifra que mide valor", "",
-               f"De cada 100 € de desviación de 2025, {num(valor(d, 'VALOR', 'pct_gestion'), 2, ' €')} dependen de la "
-               f"gestión de la central. Al lado va la desviación de volumen que no depende de la gestión: "
+               f"El {num(valor(d, 'VALOR', 'pct_gestion'), 1, ' %')} de la desviación de {ANIO}, sumada sin signo, "
+               f"depende de la gestión de la central. Al lado va la desviación de volumen que no depende de la gestión: "
                f"{eur(valor(d, 'VALOR', 'volumen'))} sin signo, que viene de producir distinto.", "",
                "La cifra suma las desviaciones sin signo: mide cuánto se movió el gasto, no cuánto se pasó. La "
                f"desviación neta del gasto de 2025 frente al presupuesto es de "
                f"{eur(valor(d, 'P3', 'real') - valor(d, 'P3', 'presupuesto'))}, "
                f"{palabra(valor(d, 'P3', 'real') - valor(d, 'P3', 'presupuesto'))} (pregunta 3).", "",
                f"Su rango: sin las desviaciones de los fijos que no pasan el umbral, que nadie tiene que explicar, "
-               f"dependen de la gestión {num(valor(d, 'VALOR', 'pct_gestion_rango'), 2, ' €')} de cada 100. Esas "
+               f"depende de la gestión el {num(valor(d, 'VALOR', 'pct_gestion_rango'), 1, ' %')}. Esas "
                f"desviaciones suman {eur(pv['detalle']['fijos_bajo_el_umbral'])} sin signo y salen de lo que depende "
                "y del total (R5).", "",
-               f"La parte del volumen que viene de los días de parada de más de la recarga, "
-               f"{eur(valor(d, 'VALOR', 'volumen_dias_de_mas'))} sin signo, sí depende de la gestión. El Organismo "
-               "Internacional de Energía Atómica cuenta la energía perdida por alargar una parada programada como "
-               "pérdida bajo el control de la dirección de la planta (R5).", "",
+               f"Los días de parada de más de la recarga cuentan una sola vez, en neto (R5): su coste de "
+               f"{eur(tipos['recarga_eficiencia_con_signo'])} se compensa con los "
+               f"{eur(-tipos['volumen_dias_de_mas_con_signo'])} que no se gastaron al no producir esos días, porque "
+               "tienen la misma causa. El Organismo Internacional de "
+               "Energía Atómica cuenta la energía perdida por alargar una parada programada como pérdida bajo el "
+               "control de la dirección de la planta.", "",
                "| Tipo de desviación, sin signo | ¿Depende de la gestión? | Euros |", "|---|---|---:|",
                f"| Precio del combustible consumido | sí | {eur(tipos['precio_depende'])} |",
                f"| Gasto de los fijos y escalonados, salvo la tasa del CSN y el impuesto sobre el combustible gastado | "
                f"sí | {eur(tipos['fijos_depende'])} |",
-               f"| Recarga, por los días de más | sí | {eur(tipos['recarga_eficiencia'])} |",
+               f"| Días de más de la recarga, en neto: su coste menos el gasto que no se hizo al no producir | sí | "
+               f"{eur(abs(tipos['recarga_eficiencia_con_signo'] + tipos['volumen_dias_de_mas_con_signo']))} |",
                f"| Recarga, por el coste por día | sí | {eur(tipos['recarga_coste_por_dia'])} |",
-               f"| Volumen de las cuatro variables por los días de más de la recarga | sí | "
-               f"{eur(tipos['volumen_dias_de_mas'])} |",
                f"| Volumen de las cuatro variables, el resto | no | {eur(tipos['volumen'])} |",
                f"| Precio de Enresa, ecotasa e impuesto del 7 % | no | {eur(tipos['precio_no_depende'])} |",
                f"| Tasa del CSN e impuesto sobre el combustible gastado | no | {eur(tipos['fijos_no_depende'])} |",
                f"| Total | | {eur(valor(d, 'VALOR', 'total_sin_signo'))} |", "",
                "Cada desviación se toma sin signo por clase, centro y mes. El mantenimiento en parada y la amortización "
                f"de la revisión de {meses_rev_texto} van con la recarga: no se cuentan otra vez como fijos. Con el "
-               f"signo quitado por año saldrían {num(pv['referencia']['valor'], 2, ' €')} de cada 100, porque un mes "
+               f"signo quitado por año saldría el {num(pv['referencia']['valor'], 1, ' %')}, porque un mes "
                "favorable taparía uno desfavorable de la misma partida."]
     return lineas
 
@@ -1860,15 +1967,22 @@ def parametros(fecha):
          "origen": "reglas de negocio §5: el último extracto de data/raw/, contrastado con el corte del manifiesto"},
         {"nombre": "umbral de explicación", "valor": f"{g.numero(100 * UMBRAL_PCT)} % del flexible y {g.numero(UMBRAL_EUR)} € a la vez, "
                                                      "sin signo", "origen": "R1"},
-        {"nombre": "tarifas presupuestadas", "valor": "Enresa 10,2564; ecotasa 6,65; combustible 6,1 €/MWh; impuesto "
-                                                      "del 7 % por el precio presupuestado del mes", "origen": "R3"},
-        {"nombre": "actividad presupuestada", "valor": "1.000 MW; factor 0,90; parada del 15/09 al 19/10/2025",
-         "origen": "R3 y §5"},
-        {"nombre": "parada real de 2025", "valor": "del 15/09 al 26/10/2025", "origen": "reglas de negocio §5"},
+        {"nombre": "tarifas presupuestadas", "valor": "; ".join(f"{NOMBRE_TARIFA.get(c, c)} {g.numero(v, 4).rstrip('0').rstrip(',')}"
+                                                       for c, v in sorted(TARIFAS.items()))
+                                             + " €/MWh; impuesto del 7 % por el precio presupuestado del mes",
+         "origen": "R3; data/parametros/tarifas.csv"},
+        {"nombre": "actividad presupuestada", "valor": "1.000 MW; factor 0,90; " + (
+            f"parada del {PARADA_PRESUPUESTADA[0]:%d/%m} al {PARADA_PRESUPUESTADA[1]:%d/%m/%Y}" if PARADA_PRESUPUESTADA
+            else f"{ANIO} sin parada presupuestada"), "origen": "R3 y §5; data/parametros/paradas_presupuestadas.csv"},
+        {"nombre": f"parada real de {ANIO}", "valor": (f"del {PARADA_REAL[0]:%d/%m} al {PARADA_REAL[1]:%d/%m/%Y}"
+                                                       if PARADA_REAL else "sin parada"),
+         "origen": "los días de parada de la operación de cada mes"},
         {"nombre": "coeficiente fiscal", "valor": "3 % por los meses en servicio entre 12", "origen": "R9"},
         {"nombre": "operación y mantenimiento de 2026", "valor": "real de cada mes de 2025 por 1,02", "origen": "R10"},
         {"nombre": "tasa del CSN de 2026", "valor": "5.299.683,90 € en dozavas partes", "origen": "CN-06 2.3"},
-        {"nombre": "impuesto sobre el combustible gastado", "valor": "3.250.421,05 € al mes", "origen": "CN-06 2.3"},
+        {"nombre": "impuesto sobre el combustible gastado",
+         "valor": "el del último mes del extracto, que reparte en 18 meses el ciclo de la última recarga",
+         "origen": "CN-06 2.3; versión 1.1"},
         {"nombre": "fecha de cierre por escenario", "valor": "base 31/12/2029; prórrogas 31/12/2034",
          "origen": "reglas de negocio §5 y R10"},
         {"nombre": "nivel en que se quita el signo", "valor": ", ".join(NIVEL_SIN_SIGNO), "origen": "R5"},
@@ -1898,11 +2012,6 @@ def ejecutar(caso):
     try:
         if motivo_fecha:
             raise Parada(f"no se puede fijar la fecha de cierre: {motivo_fecha}")
-        # El cierre de otro año necesita su presupuesto de gasto y sus paradas fechadas, que el caso no trae
-        if fecha.year != ANIO:
-            raise Parada(f"la fecha de cierre es el {fecha.strftime('%d/%m/%Y')}: el ciclo de {fecha.year} necesita "
-                         f"su presupuesto de gasto y sus paradas fechadas en las reglas, y el caso solo trae los de "
-                         f"{ANIO} (guía del cierre)")
         # 13.1 La fase anterior: la transformación y el exploratorio; la huella de cada tabla que se lee
         trans = leer_json(informes / "transformacion-datos.json")
         if trans is None:
@@ -1960,7 +2069,7 @@ def ejecutar(caso):
                 "estado": estado, "riesgo": "bajo" if estado == "OK" else "medio",
                 "resumen": f"Seis preguntas y la cifra que mide valor calculadas por dos vías que coinciden: "
                            f"{cerrados} meses cerrados, {pasan} combinaciones sobre el umbral y "
-                           f"{g.numero(valor_pct, 2)} € de cada 100 que dependen de la gestión."
+                           f"el {g.numero(valor_pct, 1)} % de la desviación sin signo que depende de la gestión."
                            + (" Queda una pregunta para la persona responsable." if c["pendientes"] else ""),
                 "siguiente": "la segunda vía en Power BI y el script 07 con la plantilla de 2026"
                              + ("; antes, la respuesta a la pregunta pendiente" if c["pendientes"] else "")}

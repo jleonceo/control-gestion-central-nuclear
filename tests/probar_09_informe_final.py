@@ -118,12 +118,14 @@ def parte_b():
     al_centro = sum(1 for f in pasan if not f["con_la_recarga"])
     comprobar(f"{al_centro} de las {len(pasan)} desviaciones" in html,
               f"B3 «{al_centro} de las {len(pasan)} desviaciones» sale en el HTML")
-    # B4 · La cifra que mide valor, rehecha con la suma de los tipos que dependen sobre el total
+    # B4 · La cifra que mide valor, rehecha con la suma de los tipos que dependen sobre el total; los días de más de la
+    # recarga, en neto (R5): su coste menos el gasto que no se hizo al no producir
     t = P["VALOR"]["detalle"]["por_tipo"]
-    dep = t["volumen_dias_de_mas"] + t["precio_depende"] + t["fijos_depende"] + t["recarga_eficiencia"] + t["recarga_coste_por_dia"]
+    neto = abs(t["recarga_eficiencia_con_signo"] + t["volumen_dias_de_mas_con_signo"])
+    dep = neto + t["precio_depende"] + t["fijos_depende"] + t["recarga_coste_por_dia"]
     total = dep + t["volumen"] + t["precio_no_depende"] + t["fijos_no_depende"]
-    pct = f"{100 * dep / total:.2f}".replace(".", ",")
-    comprobar(f"{pct} € de cada 100" in html or f"{pct} dependen" in html, f"B4 la cifra que mide valor, {pct}, sale en el HTML")
+    pct = f"{100 * dep / total:.1f}".replace(".", ",") + " %"
+    comprobar(f"El {pct} de la desviación de 2025" in html, f"B4 la cifra que mide valor, {pct}, sale en el HTML")
     comprobar(es(dep) in html and es(total) in html, "B4 lo que depende y el total sin signo salen en el HTML")
     # B5 · El presupuesto de 2026 de cada escenario, sumado desde sus filas por mes
     filas = j["presupuesto_2026"]["filas"]
@@ -144,7 +146,7 @@ def parte_b():
     comprobar(sal["paginas_sin_anexo"] == 11, f"B8 once páginas sin el anexo: {sal['paginas_sin_anexo']}")
     comprobar(sal["decisiones"] == 4 and "Cuatro decisiones" in html, "B8 cuatro decisiones")
     ejecutivo = (CASO / "informes" / "informe_ejecutivo.html").read_text(encoding="utf-8")
-    for accion in ("Aprobar el presupuesto de 2026 que proponemos", "Pedir a mantenimiento el plan de su gasto ordinario",
+    for accion in ("Aprobar el presupuesto de 2026 con ese plan", "Pedir a mantenimiento el plan de su gasto ordinario",
                    "Presupuestar la próxima recarga con los días reales", "Adoptar el cierre mensual con los ficheros de SAP"):
         comprobar(accion in ejecutivo and accion in html, f"B8 «{accion}» está en los dos informes")
     comprobar((CASO / "informes" / "informe_final_graficos.csv").exists(), "B8 el CSV de los gráficos existe")
@@ -171,7 +173,7 @@ def parte_b():
                   "A sus responsables se les piden",
                   "más en 2025 que en 2024",
                   "es el exceso de 2025",
-                  "Si la empresa da otra previsión del precio de la energía de 2026, recalcula el impuesto del 7 %",
+                  "Si la empresa da otra previsión del precio de la energía de 2026, recalcular el impuesto del 7 %",
                   "Las seis preguntas y la cifra que mide valor",
                   "El umbral de explicación es de 145.833 € cada mes",
                   "Diferencia, €/MWh"):
@@ -190,12 +192,61 @@ def parte_b():
               "B14 la definición del flexible ya no está en la página 4")
     # B15 · La página 4 dice lo mismo que R11 y que la página 5: el volumen de los días de más de la recarga sí se
     # imputa, a su proyecto (revisión final del 04/12/2026)
-    comprobar("Esa parte no se imputa a nadie, salvo la de los días de más de la recarga, que va a su proyecto." in html,
+    comprobar("De esa parte solo se imputa la de esos días, al proyecto de la recarga." in html,
               "B15 la página 4 dice que el volumen de los días de más de la recarga va a su proyecto")
     # B16 · Ningún título lleva una coma que lo parta en dos: lo bloquea la puerta de salida de texto
     titulos = [html_mod.unescape(re.sub(r"<[^>]+>", "", t)).strip() for t in re.findall(r"<h[1-4][^>]*>(.*?)</h[1-4]>", crudo, re.S)]
     partidos = [t for t in titulos if ", " in t]
     comprobar(titulos and not partidos, f"B16 ningún título partido por una coma: {partidos}")
+    # B17 · La versión 3 del texto (versión 1.1)
+    comprobar("de cada 100" not in html, "B17 la cifra que mide valor ya no se escribe como euros de cada 100")
+    comprobar("cuentan una sola vez" in html, "B17 los días de más de la recarga cuentan en neto")
+    filas3 = P["P3"]["detalle"]["filas"]
+    puente = {"volumen": sum(f["flexible"] - f["presupuesto"] for f in filas3)}
+    for grupo in ("variable", "escalonado", "fijo"):
+        puente[grupo] = sum(f["real"] - f["flexible"] for f in filas3 if f["grupo"] == grupo)
+    comprobar(abs(sum(puente.values()) - sum(f["real"] - f["presupuesto"] for f in filas3)) < 0.01,
+              "B17 el puente suma la desviación neta")
+    comprobar("Del presupuesto al real" in html and all(es(x).replace(" €", "") in html for x in puente.values()),
+              f"B17 el anexo E lleva el puente con sus cuatro importes: {puente}")
+    # La tabla del puente va debajo de su rótulo, antes de F: a un lado quedaba detrás de F (lectura del 04/12)
+    sitio_e, sitio_f = html.find("E · Del presupuesto al real"), html.find("F · Comprobaciones")
+    comprobar(0 <= sitio_e < html.find("Producir menos de lo previsto: el gasto") < sitio_f,
+              "B17 la tabla del puente va entre su rótulo E y el rótulo F")
+    orden = ["Pedir a mantenimiento el plan de su gasto ordinario:", "Aprobar el presupuesto de 2026 con ese plan:",
+             "Presupuestar la próxima recarga con los días reales, revisando", "Adoptar el cierre mensual con los ficheros de SAP, sin"]
+    sitios = [html.find(x) for x in orden]
+    comprobar(min(sitios) >= 0 and sitios == sorted(sitios), f"B17 las cuatro decisiones en su orden: {sitios}")
+    cabeceras = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<th[^>]*>(.*?)</th>", crudo, re.S)]
+    comprobar("Decide" in cabeceras and "Ejecuta" in cabeceras, "B17 la tabla de decisiones dice quién decide y quién ejecuta")
+    comprobar("Cuatro decisiones para la dirección económico-financiera" in html and "equipo directivo aprueba" not in html,
+              "B17 decide la dirección económico-financiera, que pidió el trabajo")
+    c4b = {x["nombre"]: x["valor"] for x in P["P4"]["cifras"]}
+    perdida = c4b["valor_energia_no_producida"] - t["volumen_dias_de_mas"] + c4b["eficiencia"]
+    comprobar(f"unos {perdida / 1e6:.1f}".replace(".", ",") + " millones" in html,
+              f"B17 la página 2 da lo que los días de más costaron a los socios, {perdida:,.2f}")
+    comprobar("Ocho límites" in html and "una norma posterior puede cambiarlo" in html
+              and "no traen errores sembrados" in html and "mismo coste cada día de parada" in html,
+              "B17 los límites nuevos")
+    for frase in ("sus días presupuestados no constan", "Las fuentes no dan el tipo", "datos personales"):
+        comprobar(frase not in html, f"B17 el HTML ya no dice «{frase}»")
+    # Versión 1.1: la pestaña propia, la causa del volumen y Enresa dentro de gastar más
+    comprobar("<title>Informe final · Central Nuclear Meridiana</title>" in crudo, "B17 el informe final tiene su pestaña propia")
+    comprobar("frente a 7.128.000 presupuestados, por los días de más de la recarga" in html and "Por eso el gasto" not in html,
+              "B17 la página 4 dice la causa del volumen en lugar de «por eso»")
+    c5 = {x["nombre"]: x["valor"] for x in P["P5"]["cifras"]}
+    enresa = f"{c5['enresa_mwh_2025'] - c5['enresa_mwh_2024']:.2f}".replace(".", ",")
+    gastar = f"{c5['subida_por_gastar']:.2f}".replace(".", ",")
+    comprobar(f"Son {enresa} € de los {gastar} € de gastar más" in html,
+              f"B17 la página 6 dice cuánto de gastar más es la tarifa de Enresa: {enresa} de {gastar}")
+    # Las activaciones, sumadas aquí desde los extractos de data/raw: otra fuente que la del script
+    import csv as csv_mod
+    activ = 0.0
+    for ruta in sorted((CASO / "data" / "raw").glob("extracto_*.csv")):
+        with open(ruta, encoding="utf-8", newline="") as fh:
+            activ += sum(float(r["importe"]) for r in csv_mod.DictReader(fh) if r["clase_coste"] == "CL30")
+    comprobar(activ > 0 and f"De ellos, {es(activ)} son activaciones" in html,
+              f"B17 la página 8 separa las activaciones del extracto, {es(activ)}")
 
 
 if __name__ == "__main__":

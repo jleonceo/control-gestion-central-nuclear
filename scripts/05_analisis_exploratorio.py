@@ -54,10 +54,11 @@ ANIO = 2025
 ESCENARIO = "base"
 
 # 1.2 La actividad que lleva dentro el presupuesto (reglas de negocio R3): 1.000 MW, factor 0,90 y la parada
-# presupuestada del 15/09 al 19/10/2025, fechada de su primer a su último día parado (§5)
+# presupuestada, fechada de su primer a su último día parado (§5). La parada no se escribe aquí: la lee leer_tablas()
+# de data/parametros/paradas_presupuestadas.csv, el mismo fichero que leen el 06 y el 11
 POTENCIA_MW = 1000
 FACTOR_PRESUPUESTADO = 0.90
-PARADA_PRESUPUESTADA = (date(2025, 9, 15), date(2025, 10, 19))
+PARADA_PRESUPUESTADA = None
 
 # 1.3 Las clases cuyo real de cada mes esperan los pasos siguientes (R10)
 CLASES_SERIE = ["CL07", "CL08", "CL09"]
@@ -175,8 +176,23 @@ def nivel_mensual(tabla, columna):
 # 3. Lectura
 # =====================================================================================================================
 
+def parada_presupuestada(anio, carpeta):
+    """La parada presupuestada del año, de su primer a su último día, de data/parametros/paradas_presupuestadas.csv.
+
+    Para si el año no tiene una sola fila o si su fila va vacía: este análisis es el de un año con recarga."""
+    paradas = pd.read_csv(Path(carpeta) / "paradas_presupuestadas.csv", dtype=str, keep_default_na=False)
+    fila = paradas[paradas["anio"] == str(anio)]
+    if len(fila) != 1 or not fila.iloc[0]["primer_dia"]:
+        raise Parada(f"data/parametros/paradas_presupuestadas.csv no trae la parada de {anio}")
+    return date.fromisoformat(fila.iloc[0]["primer_dia"]), date.fromisoformat(fila.iloc[0]["ultimo_dia"])
+
+
 def leer_tablas(caso):
-    """Lee las cinco tablas de data/processed/ y devuelve las tablas y su ficha (ruta, huella, filas, columnas)."""
+    """Lee las cinco tablas de data/processed/ y devuelve las tablas y su ficha (ruta, huella, filas, columnas).
+
+    Fija también la parada presupuestada del año, que no viene en las tablas sino en data/parametros/."""
+    global PARADA_PRESUPUESTADA
+    PARADA_PRESUPUESTADA = parada_presupuestada(ANIO, Path(caso) / "data" / "parametros")
     tablas, entradas = {}, []
     for t in TABLAS:
         ruta = Path(caso) / "data" / "processed" / f"{t}.parquet"

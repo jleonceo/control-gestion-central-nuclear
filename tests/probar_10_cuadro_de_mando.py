@@ -155,6 +155,52 @@ def parte_a(m):
     comprobar({"Días de parada de la recarga", "Color de la desviación de la recarga"} <= usadas["La recarga"],
               "A9 la tabla de la recarga solo trae sus meses y la desviación en naranja si es desfavorable")
 
+    # A11 · Versión 1.1: el puente, a quién se pide, la recarga y los colores
+    todo = json.dumps(base, ensure_ascii=False)
+    # La serie va en azul (G3) y el presupuesto en gris; naranja y verde, solo las desviaciones
+    comprobar("#2a78d6" in todo and not any("Gris oscuro" in t for p in base for v in p["visuales"] for t in m.textos_fijos(v)),
+              "A11 la serie en azul y el presupuesto en gris, como en las reglas de salida")
+    comprobar("Puente del presupuesto al real €" in usadas["El gasto"] and "pasos_puente" in json.dumps(base[0]),
+              "A11 la página 1 lleva el puente del presupuesto al real")
+    tarj = {v["visual"]["query"]["queryState"]["Data"]["projections"][0]["field"]["Measure"]["Property"]: v
+            for p in base for v in p["visuales"] if v["visual"]["visualType"] == "cardVisual"}
+    for med, col in (("Desviación €", "Color de la desviación"),
+                     ("Desviación frente al flexible €", "Color de la desviación frente al flexible"),
+                     ("Desviación de la recarga €", "Color de la desviación de la recarga")):
+        comprobar(col in json.dumps(tarj[med]["visual"]["objects"]["value"], ensure_ascii=False),
+                  f"A11 la tarjeta «{med}» toma su color de «{col}», por su signo")
+    comprobar("producir distinto" in json.dumps(tarj["Desviación frente al flexible €"], ensure_ascii=False),
+              "A11 la tarjeta de la desviación frente al flexible dice que no lleva el efecto de producir distinto")
+    textos4 = " ".join(t for v in base[3]["visuales"] for t in m.textos_fijos(v))
+    comprobar("no tiene presupuesto" not in textos4 and "no repartido por meses" in textos4,
+              "A11 la nota de la página 4 dice que la recarga anterior sí tiene presupuesto, sin repartir por meses")
+    comprobar({"P4 Días presupuestados", "P4 Días reales", "P4 Eficiencia €", "P4 Coste por día €",
+               "P4 Energía no producida MWh"} <= usadas["La recarga"],
+              "A11 la página 4 da los días presupuestados y reales, el reparto y la energía no producida")
+    tmdl = m.TMDL_MEDIDAS.read_text(encoding="utf-8")
+    quien = tmdl[tmdl.find("measure 'A quién se pide'"):][:1500]
+    comprobar("VALUES(desviaciones_ultimo_anio[centro_coste])" in quien,
+              "A11 «A quién se pide» saca el centro de las combinaciones que pasan, para salir en las 16 filas")
+    comprobar("ABS([P4 Eficiencia €] + VolDiasConSigno)" in tmdl, "A11 lo que depende de la gestión lleva los días de más en neto")
+    import re as re_mod
+    con_anio = re_mod.findall(r"measure '[^']*20\d\d[^']*'|displayFolder: .*20\d\d", tmdl)
+    comprobar(not con_anio, f"A11 ninguna medida ni carpeta lleva el año en el nombre: {con_anio[:3]}")
+
+    # A11 · UNION pide el mismo número de columnas en cada fila: dos filas sin «tolerancia» dejaron la tabla de
+    # comprobaciones del cuadro sin calcular en Power BI (04/12/2026)
+    filas_comp = [l for l in m.TMDL_COMPROBACIONES.read_text(encoding="utf-8").splitlines() if 'ROW("medida"' in l]
+    sin_tol = [l.strip()[:60] for l in filas_comp if '"tolerancia"' not in l]
+    comprobar(filas_comp and not sin_tol, f"A11 cada fila de comprobaciones_cuadro lleva sus seis columnas: {sin_tol}")
+
+    # A11 · Ninguna tabla ni medida para con ERROR(): al actualizar, Power BI calcula las tablas cuando los parámetros
+    # aún están vacíos y el error tumbaba la actualización entera (04/12/2026). Si falta un parámetro, lo dice la fila
+    # «Parámetros del último año cerrado» de comprobaciones_cuadro
+    tablas = m.TMDL_MEDIDAS.parent
+    con_error = [f.name for f in tablas.glob("*.tmdl") if "ERROR(" in f.read_text(encoding="utf-8")]
+    comprobar(not con_error, f"A11 ninguna tabla ni medida para la actualización con ERROR(): {con_error}")
+    comprobar("Parámetros del último año cerrado" in m.TMDL_COMPROBACIONES.read_text(encoding="utf-8"),
+              "A11 la tabla de comprobaciones avisa si faltan los parámetros del año")
+
     # A10 · Dos campos con el mismo nombre interno en un visual dan «Error al capturar los datos» (fallo visto en un cuadro anterior;
     # la tabla de la página 2 del 03/12, con la partida y el centro, los dos «nombre»)
     for p in base:
@@ -166,6 +212,22 @@ def parte_a(m):
     proy = t["visual"]["query"]["queryState"]["Values"]["projections"]
     proy[1]["nativeQueryRef"] = proy[0]["nativeQueryRef"]
     comprobar(any("nombre interno" in f for f in faltas(m, p, todas, todas)), "A10 un nombre interno repetido para el script")
+
+    # A12 · Un rótulo de tarjeta o un subtítulo que no cabe sale cortado con «...»: en el PDF del 04/12 se cortaron el
+    # de la tarjeta del flexible y el subtítulo del gráfico de la página 2. A 18 px caben unos 11 px por letra
+    largos = [f for f in faltas(m, base, todas, todas) if "no cabe" in f]
+    comprobar(not largos, f"A12 todos los rótulos y subtítulos caben: {largos}")
+    p = copy.deepcopy(base)
+    _, c = buscar(p, "cardVisual")
+    c["visual"]["objects"]["label"][0]["properties"]["text"] = {"expr": {"Literal": {"Value": "'" + "x" * 60 + "'"}}}
+    comprobar(any("no cabe" in f for f in faltas(m, p, todas, todas)), "A12 un rótulo de tarjeta de 60 letras para el script")
+    p = copy.deepcopy(base)
+    _, g = buscar(p, "clusteredBarChart")
+    g["visual"]["visualContainerObjects"]["subTitle"][0]["properties"]["text"] = {
+        "expr": {"Literal": {"Value": "'" + "x" * 120 + "'"}}}
+    comprobar(any("no cabe" in f for f in faltas(m, p, todas, todas)), "A12 un subtítulo de 120 letras para el script")
+    tabla2 = [v for v in base[1]["visuales"] if v["visual"]["visualType"] == "tableEx"][0]
+    comprobar(tabla2["position"]["width"] >= 1140, "A12 la tabla de la página 2 deja sitio a «Director de administración»")
 
     # A8 · Ningún sí escrito a mano
     codigo = SCRIPT.read_text(encoding="utf-8")

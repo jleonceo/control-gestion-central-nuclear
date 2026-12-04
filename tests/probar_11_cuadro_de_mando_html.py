@@ -147,7 +147,7 @@ def cifra(ind, pregunta, nombre):
 def probar_caso(m):
     ind = json.loads(RUTA_IND.read_text(encoding="utf-8"))
     d = m.preparar_datos()
-    r = m.resumen(d, m.FILTROS_DE_PARTIDA)
+    r = m.resumen(d, m.filtros_de_partida(d))
     comprobar(cerca(r["gasto"]["real"], cifra(ind, "P3", "real")), "A3 gasto real de 2025 = P3 real")
     comprobar(cerca(r["gasto"]["presupuesto"], cifra(ind, "P3", "presupuesto")), "A3 presupuesto = P3 presupuesto")
     comprobar(r["desviaciones"]["combinaciones"] == cifra(ind, "P3", "combinaciones"), "A3 combinaciones = P3")
@@ -159,7 +159,7 @@ def probar_caso(m):
     comprobar(cerca(r["recarga"]["presupuesto"], cifra(ind, "P4", "presupuesto_proyecto")), "A3 presupuesto recarga = P4")
     comprobar(cerca(r["recarga"]["desviacion"], cifra(ind, "P4", "desviacion_recarga")), "A3 desviación recarga = P4")
     comprobar(r["recarga"]["dias"] == cifra(ind, "P4", "dias_reales"), "A3 días de parada = P4 días reales")
-    r24 = m.resumen(d, m.FILTROS_DE_PARTIDA | {"anio": 2024})
+    r24 = m.resumen(d, m.filtros_de_partida(d) | {"anio": 2024})
     comprobar(cerca(r24["produccion"]["coste_mwh"], cifra(ind, "P5", "coste_mwh_2024"), 0.005),
               "A3 coste por MWh de 2024 = P5")
 
@@ -255,7 +255,7 @@ def probar_navegador(m):
     perfil = Path(tempfile.mkdtemp(prefix="edge_c71_"))
     try:
         for estado in estados:
-            filtros = m.FILTROS_DE_PARTIDA | {k: v for k, v in estado.items() if k != "pestana"}
+            filtros = m.filtros_de_partida(d) | {k: v for k, v in estado.items() if k != "pestana"}
             esperado = m.resumen(d, filtros)
             doc = dom(estado, perfil)
             comprobar('id="listo"' in doc, f"A6 el JavaScript terminó de dibujar con {estado}")
@@ -299,8 +299,16 @@ def probar_retoques():
         comprobar(ayuda_del_filtro(gasto, "Proyecto") == "Este filtro solo se usa en La recarga.",
                   f"A8 en El gasto, el filtro Proyecto dice dónde se usa: {ayuda_del_filtro(gasto, 'Proyecto')!r}")
         comprobar(ayuda_del_filtro(gasto, "Año") is None, "A8 un filtro activo no lleva ayuda")
-        eje = re.search(r'id="g-gasto-1".*?</svg>', gasto, re.S)
-        comprobar(eje is not None and " M€<" in eje.group(0), "A8 el eje del gasto escribe los millones como «M€»")
+        # El eje en euros se mira en el gráfico de la recarga: el primero del gasto es el puente desde la versión 1.1
+        recarga_eje = dom({"pestana": "recarga"}, perfil)
+        eje = re.search(r'id="g-recarga-1".*?</svg>', recarga_eje, re.S)
+        comprobar(eje is not None and " M€<" in eje.group(0), "A8 el eje de los euros escribe los millones como «M€»")
+        # A9 · Versión 1.1: el puente dibujado con sus cuatro pasos y la recarga partida
+        puente = re.search(r'id="g-gasto-1".*?</svg>', gasto, re.S)
+        comprobar(puente is not None and len(re.findall(r"<rect[^>]*data-tip=", puente.group(0))) == 4
+                  and "Producir distinto de lo previsto" in puente.group(0), "A9 el gasto dibuja el puente con sus cuatro pasos")
+        comprobar("Días previstos" in recarga_eje and "Días de más (€)" in recarga_eje,
+                  "A9 la recarga da los días presupuestados y reales y el reparto de su desviación")
         produccion = dom({"pestana": "produccion"}, perfil)
         eje = re.search(r'id="g-produccion-1".*?</svg>', produccion, re.S)
         comprobar(eje is not None and "M€" not in eje.group(0), "A8 el eje de los MWh no lleva «M€»")
@@ -311,6 +319,34 @@ def probar_retoques():
                   f"A8 en La recarga, el filtro Partida dice dónde se usa: {ayuda_del_filtro(recarga, 'Partida')!r}")
     finally:
         shutil.rmtree(perfil, ignore_errors=True)
+
+
+def probar_fase4(m):
+    """A9 · Versión 1.1: colores, puente, etiqueta y nota de la recarga."""
+    d = datos_pequenos()
+    for r, pres, grupo in zip(d["desv"], (45.0, 90.0, 30.0), ("fijo", "fijo", "variable")):
+        r += [pres, grupo]
+    base = {"anio": 2025, "mes": "Todos", "centro": "Todos", "partida": "Todos", "proyecto": "Recarga de 2025"}
+    pu = dict(m.puente(d, base))
+    # Producir distinto: 40 − 45 + 100 − 90 + 30 − 30 = 5; frente al flexible, los fijos 10 + 20 y la variable 0
+    comprobar(cerca(pu["Producir distinto de lo previsto"], 5) and cerca(pu["Gastos fijos"], 30)
+              and cerca(pu["Precio de las partidas que siguen a los MWh"], 0), f"A9 el puente con datos pequeños: {pu}")
+    comprobar(cerca(sum(pu.values()), 200 - 165), "A9 los cuatro pasos suman el real menos el presupuesto")
+    if not HTML.exists():
+        return
+    texto = HTML.read_text(encoding="utf-8")
+    comprobar("AZUL='#2a78d6'" in texto and "[[a[i],AZUL,nA,0]" in texto and "Gris oscuro" not in texto,
+              "A9 la serie en azul y el presupuesto en gris, como en las reglas de salida")
+    comprobar(".num.bien{color:#1baf7a}" in texto, "A9 una cifra favorable va en verde")
+    b = pestanas_del_html(texto)
+    comprobar("sin producir distinto" in b["desviaciones"], "A9 la desviación frente al flexible dice qué no lleva")
+    # El rótulo largo salía cortado en la tarjeta (04/12): el corto, como en Power BI, y la nota lo explica entero
+    comprobar("Desviación sin producir distinto (€)" in b["desviaciones"]
+              and "Desviación frente al flexible (€; sin el efecto" not in b["desviaciones"],
+              "A9 el rótulo de la tarjeta del flexible es el corto de Power BI")
+    comprobar("no repartido por meses" in b["recarga"] and "no tiene presupuesto" not in b["recarga"],
+              "A9 la nota de la recarga dice que la anterior sí tiene presupuesto, sin repartir por meses")
+    comprobar("Del presupuesto al real" in b["gasto"], "A9 el gasto lleva el puente del presupuesto al real")
 
 
 # =====================================================================================================================
@@ -334,6 +370,7 @@ if __name__ == "__main__":
     probar_html(modulo)
     probar_navegador(modulo)
     probar_retoques()
+    probar_fase4(modulo)
     probar_sin_resultados_escritos()
     if FALLOS:
         print(f"\n{len(FALLOS)} casos fallan")

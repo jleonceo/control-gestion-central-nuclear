@@ -103,6 +103,8 @@ def cargar(ruta, nombre):
     especificacion = importlib.util.spec_from_file_location(nombre, ruta)
     modulo = importlib.util.module_from_spec(especificacion)
     especificacion.loader.exec_module(modulo)
+    # Un mutante vive en tests/tmp_indicadores/: los parámetros, los del caso
+    modulo.PARAMETROS = CASO / "data" / "parametros"
     return modulo
 
 
@@ -139,7 +141,8 @@ PARADA_PRESUPUESTADA = {(2025, 9): 16, (2025, 10): 19}
 FACTOR = {(2024, 5): 0.95, (2025, 1): 0.95}
 PRECIO = {(2025, 10): 60.0}
 PRECIO_2026 = 55.0
-CSN_2026, IMPUESTO_COMBUSTIBLE_MES, CUOTA_REV2025 = 5299683.90, 3250421.05, 659166.67
+# El impuesto del combustible gastado del presupuesto es el último del extracto del caso pequeño (3.000.000 € al mes)
+CSN_2026, IMPUESTO_COMBUSTIBLE_MES, CUOTA_REV2025 = 5299683.90, 3000000.0, 659166.67
 CLASES = [("CL01", "Prestación a Enresa", "variable", "tributos"), ("CL02", "Ecotasa", "variable", "tributos"),
           ("CL03", "Impuesto sobre el valor de la producción", "variable", "tributos"),
           ("CL04", "Combustible consumido", "variable", "combustible"),
@@ -414,7 +417,7 @@ def esperado(apuntes):
     # Pregunta 3 y cifra que mide valor: cada desviación sin signo por clase, centro y mes de 2025
     presupuesto = {(r["clase_coste"], r["fecha_mes"].month): r["importe"] for r in
                    presupuesto_gasto().to_dict("records") if r["fecha_mes"].year == 2025}
-    depende = no_depende = volumen = dias_de_mas = bajo_umbral = 0.0
+    depende = no_depende = volumen = dias_de_mas = dias_de_mas_con_signo = bajo_umbral = 0.0
     for (clase, m), pres in presupuesto.items():
         real = gasto.get((clase, 2025, m), 0.0)
         if clase in ("CL01", "CL02", "CL03", "CL04"):
@@ -427,7 +430,7 @@ def esperado(apuntes):
             por_mwh = tarifa if tarifa else pres / mwh_presupuestados(2025, m)
             parte = -por_mwh * de_mas * 24 * 1000 * 0.9
             dias_de_mas += abs(parte)
-            depende += abs(parte)
+            dias_de_mas_con_signo += parte
             volumen += abs(flexible - pres - parte)
             if clase == "CL04":
                 depende += abs(real - flexible)
@@ -442,7 +445,8 @@ def esperado(apuntes):
             # El rango (R5, reglas 1.9): los fijos que dependen y no pasan el umbral de R1
             if not (abs(real - pres) > 0.05 * abs(pres) and abs(real - pres) > 100000):
                 bajo_umbral += abs(real - pres)
-    depende += 3850000 + 630000
+    # R5 (reglas 1.11): la eficiencia y el volumen de los días de más tienen la misma causa: van en neto y sin signo
+    depende += abs(3850000 + dias_de_mas_con_signo) + 630000
     e["volumen"] = volumen
     e["volumen_dias_de_mas"] = dias_de_mas
     e["pct_gestion"] = 100 * depende / (depende + no_depende + volumen)
@@ -575,8 +579,8 @@ MUTANTES = {
     "P3 el mantenimiento en parada pedido al centro": [
         ('(t["clase_coste"] == CL_MANT_PARADA) | revision_de_la_recarga', "revision_de_la_recarga")],
     "P4 los días hasta el primer día de marcha": [
-        ("PARADA_REAL = (date(2025, 9, 15), date(2025, 10, 26))",
-         "PARADA_REAL = (date(2025, 9, 15), date(2025, 10, 27))")],
+        ('fin = ultimo["mes"].to_timestamp().date() + timedelta(days=int(ultimo["dias_parada"]) - 1)',
+         'fin = ultimo["mes"].to_timestamp().date() + timedelta(days=int(ultimo["dias_parada"]))')],
     "P4 la energía sumada a la desviación": [
         ("desviacion = eficiencia + coste_dia", "desviacion = eficiencia + coste_dia + valor_energia")],
     "P5 marzo de 2024 con cero o infinito": [
@@ -595,7 +599,11 @@ MUTANTES = {
         ('NIVEL_SIN_SIGNO = ("clase_coste", "centro_coste", "mes")',
          'NIVEL_SIN_SIGNO = ("clase_coste", "centro_coste")')],
     "VALOR el volumen de los días de más fuera de la gestión": [
-        ('"recarga_coste_por_dia"] + tipos["volumen_dias_de_mas"]', '"recarga_coste_por_dia"]')],
+        ('dias_neto = abs(tipos["recarga_eficiencia_con_signo"] + tipos["volumen_dias_de_mas_con_signo"])',
+         'dias_neto = tipos["recarga_eficiencia"]')],
+    "VALOR los días de más contados dos veces": [
+        ('dias_neto = abs(tipos["recarga_eficiencia_con_signo"] + tipos["volumen_dias_de_mas_con_signo"])',
+         'dias_neto = tipos["recarga_eficiencia"] + tipos["volumen_dias_de_mas"]')],
     "P5 la subida partida en el orden al revés": [
         ('subida_por_producir = primero["gasto"] / ultimo["mwh"] - primero["coste_mwh"]',
          'subida_por_producir = ultimo["coste_mwh"] - ultimo["gasto"] / primero["mwh"]')],
@@ -619,7 +627,11 @@ def probar_rojos(modulo):
         ruta.write_text(texto, encoding="utf-8")
         try:
             malos = revisar(calcular_sobre(cargar(ruta, "mutante"), TMP / "bueno"), e)
-        except Exception as error:      # un mutante que revienta también queda cazado
+        except (FileNotFoundError, ImportError, SyntaxError) as error:
+            # Un mutante que no llega a ejecutarse no prueba nada: es un fallo de la prueba, no un rojo cazado
+            comprobar(False, f"el mutante «{nombre}» no se pudo ejecutar: {type(error).__name__}: {error}")
+            malos = []
+        except Exception as error:      # un mutante que revienta al calcular también queda cazado
             malos = [f"{type(error).__name__}"]
         comprobar(bool(malos), f"el mutante «{nombre}» pasa la revisión: no está cazado")
         print(f"  rojo cazado · {nombre}: {malos[0] if malos else 'NO'}")
@@ -797,6 +809,17 @@ def probar_real():
     """Rehace las cifras del JSON real por otro camino y las compara."""
     d = json.loads((CASO / "informes" / "indicadores.json").read_text(encoding="utf-8"))
     comprobar(d["resultado"]["estado"] in ("OK", "AVISO"), f"el JSON real está en {d['resultado']['estado']}")
+    # La tabla de la cifra que mide valor en indicadores.md suma su total, y la cifra va como porcentaje (D3 y D4)
+    md = (CASO / "informes" / "indicadores.md").read_text(encoding="utf-8")
+    bloque = md[md.find("| Tipo de desviación, sin signo |"):]
+    filas_md = [x for x in bloque.split("\n")[2:] if x.startswith("|")]
+    euros = [Decimal(x.rsplit("|", 2)[1].strip().replace("€", "").strip().replace(".", "").replace(",", "."))
+             for x in filas_md if not x.startswith("| Total")]
+    total_md = next((x for x in filas_md if x.startswith("| Total")), "")
+    total = next(c["valor"] for p in d["preguntas"] if p["id"] == "VALOR" for c in p["cifras"] if c["nombre"] == "total_sin_signo")
+    comprobar(euros and abs(sum(euros) - Decimal(str(round(total)))) <= len(euros),
+              f"indicadores.md: las filas de la tabla de la cifra que mide valor suman {sum(euros)} y el total es {round(total)}")
+    comprobar("de cada 100" not in md, "indicadores.md escribe la cifra que mide valor como «€ de cada 100» y no como porcentaje")
     trans = json.loads((CASO / "informes" / "transformacion-datos.json").read_text(encoding="utf-8"))
     suyas = {s["tabla"]: s["sha256"] for s in trans["salidas"]}
     for t in TABLAS:
@@ -907,10 +930,12 @@ def probar_real():
     parte = np.where(variable, -por_mwh * de_mas * 24 * 1000 * 0.9, 0)
     dias_de_mas = float(np.abs(parte).sum())
     volumen = float(np.abs(np.where(variable, flexible - presupuesto - parte, 0)).sum())
-    depende = float(np.abs(np.where(clase == "CL04", real - flexible, 0)).sum()) + dias_de_mas
+    depende = float(np.abs(np.where(clase == "CL04", real - flexible, 0)).sum())
     fijos = ~variable & ~fuera & ~np.isin(clase, ["CL05", "CL06"])
     depende += float(np.abs(np.where(fijos, real - presupuesto, 0)).sum())
-    depende += abs(float((dias - 35) * por_dia)) + abs(float(coste - presupuesto_rec - (dias - 35) * por_dia))
+    # R5 (reglas 1.11): la eficiencia con su signo más el volumen de los días de más con el suyo, y la suma sin signo
+    depende += abs(float((dias - 35) * por_dia) + float(parte.sum()))
+    depende += abs(float(coste - presupuesto_rec - (dias - 35) * por_dia))
     no_depende = float(np.abs(np.where(variable & (clase != "CL04"), real - flexible, 0)).sum())
     no_depende += float(np.abs(np.where(np.isin(clase, ["CL05", "CL06"]), real - presupuesto, 0)).sum())
     via("cifra que mide valor (por cada 100 €)", cifra(d, "VALOR", "pct_gestion"),

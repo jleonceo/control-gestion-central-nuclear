@@ -11,8 +11,14 @@ LibreOffice y se cuadra con informes/indicadores.json.
 Entradas, de solo lectura:
 - de data/processed/: hechos_operacion, hechos_extracto, dim_activo, dim_clase_coste y hechos_presupuesto_gasto. Antes
   de leerlas se comprueba que su huella es la de informes/transformacion-datos.json;
-- informes/indicadores.json, que deja scripts/06_indicadores.py: tiene que existir, no estar PARADO ni en ERROR y
-  llevar la misma fecha_datos. De él solo se leen las cifras con que se cuadra el libro.
+- informes/indicadores.json, que deja scripts/06_indicadores.py: tiene que existir y no estar PARADO ni en ERROR. Su
+  fecha_datos da el año; si su pregunta 6 va sin calcular (un cierre que no es el de diciembre), el script para con
+  ese motivo. De él solo se leen la fecha y las cifras con que se cuadra el libro;
+- data/parametros/tarifas.csv: la tarifa de Enresa, la ecotasa y el combustible vigentes el 1 de enero del año que se
+  presupuesta (versión 1.1).
+La cuota de la revisión es una fórmula sobre su coste y sus meses; el impuesto del 7 % lleva un tipo por mes; el
+impuesto sobre el combustible gastado sale de los kilos de una recarga, con el peso de cada elemento sin redondear
+(versión 1.1; variables del caso 1.7, apartado 2.3).
 
 Salidas: informes/presupuesto_2026.xlsx, recalculado por LibreOffice (lleva fórmulas y sus valores), e
 informes/presupuesto_2026.json, con el cuadre. El libro solo se deja si pasa todas las validaciones; si no, se quita el
@@ -52,20 +58,29 @@ import graficos as g  # noqa: E402
 # 1. Configuración
 # =====================================================================================================================
 
-# 1.1 Fechas y años (reglas de negocio §5: la referencia es el 31/12/2025; R10: el presupuesto es el de 2026)
+# 1.1 Fechas y años: la fecha de cierre es la de indicadores.json y el año que se presupuesta, el siguiente (reglas de negocio §5
+# y R10). Los fija fijar_fecha() al leer las entradas
 SCRIPT = "scripts/07_presupuesto_excel.py"
-FECHA_DATOS = date(2025, 12, 31)
-ANIO = FECHA_DATOS.year
-ANIO_PRESUPUESTO = ANIO + 1
+FECHA_DATOS = None
+ANIO = None
+ANIO_PRESUPUESTO = None
 
 # 1.2 Las entradas de R10 (y de R3 para la actividad presupuestada que da el precio de la energía de la plantilla)
 POTENCIA_MW = 1000
 FACTOR_PRESUPUESTADO = 0.90
-TARIFA_ENRESA, TARIFA_ECOTASA, TARIFA_COMBUSTIBLE = 10.2564, 6.65, 6.1
-TIPO_IMPUESTO_7 = 0.07
+# Las tarifas por MWh se leen de data/parametros/tarifas.csv, las vigentes el 1 de enero del año que se presupuesta
+TARIFAS = {}
+# El tipo del impuesto del 7 % de cada mes del año que se presupuesta, el que fijaba la ley a la fecha de cierre
+# (Ley 15/2012, art. 8); y el tipo con el que se hizo la plantilla que llega, del que sale su precio de la energía
+TIPOS_IMPUESTO_7 = {2026: [0.07] * 12}
+TIPO_IMPUESTO_PLANTILLA = 0.07
 SUBIDA_OM = 1.02
-TASA_CSN_ANUAL = 5299683.90
-IMPUESTO_COMBUSTIBLE_MES = 3250421.05
+# La tasa del CSN del año que se presupuesta (CN-06, apartado 2.3): un presupuesto de otro año necesita la suya
+TASA_CSN = {2026: 5299683.90}
+# El impuesto sobre el combustible gastado (CN-06 1.7, apartado 2.3): 60 elementos por recarga, cada uno con 211,5 t de
+# uranio entre 475 elementos, a 2.190 €/kg (Ley 15/2012, art. 17 bis), repartido en los 18 meses del ciclo
+ELEMENTOS_RECARGA, TONELADAS_URANIO, ELEMENTOS_REFERENCIA = 60, 211.5, 475
+IMPUESTO_EUR_KG, MESES_CICLO = 2190, 18
 CLASES_OM = ("CL07", "CL08", "CL09")
 ESCENARIOS = {"base": {"hoja": "4 · Base", "cierre": date(2029, 12, 31), "impuesto_7": 1,
                        "nota": "Base: la central cierra el 31/12/2029 y paga el impuesto del 7 %."},
@@ -162,6 +177,26 @@ def limpio(x):
 # 3. Lectura y preparación de los inductores
 # =====================================================================================================================
 
+def fijar_fecha(indicadores, caso):
+    """El año de cierre y el que se presupuesta, de indicadores.json; con ellos, las tarifas y el tipo del impuesto.
+
+    Para si la pregunta 6 va sin calcular: el presupuesto del año siguiente solo se prepara al cerrar diciembre."""
+    global FECHA_DATOS, ANIO, ANIO_PRESUPUESTO, TARIFAS
+    p6 = next((p for p in indicadores.get("preguntas", []) if p.get("id") == "P6"), {})
+    if p6.get("sin_calcular"):
+        raise Parada(p6["sin_calcular"])
+    FECHA_DATOS = date.fromisoformat(indicadores["fecha_datos"])
+    ANIO, ANIO_PRESUPUESTO = FECHA_DATOS.year, FECHA_DATOS.year + 1
+    for nombre, tabla in (("la tasa del CSN", TASA_CSN), ("el tipo del impuesto del 7 % de cada mes", TIPOS_IMPUESTO_7)):
+        if ANIO_PRESUPUESTO not in tabla:
+            raise Parada(f"el presupuesto de {ANIO_PRESUPUESTO} necesita {nombre} de ese año, y el script no la tiene")
+    tarifas = pd.read_csv(Path(caso) / "data" / "parametros" / "tarifas.csv", dtype={"clase_coste": str, "desde": str})
+    tarifas = tarifas[tarifas["desde"] <= date(ANIO_PRESUPUESTO, 1, 1).isoformat()].sort_values("desde")
+    TARIFAS = {c: float(g["eur_mwh"].iloc[-1]) for c, g in tarifas.groupby("clase_coste")}
+    if set(TARIFAS) != {"CL01", "CL02", "CL04"}:
+        raise Parada(f"data/parametros/tarifas.csv no trae las tres tarifas de {ANIO_PRESUPUESTO}: {sorted(TARIFAS)}")
+
+
 def leer_entradas(caso):
     """Las tablas de data/processed/ con su huella comprobada contra la transformación, e indicadores.json."""
     informes = caso / "informes"
@@ -171,8 +206,7 @@ def leer_entradas(caso):
     indicadores = leer_json(informes / "indicadores.json")
     if indicadores is None or indicadores.get("resultado", {}).get("estado") not in ("OK", "AVISO"):
         raise Parada("falta informes/indicadores.json o no está en OK ni en AVISO")
-    if indicadores.get("fecha_datos") != FECHA_DATOS.isoformat():
-        raise Parada("indicadores.json no lleva la fecha_datos del caso")
+    fijar_fecha(indicadores, caso)
     suyas = {s["tabla"]: s["sha256"] for s in trans.get("salidas", [])}
     tablas, entradas = {}, []
     for t in TABLAS:
@@ -224,6 +258,8 @@ def preparar(tablas):
     cuotas = ext[(ext["clase_coste"] == "CL13") & (ext["activo"] == revision["activo"])].sort_values("fecha")
     if cuotas.empty:
         raise Parada(f"la revisión {revision['activo']} no tiene cuota en el extracto")
+    meses_revision = ((revision["fecha_fin_amortizacion"].year - revision["fecha_alta"].year) * 12
+                      + revision["fecha_fin_amortizacion"].month - revision["fecha_alta"].month)
     # 3.5 La plantilla que llega, por escenario, clase, centro y mes; y el nombre de cada clase
     pres = tablas["hechos_presupuesto_gasto"].assign(mes=lambda x: [a_fecha(v) for v in x["fecha_mes"]])
     plantilla = pres[pres["mes"].map(lambda f: f.year) == ANIO_PRESUPUESTO]
@@ -232,6 +268,7 @@ def preparar(tablas):
     nombres = dict(zip(tablas["dim_clase_coste"]["clase_coste"], tablas["dim_clase_coste"]["nombre"]))
     return {"oper": oper, "real_om": real_om, "activos": activos, "revision": revision["activo"],
             "cuota_revision": float(cuotas["importe"].iloc[0]), "fin_revision": revision["fecha_fin_amortizacion"],
+            "coste_revision": float(revision["coste"]), "meses_revision": meses_revision,
             "plantilla": plantilla, "nombres": nombres,
             "centro_de": dict(zip(plantilla["clase_coste"], plantilla["centro_coste"]))}
 
@@ -247,7 +284,8 @@ def formula_de(clase, col):
     formulas = {
         "CL01": f"=Tarifa_Enresa*{PROD}{col}${FILA_MWH}",
         "CL02": f"=Tarifa_Ecotasa*{PROD}{col}${FILA_MWH}",
-        "CL03": f"=Tipo_impuesto_7*{PROD}{col}${FILA_VALOR}*INDEX(Esc_impuesto,{escenario})",
+        "CL03": f"=INDEX(Tipo_impuesto_7_mes,MONTH({PROD}{col}${FILA_MES}))*{PROD}{col}${FILA_VALOR}"
+                f"*INDEX(Esc_impuesto,{escenario})",
         "CL04": f"=Tarifa_Combustible*{PROD}{col}${FILA_MWH}",
         "CL05": "=Impuesto_combustible_mes",
         "CL06": "=Tasa_CSN_anual/12",
@@ -266,20 +304,20 @@ def formula_de(clase, col):
 def textos_de(clase):
     """Cómo se calcula cada clase en palabras (R10) y cómo se mueve su importe (reglas, apartado 4)."""
     textos = {
-        "CL01": (f"{g.numero(TARIFA_ENRESA, 4)} € por cada MWh producido", "variable: sigue a los MWh"),
-        "CL02": (f"{g.numero(TARIFA_ECOTASA, 2)} € por cada MWh producido", "variable: sigue a los MWh"),
-        "CL03": ("7 % del valor de la energía del mes; cero en el escenario sin el impuesto",
+        "CL01": (f"{g.numero(TARIFAS['CL01'], 4)} € por cada MWh producido", "variable: sigue a los MWh"),
+        "CL02": (f"{g.numero(TARIFAS['CL02'], 2)} € por cada MWh producido", "variable: sigue a los MWh"),
+        "CL03": ("el tipo de cada mes por el valor de la energía del mes; cero en el escenario sin el impuesto",
                  "variable: sigue al valor de la energía"),
-        "CL04": (f"{g.numero(TARIFA_COMBUSTIBLE, 1)} € por cada MWh producido", "variable: sigue a los MWh"),
-        "CL05": (f"{eur(IMPUESTO_COMBUSTIBLE_MES, 0)} al mes: la recarga de {ANIO} repartida en 18 meses",
+        "CL04": (f"{g.numero(TARIFAS['CL04'], 1)} € por cada MWh producido", "variable: sigue a los MWh"),
+        "CL05": (f"los kilos de la recarga de {ANIO} a 2.190 €/kg, repartidos en los 18 meses del ciclo",
                  "escalonado: cambia con cada recarga"),
-        "CL06": (f"tasa de {ANIO_PRESUPUESTO}, {eur(TASA_CSN_ANUAL, 0)}, entre doce", "fijo"),
+        "CL06": (f"tasa de {ANIO_PRESUPUESTO}, {eur(TASA_CSN[ANIO_PRESUPUESTO], 0)}, entre doce", "fijo"),
         "CL07": ("el real del mismo mes de 2025, un 2 % más", "fijo"),
         "CL08": ("el real del mismo mes de 2025, un 2 % más", "fijo"),
         "CL09": ("el real del mismo mes de 2025, un 2 % más", "fijo"),
         "CL11": ("cero: 2026 no tiene recarga", "escalonado: solo en los meses de recarga"),
         "CL12": ("lo pendiente al 1/1/2026 ÷ años hasta el cierre del escenario ÷ 12", "fijo"),
-        "CL13": ("la cuota de la revisión de 2025, que dura hasta abril de 2027", "fijo"),
+        "CL13": ("la cuota de la revisión de 2025 (su coste entre sus meses), que dura hasta abril de 2027", "fijo"),
         "CL14": ("cero: 2026 no tiene recarga", "escalonado: solo en los meses de recarga")}
     return textos[clase]
 
@@ -377,19 +415,33 @@ def hoja_hipotesis(libro, d):
         ("Potencia_MW", "Potencia bruta del reactor", POTENCIA_MW, "MW", "reglas, R10"),
         ("Factor_presupuestado", "Factor de carga con el que se hizo la plantilla que llega", FACTOR_PRESUPUESTADO,
          "tanto por uno", "reglas, R3"),
-        ("Tarifa_Enresa", "Prestación a Enresa por MWh", TARIFA_ENRESA, "€/MWh", "reglas, R10"),
-        ("Tarifa_Ecotasa", "Ecotasa por MWh", TARIFA_ECOTASA, "€/MWh", "reglas, R10"),
-        ("Tarifa_Combustible", "Combustible consumido por MWh", TARIFA_COMBUSTIBLE, "€/MWh", "reglas, R10"),
-        ("Tipo_impuesto_7", "Impuesto sobre el valor de la producción de la energía", TIPO_IMPUESTO_7, "tanto por uno",
-         "reglas, R10"),
+        ("Tarifa_Enresa", "Prestación a Enresa por MWh", TARIFAS["CL01"], "€/MWh", "data/parametros/tarifas.csv"),
+        ("Tarifa_Ecotasa", "Ecotasa por MWh", TARIFAS["CL02"], "€/MWh", "data/parametros/tarifas.csv"),
+        ("Tarifa_Combustible", "Combustible consumido por MWh", TARIFAS["CL04"], "€/MWh",
+         "data/parametros/tarifas.csv"),
+        ("Tipo_impuesto_plantilla", "Tipo del impuesto del 7 % con el que se hizo la plantilla que llega",
+         TIPO_IMPUESTO_PLANTILLA, "tanto por uno", "la plantilla; de él sale su precio de la energía"),
         ("Subida_OM", "Subida de la operación y el mantenimiento sobre el real de 2025", SUBIDA_OM, "factor",
          "reglas, R10"),
-        ("Tasa_CSN_anual", f"Tasa del Consejo de Seguridad Nuclear de {ANIO_PRESUPUESTO}", TASA_CSN_ANUAL, "€",
-         "CN-06, apartado 2.3"),
+        ("Tasa_CSN_anual", f"Tasa del Consejo de Seguridad Nuclear de {ANIO_PRESUPUESTO}", TASA_CSN[ANIO_PRESUPUESTO],
+         "€", "CN-06, apartado 2.3"),
+        ("Elementos_recarga", "Elementos de combustible que se sacan en cada recarga", ELEMENTOS_RECARGA, "elementos",
+         "variables del caso, apartado 2.3"),
+        ("Toneladas_uranio", "Uranio del parque de referencia", TONELADAS_URANIO, "t", "Foro Nuclear"),
+        ("Elementos_referencia", "Elementos del parque de referencia", ELEMENTOS_REFERENCIA, "elementos",
+         "Foro Nuclear: el peso de cada elemento es el uranio entre los elementos"),
+        ("Impuesto_eur_kg", "Impuesto por kilo de combustible gastado", IMPUESTO_EUR_KG, "€/kg",
+         "Ley 15/2012, art. 17 bis"),
+        ("Meses_ciclo", "Meses del ciclo entre dos recargas", MESES_CICLO, "meses", "reglas, R9"),
         ("Impuesto_combustible_mes", "Impuesto sobre el combustible gastado, cada mes del ciclo",
-         IMPUESTO_COMBUSTIBLE_MES, "€ al mes", "CN-06, apartado 2.3"),
-        ("Cuota_revision", f"Amortización de la revisión de la recarga de {ANIO}, cada mes", d["cuota_revision"],
-         "€ al mes", f"primera cuota de {d['revision']} en los datos"),
+         "=ROUND(Elementos_recarga*Toneladas_uranio*1000/Elementos_referencia*Impuesto_eur_kg/Meses_ciclo,2)",
+         "€ al mes", "los kilos de una recarga por el impuesto, entre los meses del ciclo, al céntimo"),
+        ("Coste_revision", f"Coste de la revisión de la recarga de {ANIO}", d["coste_revision"], "€",
+         f"coste de {d['revision']} en los activos"),
+        ("Meses_revision", "Meses en que se amortiza esa revisión", d["meses_revision"], "meses",
+         f"de su alta al fin de su amortización (R9: 18 meses)"),
+        ("Cuota_revision", f"Amortización de la revisión de la recarga de {ANIO}, cada mes",
+         "=ROUND(Coste_revision/Meses_revision,2)", "€ al mes", "su coste entre sus meses, al céntimo"),
         ("Fin_revision", "Último mes en que se amortiza esa revisión", d["fin_revision"], "fecha",
          f"fin de amortización de {d['revision']}"),
         ("Anio_presupuesto", "Año que se presupuesta", ANIO_PRESUPUESTO, "año", "reglas, R10")]
@@ -397,12 +449,27 @@ def hoja_hipotesis(libro, d):
     for nombre, concepto, valor, unidad, origen in parametros:
         ws.cell(fila, 1, concepto)
         celda = ws.cell(fila, 2, valor)
-        celda.fill = FONDO_ENTRADA
-        celda.number_format = "dd/mm/yyyy" if isinstance(valor, date) else ("0" if unidad == "año" else "#,##0.00####")
+        # Una entrada va en amarillo; una cifra que se calcula con otras, como la cuota de la revisión, no
+        if not (isinstance(valor, str) and valor.startswith("=")):
+            celda.fill = FONDO_ENTRADA
+        celda.number_format = ("dd/mm/yyyy" if isinstance(valor, date)
+                               else ("0" if unidad in ("año", "meses", "elementos") else "#,##0.00####"))
         ws.cell(fila, 3, unidad), ws.cell(fila, 4, origen)
         ws.cell(fila, 5, nombre).font = GRIS_LETRA
         nombre_definido(libro, nombre, HOJA_HIP, f"$B${fila}")
         fila += 1
+    # 5.0 El tipo del impuesto del 7 % de cada mes: una fila por mes, para que un cambio de la ley a mitad de año se
+    # escriba en su mes (versión 1.1)
+    primera_tipo = fila
+    for i, tipo in enumerate(TIPOS_IMPUESTO_7[ANIO_PRESUPUESTO]):
+        ws.cell(fila, 1, f"Tipo del impuesto del 7 % en {MESES[i]} de {ANIO_PRESUPUESTO}")
+        celda = ws.cell(fila, 2, tipo)
+        celda.fill, celda.number_format = FONDO_ENTRADA, "#,##0.00####"
+        ws.cell(fila, 3, "tanto por uno"), ws.cell(fila, 4, f"Ley 15/2012, art. 8: el tipo que fijaba a {FECHA_DATOS:%d/%m/%Y}")
+        if i == 0:
+            ws.cell(fila, 5, "Tipo_impuesto_7_mes").font = GRIS_LETRA
+        fila += 1
+    nombre_definido(libro, "Tipo_impuesto_7_mes", HOJA_HIP, f"$B${primera_tipo}:$B${fila - 1}")
     # 5.1 Los escenarios: lo único que cambia entre ellos (R10)
     fila += 1
     fila_de_titulos(ws, fila, ["Escenario"] + [e["hoja"][4:] for e in ESCENARIOS.values()] + ["Nombre en las fórmulas"])
@@ -510,7 +577,7 @@ def hoja_produccion(libro):
         ws[f"{col}{FILA_HORAS}"] = f"=DAY(EOMONTH({col}${FILA_MES},0))*24"
         ws[f"{col}{FILA_MWH}"] = f"=Potencia_MW*{col}${FILA_HORAS}*Factor_carga"
         ws[f"{col}{FILA_PRECIO}"] = (f'=SUMIFS({PLANT}{col}:{col},{PLANT}$A:$A,"base",{PLANT}$B:$B,"CL03")'
-                                     f"/Tipo_impuesto_7/(Potencia_MW*{col}${FILA_HORAS}*Factor_presupuestado)")
+                                     f"/Tipo_impuesto_plantilla/(Potencia_MW*{col}${FILA_HORAS}*Factor_presupuestado)")
         ws[f"{col}{FILA_VALOR}"] = f"={col}{FILA_MWH}*{col}{FILA_PRECIO}"
         for r, formato in ((FILA_HORAS, "#,##0"), (FILA_MWH, "#,##0"), (FILA_PRECIO, EUROS_MWH), (FILA_VALOR, EUROS)):
             ws[f"{col}{r}"].number_format = formato
@@ -835,7 +902,7 @@ def ejecutar(caso):
     tmp = informes / "_tmp07"
     perfil = informes / "_lo"
     destino = informes / f"{NOMBRE}.xlsx"
-    r = {"script": SCRIPT, "fecha_datos": FECHA_DATOS.isoformat(),
+    r = {"script": SCRIPT, "fecha_datos": None,
          "fecha_ejecucion": datetime.now().isoformat(timespec="seconds"),
          "entorno": {"python": platform.python_version(), "pandas": pd.__version__,
                      "openpyxl": openpyxl.__version__, "libreoffice": SOFFICE.name},
@@ -847,7 +914,7 @@ def ejecutar(caso):
                 shutil.rmtree(carpeta)
         tmp.mkdir(parents=True)
         tablas, indicadores, entradas = leer_entradas(caso)
-        r["entradas"] = entradas
+        r["entradas"], r["fecha_datos"] = entradas, FECHA_DATOS.isoformat()
         d = preparar(tablas)
         borrador = tmp / f"{NOMBRE}.xlsx"
         clases = escribir_libro(d, borrador)

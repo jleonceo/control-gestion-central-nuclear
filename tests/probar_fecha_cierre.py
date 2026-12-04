@@ -48,10 +48,10 @@ def carpeta(ficheros, corte=None):
     return raw
 
 
-def para(m, raw):
+def para(m, raw, **opciones):
     """Si fecha_de_cierre para con su error propio."""
     try:
-        m.fecha_de_cierre(raw)
+        m.fecha_de_cierre(raw, **opciones)
     except m.FechaDeCierreMal:
         return True
     return False
@@ -75,6 +75,13 @@ if __name__ == "__main__":
     comprobar(para(m, carpeta(["extracto_202511.csv"], corte="2025-12-31")),
               "para si el manifiesto declara otro corte que el último extracto")
     comprobar(para(m, carpeta(["presupuesto_gasto_2025.csv"])), "para si no hay ningún extracto")
+    # Versión 1.1: un extracto de un mes que no ha terminado, o un mes que falta entre dos, no fija la fecha
+    comprobar(para(m, carpeta(["extracto_202512.csv", "extracto_202601.csv"], corte=False), hoy=date(2026, 1, 15)),
+              "para si el último extracto es de un mes que todavía no ha terminado")
+    comprobar(m.fecha_de_cierre(carpeta(["extracto_202512.csv", "extracto_202601.csv"], corte=False),
+                                hoy=date(2026, 2, 1)) == date(2026, 1, 31), "sigue si el mes ya ha terminado")
+    comprobar(para(m, carpeta(["extracto_202510.csv", "extracto_202512.csv"], corte=False), hoy=date(2026, 2, 1)),
+              "para si falta un mes entre el primer y el último extracto")
     comprobar(m.anio_cerrado(date(2025, 12, 31), 2025) and not m.anio_cerrado(date(2025, 11, 30), 2025)
               and m.anio_cerrado(date(2025, 11, 30), 2024), "un año está cerrado desde su 31 de diciembre")
     if FALLOS:

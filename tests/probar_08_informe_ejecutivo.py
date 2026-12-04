@@ -159,16 +159,16 @@ def parte_b():
     comprobar(not re.findall(r"\((?:F|D)\)", plano), "B7 sin F ni D sueltas")
     # B10 · Las correcciones de los dos lectores: ninguna vuelve atrás sin que salte
     v = {c["nombre"]: c["valor"] for c in P["VALOR"]["cifras"]}
-    comprobar(eur(v["volumen"]) in html and f"{v['pct_gestion_rango']:.2f}".replace(".", ",") in html,
+    comprobar(eur(v["volumen"]) in html and f"{v['pct_gestion_rango']:.1f} %".replace(".", ",") in html,
               "B10 la cifra de gestión va con el volumen al lado y con su rango (R5)")
     comprobar("producir menos o de tarifas que fija la norma" not in html, "B10 sin la frase falsa del resto")
     comprobar("Cada mes pasa seis comprobaciones" not in html and "tres se pasan todos los meses" in html,
               "B10 las comprobaciones, tres en todos los meses y tres donde se aplican")
-    comprobar("combinaciones de elemento y mes" in html and "con el gasto y las activaciones" in html,
-              "B10 el anexo dice de qué son los 168 y los 980 millones")
+    comprobar("combinaciones de elemento y mes" in html and "de activaciones" in html,
+              "B10 el anexo dice de qué son los 168 y separa el gasto de las activaciones en el extracto")
     comprobar("doce de mantenimiento y una del impuesto del 7 %" in html, "B10 el anexo explica las 13 que van a su centro")
-    comprobar("5 % del presupuesto flexible" in html and "Son dos formas de repartir la misma subida" in html,
-              "B10 el umbral dice sobre qué se mide y los dos repartos de la subida no se leen como dos subidas")
+    comprobar("5 % del presupuesto flexible" in html and "Dentro de lo segundo está la tarifa de Enresa" in html,
+              "B10 el umbral dice sobre qué se mide y Enresa va dentro de gastar más, no como otra subida")
     comprobar(" del caso" not in plano and "plantilla del presupuesto es la hoja de Excel" in html
               and "El escenario base supone" in html, "B10 sin «del caso»; la plantilla y el escenario base, definidos")
     situ = j["fecha_datos"][8:10] + "/" + j["fecha_datos"][5:7] + "/" + j["fecha_datos"][:4]
@@ -178,6 +178,29 @@ def parte_b():
     comprobar("toda la diferencia con el base es amortización" in html, "B12 el anexo dice que la prórroga solo mueve la amortización")
     comprobar(sal["paginas"] <= 3 and sal["pagina_del_anexo"] == 3, f"B8 páginas: {sal['paginas']}, anexo en {sal['pagina_del_anexo']}")
     comprobar(all(v <= sal["topes"][k] for k, v in sal["palabras"].items()), f"B9 palabras dentro de sus topes: {sal['palabras']}")
+    # B17 · La versión 3 del texto (versión 1.1)
+    pct = v["pct_gestion"]
+    comprobar(f"{pct:.1f} %".replace(".", ",") in html and "de cada 100 €" not in html,
+              "B17 la cifra que mide valor se escribe como porcentaje")
+    comprobar("cuentan una sola vez" in html, "B17 los días de más de la recarga cuentan en neto")
+    # El puente del presupuesto al real, rehecho aquí desde las filas: el volumen y lo que queda por grupo
+    puente = {"volumen": float((filas["flexible"] - filas["presupuesto"]).sum())}
+    for grupo, sub in filas.groupby("grupo"):
+        puente[grupo] = float((sub["real"] - sub["flexible"]).sum())
+    comprobar(abs(sum(puente.values()) - float((filas["real"] - filas["presupuesto"]).sum())) < 0.01,
+              "B17 el puente suma la desviación neta")
+    comprobar("Del presupuesto al real" in html and all(eur(abs(x)) in html for x in puente.values()),
+              f"B17 el puente del presupuesto al real sale con sus cuatro importes: {puente}")
+    recos = html[html.find("<h3>Recomendaciones</h3>"):]
+    comprobar(0 <= recos.find("Pedir a mantenimiento") < recos.find("Aprobar el presupuesto"),
+              "B17 primero se pide el plan a mantenimiento y después se aprueba el presupuesto")
+    comprobar("Las cuatro las decide la dirección económico-financiera" in recos and recos.count("Lo ejecuta") == 4
+              and "plazo pendiente" not in recos,
+              "B17 cada recomendación dice quién decide y quién ejecuta")
+    comprobar("mismo coste cada día de parada" in html and "se reproduce" in html,
+              "B17 los límites nuevos: el coste por día igual y las dos vías")
+    comprobar("Datos personales" not in html, "B17 sin la línea de datos personales")
+
     # B13 · Ningún título lleva una coma que lo parta en dos: lo bloquea la puerta de salida de texto
     titulos = [re.sub(r"<[^>]+>", "", t).strip() for t in re.findall(r"<h[1-4][^>]*>(.*?)</h[1-4]>", html, re.S)]
     partidos = [t for t in titulos if ", " in t]

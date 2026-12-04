@@ -1,13 +1,14 @@
 """Informe ejecutivo de la Central Nuclear Meridiana: dos páginas y un anexo para el equipo directivo, en HTML A4
 y en PDF.
 
-Sigue assets/07_patron_informe_ejecutivo.md. El texto es el aprobado por la persona responsable el 03/12/2026
+Sigue assets/07_patron_informe_ejecutivo.md. El texto es el aprobado por la persona responsable el 04/12/2026, versión 3
 (docs/metodo/informe_ejecutivo_texto.md); aquí solo se ponen sus cifras, leídas de informes/indicadores.json
 y de informes/presupuesto_2026.json, y se comprueba cada frase que nombra un sentido o un grupo con exigir(). Al final,
 cada cifra del texto aprobado tiene que salir en el HTML: si el texto y el informe se separan, el script para.
 
 Depende de: informes/indicadores.json (scripts/06_indicadores.py) e informes/presupuesto_2026.json
-(scripts/07_presupuesto_excel.py), cada uno más nuevo que su script.
+(scripts/07_presupuesto_excel.py), cada uno más nuevo que su script; y de data/processed/hechos_extracto.parquet
+(scripts/04_transformacion_datos.py), del que sale lo que el extracto lleva de activaciones.
 Deja: informes/informe_ejecutivo.html, informes/informe_ejecutivo.pdf e informes/informe_ejecutivo.json.
 
 Uso:
@@ -35,6 +36,8 @@ import graficos as g  # noqa: E402  (pieza común: el número a la española)
 INFORMES = CASO / "informes"
 RUTA_IND = INFORMES / "indicadores.json"
 RUTA_PRES = INFORMES / "presupuesto_2026.json"
+RUTA_EXTRACTO = CASO / "data" / "processed" / "hechos_extracto.parquet"
+CL_ACTIVACION = "CL30"      # los apuntes que pasan el coste de un proyecto a su activo (reglas, apartado 4)
 SCRIPT_06 = CASO / "scripts" / "06_indicadores.py"
 SCRIPT_07 = CASO / "scripts" / "07_presupuesto_excel.py"
 RUTA_TEXTO = CASO / "docs" / "metodo" / "informe_ejecutivo_texto.md"
@@ -163,6 +166,14 @@ def leer_json(ruta, script):
     return j
 
 
+def activaciones_del_extracto(total_extracto):
+    """Lo que el extracto lleva de activaciones; para si el extracto de data/processed/ no suma lo de la pregunta 1."""
+    import pandas as pd
+    ext = pd.read_parquet(RUTA_EXTRACTO, columns=["clase_coste", "importe"])
+    exigir(abs(float(ext["importe"].sum()) - total_extracto) < 0.005, "el extracto suma lo que dice la pregunta 1")
+    return float(ext.loc[ext["clase_coste"] == CL_ACTIVACION, "importe"].sum())
+
+
 def leer():
     """Las dos fuentes del informe; paran si no tienen la misma fecha de datos."""
     j = leer_json(RUTA_IND, SCRIPT_06)
@@ -230,14 +241,25 @@ def apartados(j, P, pres):
     # --- Lo que depende de la gestión ---
     pct_gest = cifra(P, "VALOR", "pct_gestion")
     total_ss, depende = cifra(P, "VALOR", "total_sin_signo"), cifra(P, "VALOR", "depende")
-    exigir(abs(100 * depende / total_ss - pct_gest) < 1e-6 and pct_gest > 50,
-           "la mayor parte de la desviación depende de la gestión de la central")
+    exigir(abs(100 * depende / total_ss - pct_gest) < 1e-6,
+           "la cifra que mide valor es lo que depende de la central entre la desviación sin signo")
     exigir(abs(real3 - pres3) < total_ss / 5, "la desviación neta es pequeña frente a la suma sin signo")
     vol, rango = cifra(P, "VALOR", "volumen"), cifra(P, "VALOR", "pct_gestion_rango")
     tipos = P["VALOR"]["detalle"]["por_tipo"]
     exigir(abs(total_ss - depende - vol - tipos["precio_no_depende"] - tipos["fijos_no_depende"]) < 0.01,
            "el resto viene de producir una cantidad distinta de la prevista y del impuesto del 7 %")
     exigir(rango < pct_gest, "sin las desviaciones pequeñas de los fijos, la parte de la gestión baja")
+    # Los días de más de la recarga, en neto (R5): su coste y el gasto que no se hizo tienen signos contrarios
+    coste_dias, ahorro_dias = tipos["recarga_eficiencia_con_signo"], tipos["volumen_dias_de_mas_con_signo"]
+    exigir(coste_dias > 0 > ahorro_dias, "el coste de los días de más se compensa con lo que no se gastó al no producir")
+    # El puente del presupuesto al real: el volumen y lo que queda de cada grupo, desde las 156 filas
+    puente = {"volumen": sum(f["flexible"] - f["presupuesto"] for f in filas)}
+    for grupo in ("variable", "escalonado", "fijo"):
+        puente[grupo] = sum(f["real"] - f["flexible"] for f in filas if f["grupo"] == grupo)
+    exigir(abs(sum(puente.values()) - (real3 - pres3)) < 0.01, "el puente suma la desviación neta")
+    exigir(puente["volumen"] < 0 and puente["variable"] > 0 and puente["escalonado"] > 0 and puente["fijo"] > 0,
+           "producir menos bajó el gasto; el precio, la recarga y los fijos lo subieron")
+    exigir(abs(puente["escalonado"] - desv_rec / 2) < 0.01, "la recarga añade la mitad de su desviación, la que va a gasto")
 
     # --- El coste del MWh (pregunta 5) ---
     c24, c25 = cifra(P, "P5", "coste_mwh_2024"), cifra(P, "P5", "coste_mwh_2025")
@@ -247,10 +269,11 @@ def apartados(j, P, pres):
     exigir(sub_gasto > 0 and sub_prod > 0, "el MWh sube por las dos vías")
     mwh24, mwh25 = P["P5"]["detalle"]["por_anio"]["2024"]["mwh"], P["P5"]["detalle"]["por_anio"]["2025"]["mwh"]
     exigir(mwh25 < mwh24, "la central produjo menos que en 2024")
-    exigir(abs(cifra(P, "P5", "subida_parte_enresa") + cifra(P, "P5", "subida_parte_resto") - sub) < 1e-6
-           and abs(cifra(P, "P5", "subida_parte_enresa") - sub_prod) < 0.01,
-           "la tarifa de Enresa pesa casi lo mismo que producir menos: dos formas de repartir la misma subida")
+    sub_enresa = cifra(P, "P5", "subida_parte_enresa")
+    exigir(abs(sub_enresa + cifra(P, "P5", "subida_parte_resto") - sub) < 1e-6, "Enresa y el resto suman la subida")
     en24, en25 = cifra(P, "P5", "enresa_mwh_2024"), cifra(P, "P5", "enresa_mwh_2025")
+    exigir(abs(en25 - en24 - sub_enresa) < 0.01 and sub_enresa < sub_gasto,
+           "Enresa sube por MWh sin depender de lo producido: su parte va dentro de gastar más")
     tarifa = P["P5"]["detalle"]["tarifa_enresa_en_su_anio"]
     exigir(en25 > en24 and tarifa["desde"].startswith("2024-07") and tarifa["despues"] > tarifa["antes"],
            "Enresa sube por el cambio de tarifa de julio de 2024")
@@ -284,6 +307,9 @@ def apartados(j, P, pres):
     sub_aj = cifra(P, "P2", "subida_ajuste_prorrateo")
     exigir(sub_aj > 0, "el ajuste fiscal sube con el prorrateo por meses")
     n_cifras = sum(len(q["cifras"]) for q in j["preguntas"])
+    total_ext = cifra(P, "P1", "total_extracto")
+    activ = activaciones_del_extracto(total_ext)
+    exigir(0 < activ < total_ext, "el extracto lleva gasto y activaciones")
 
     A = {}
     A["titulo"] = (
@@ -296,38 +322,45 @@ def apartados(j, P, pres):
         "los previstos.</li>"
         f"<li>El mantenimiento ordinario se pasó de su presupuesto <b>los doce meses de {anio}</b>: "
         f"{eur(mo_real - mo_pres)} de más (desfavorable).</li>"
-        f"<li>De cada 100 € de desviación de {anio}, <b>{g.numero(pct_gest, 2, ' €')} dependen de la gestión de la "
-        "central</b>. El resto viene de producir una cantidad distinta de la prevista y del impuesto del 7 %, que sigue "
-        "al precio de la energía.</li>"
+        f"<li>El <b>{g.numero(pct_gest, 1, ' %')}</b> de la desviación de {anio}, sumada sin signo, depende de la "
+        "gestión de la central. El resto viene de producir una cantidad distinta de la prevista y del impuesto del 7 %, "
+        "que sigue al precio de la energía.</li>"
         f"<li>El MWh costó <b>{g.numero(c25, 2, ' €')} en {anio}</b>, {g.numero(sub, 2, ' €')} más que en {anio - 1}. "
-        f"De esa subida, {g.numero(sub_gasto, 2, ' €')} vienen de gastar más.</li>"
+        f"De esa subida, {g.numero(sub_gasto, 2, ' €')} vienen de gastar más; la tarifa de Enresa pone "
+        f"{g.numero(sub_enresa, 2, ' €')} de ellos.</li>"
         f"<li>El presupuesto de {anio + 1} que proponemos, en el escenario base, es de <b>{eur(base)}</b>. Supera en "
         f"{eur(dif)} al de la plantilla del presupuesto.</li>"
         f"<li>Los {n_meses} meses de {anio - 1} y {anio} quedan <b>cerrados y cuadrados con SAP</b>.</li></ul>"
-        "<p>Se pide al equipo directivo que apruebe cuatro acciones:</p><ol>"
-        f"<li>Aprobar el presupuesto de {anio + 1} que proponemos.</li>"
+        "<p>Se pide a la dirección económico-financiera que decida cuatro acciones:</p><ol>"
         "<li>Pedir a mantenimiento el plan de su gasto ordinario.</li>"
+        f"<li>Aprobar el presupuesto de {anio + 1} con ese plan.</li>"
         "<li>Presupuestar la próxima recarga con los días reales.</li>"
         "<li>Adoptar el cierre mensual con los ficheros de SAP.</li></ol>")
     A["encontrado"] = (
         "<h2>Conclusiones y recomendaciones</h2><h3>Lo que hemos encontrado</h3><ul>"
+        f"<li><b>Del presupuesto al real.</b> La central gastó {eur(real3)} frente a {eur(pres3)} presupuestados, "
+        f"{eur(real3 - pres3)} más:<ul>"
+        f"<li>producir menos de lo previsto bajó el gasto que sigue a los MWh en {eur(-puente['volumen'])};</li>"
+        f"<li>el precio de la energía subió el impuesto del 7 % en {eur(puente['variable'])};</li>"
+        f"<li>la recarga añadió {eur(puente['escalonado'])}, la mitad de su desviación que va a gasto;</li>"
+        f"<li>los gastos fijos añadieron {eur(puente['fijo'])}.</li></ul></li>"
         f"<li><b>La recarga se alargó una semana.</b> Su proyecto costó {eur(coste_r)} frente a {eur(coste_p)}. Los "
         f"siete días de más explican {eur(por_dias)}. Otros {eur(por_coste)} vienen del coste por día: se "
-        f"presupuestaron {eur(dia_p)} y fueron {eur(dia_r)}. La mitad del coste de la recarga va a gasto y la otra mitad "
-        f"se activa. Esos días no se produjeron {num(mwh_no)} MWh, que valían {eur(valor_no)} a precio de mercado: se "
+        f"presupuestaron {eur(dia_p)} y fueron {eur(dia_r)}. Esos días no se produjeron {num(mwh_no)} MWh, que valían {eur(valor_no)} a precio de mercado: se "
         "dan aparte y no suman a la desviación de gasto.</li>"
         f"<li><b>El sobrecoste del mantenimiento es de todo el año.</b> Doce de las {n_pasan} desviaciones de {anio} que "
         f"pasan el umbral de explicación son suyas. Gastó {eur(mo_real)} frente a {eur(mo_pres)}. Es un "
         f"{g.numero(mo_pct, 1, ' %')} más.</li>"
-        "<li><b>La desviación neta es pequeña, pero tapa movimientos grandes.</b> La central gastó "
-        f"{eur(real3)} frente a {eur(pres3)} presupuestados. Partida a partida y mes a mes, sin signo, las desviaciones "
-        f"suman {eur(total_ss)}; de ellas, {eur(depende)} dependen de la central. Las de producir una cantidad distinta "
-        f"de la prevista suman {eur(vol)}. Sin las desviaciones pequeñas de los gastos fijos, las que no pasan el umbral, "
-        f"la parte de la gestión baja a {g.numero(rango, 2, ' €')} de cada 100 €.</li>"
+        "<li><b>La desviación neta es pequeña, pero tapa movimientos grandes.</b> Sumadas sin signo, las "
+        f"desviaciones suman {eur(total_ss)}; de ellas, {eur(depende)} dependen de la central. Los días de "
+        f"más de la recarga cuentan una sola vez, porque su coste de {eur(coste_dias)} se compensa con los "
+        f"{eur(-ahorro_dias)} que no se gastaron al no producir. Las desviaciones de producir una cantidad distinta de "
+        f"la prevista suman {eur(vol)}. Sin las desviaciones pequeñas de los gastos fijos, las que no pasan el umbral, "
+        f"la parte de la gestión baja al {g.numero(rango, 1, ' %')}.</li>"
         f"<li><b>El MWh sube por las dos vías.</b> La central produjo {num(mwh25)} MWh, menos que los {num(mwh24)} de "
-        f"{anio - 1}. Producir menos explica {g.numero(sub_prod, 2, ' €')} de la subida. Visto por partidas, la tarifa "
-        f"de Enresa, que fija la norma, pesa casi lo mismo: pasó de {num(en24, 2)} a {num(en25, 2)} € por MWh con el "
-        "cambio de julio de 2024. Son dos formas de repartir la misma subida, no dos subidas.</li>"
+        f"{anio - 1}. Gastar más explica {g.numero(sub_gasto, 2, ' €')} de la subida y producir menos, el "
+        f"resto. Dentro de lo segundo está la tarifa de Enresa: pasó de "
+        f"{num(en24, 2)} a {num(en25, 2)} € por MWh con el cambio de julio de 2024.</li>"
         f"<li><b>El presupuesto de {anio + 1} parte del real de {anio}.</b> El mantenimiento ordinario queda en "
         f"{eur(mo26)} frente a {eur(mo26_pl)} de la plantilla del presupuesto. {anio + 1} no tiene recarga; se prevén "
         f"{num(mwh26)} MWh.</li>"
@@ -336,23 +369,30 @@ def apartados(j, P, pres):
         "la tabla fiscal.</li></ul>")
     A["limites"] = (
         "<h3>Límites</h3><ul>"
-        "<li>Los datos no dicen por qué se alargó la recarga: se toma como causa propia de la central.</li>"
+        "<li>Los datos no dicen por qué se alargó la recarga: se toma como causa propia.</li>"
+        "<li>Los datos dan el mismo coste cada día de parada: no se puede separar el efecto de los trabajos del de "
+        "los días.</li>"
         f"<li>El precio de la energía de {anio + 1} es el de la plantilla del presupuesto; si cambia, cambia el impuesto "
         "del 7 %.</li>"
-        "<li>El reparto del gasto entre centros y el de la recarga, mitad gasto y mitad activo, son supuestos.</li></ul>")
+        "<li>El reparto del gasto entre centros y el de la recarga, mitad gasto y mitad activo, son supuestos.</li>"
+        "<li>Python y Power BI dan cada cifra igual: eso prueba que se reproduce, no que el método sea el único "
+        "posible.</li></ul>")
     A["recomendaciones"] = (
-        "<h3>Recomendaciones</h3><ol>"
-        f"<li><b>Aprobar el presupuesto de {anio + 1} que proponemos.</b> Tomar los {eur(base)} del escenario base en "
-        f"lugar de la plantilla del presupuesto. Dirección económico-financiera, plazo pendiente. Sale de los {eur(dif)} "
-        "de diferencia, casi todos de mantenimiento.</li>"
+        "<h3>Recomendaciones</h3><p>Las cuatro las decide la dirección económico-financiera, que pidió el trabajo. "
+        "Los plazos no constan en el briefing: "
+        "quedan pendientes.</p><ol>"
         f"<li><b>Pedir a mantenimiento el plan de su gasto ordinario.</b> Que explique el exceso de {anio} y si seguirá "
-        f"en {anio + 1}. Jefe de mantenimiento, plazo pendiente. Sale de los doce meses sobre el umbral.</li>"
+        f"en {anio + 1}. Lo ejecuta el jefe de mantenimiento. Sale de los doce meses sobre "
+        "el umbral.</li>"
+        f"<li><b>Aprobar el presupuesto de {anio + 1} con ese plan.</b> Tomar los {eur(base)} del escenario base en "
+        "lugar de la plantilla del presupuesto, ajustados a lo que diga el plan. Lo ejecuta "
+        f"la dirección económico-financiera. Sale de los {eur(dif)} de diferencia.</li>"
         f"<li><b>Presupuestar la próxima recarga con los días reales.</b> Revisar los {dias_p} días previstos y el "
-        "coste por día antes de presupuestarla. Jefe de mantenimiento, plazo pendiente. Sale de los "
-        f"{eur(por_dias)} de los días de más.</li>"
-        "<li><b>Adoptar el cierre mensual con los ficheros de SAP.</b> Cerrar cada mes con el extracto, la plantilla del "
-        "presupuesto y la operación de la planta, sin trabajo a mano. Control de gestión, plazo pendiente. Sale de los "
-        f"{n_meses} meses cerrados.</li></ol>")
+        "coste por día antes de presupuestarla. Lo ejecuta el jefe de mantenimiento. Sale "
+        f"de los {eur(por_dias)} de los días de más.</li>"
+        "<li><b>Adoptar el cierre mensual con los ficheros de SAP.</b> Cerrar cada mes con los ficheros que llegan, sin "
+        "trabajo a mano. Lo ejecuta control de "
+        f"gestión. Sale de los {n_meses} meses cerrados.</li></ol>")
     A["anexo"] = (
         "<h2>Anexo: trabajo realizado</h2><ul>"
         f"<li><b>Tablas:</b> los {n_meses} extractos mensuales de SAP, de {periodo}, con "
@@ -369,8 +409,8 @@ def apartados(j, P, pres):
         "cada MWh. Una desviación pasa el umbral de explicación si supera a la vez el 5 % del presupuesto flexible y "
         "100.000 €.</li>"
         "<li><b>Consultas:</b><ul>"
-        f"<li>¿Cuadra cada mes con SAP? Sí, los {n_meses}. El extracto suma {eur(cifra(P, 'P1', 'total_extracto'))}, "
-        "con el gasto y las activaciones.</li>"
+        f"<li>¿Cuadra cada mes con SAP? Sí, los {n_meses}. El extracto suma {eur(total_ext)}: "
+        f"{eur(total_ext - activ)} de gasto y {eur(activ)} de activaciones.</li>"
         f"<li>¿Están liquidados los proyectos? Sí: {con_saldo} de {elem} combinaciones de elemento y mes con saldo a fin "
         "de mes.</li>"
         f"<li>¿Cuántas desviaciones de {anio} pasan el umbral? {n_pasan} de {n_comb}. Se piden a su centro "
@@ -380,7 +420,6 @@ def apartados(j, P, pres):
         "puntos fiscales abiertos.</li>"
         f"<li>¿Cuánto cuesta {anio + 1} en los otros escenarios? Prórroga, {eur(prorroga)}: toda la diferencia con el "
         f"base es amortización, que no sale de caja. Prórroga sin el impuesto del 7 %, {eur(sin_imp)}.</li></ul></li>"
-        "<li><b>Datos personales:</b> no hay. Los responsables aparecen por su cargo.</li>"
         "<li><b>De dónde sale cada cifra:</b> informes/indicadores.json, con su segunda vía en Power BI (tabla de "
         f"comprobaciones), e informes/presupuesto_{anio + 1}.xlsx.</li>"
         "<li><b>Fuente externa:</b> [1] Organismo Internacional de Energía Atómica, glosario de PRIS: la energía "

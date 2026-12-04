@@ -93,6 +93,10 @@ CLASES = [("CL01", "Prestación a Enresa", "ESTR"), ("CL02", "Ecotasa", "ESTR"),
           ("CL12", "Amortización de la instalación y las inversiones", "ESTR"),
           ("CL13", "Amortización de la revisión", "ESTR"), ("CL14", "Baja de la revisión anterior", "ESTR")]
 PRECIO_PLANTILLA = [55.0 + m for m in range(1, 13)]
+# Las tarifas del caso pequeño, como las trae data/parametros/tarifas.csv (la de Enresa cambia el 01/07/2024)
+TARIFAS_CSV = ("clase_coste,nombre,desde,eur_mwh\nCL01,Prestación a Enresa,2024-01-01,7.9002\n"
+               "CL01,Prestación a Enresa,2024-07-01,10.2564\nCL02,Ecotasa,2024-01-01,6.65\n"
+               "CL04,Combustible consumido,2024-01-01,6.1\n")
 
 
 def horas(a, m):
@@ -122,6 +126,7 @@ def tablas_pequenas():
             nuevo(a, m, "CL07", 3100000.0 if m == 3 else 3000000.0, "OPER")
             nuevo(a, m, "CL08", 2200000.0 if m <= 3 else 2050000.0, "MANT")
             nuevo(a, m, "CL09", 900000.0 if m == 6 else 1000000.0, "ESTR")
+            nuevo(a, m, "CL05", 3250421.05, "ESTR")
         if (a, m) >= (2025, 11):
             nuevo(a, m, "CL13", 659166.67, "ESTR", "REV2025")
     # Un apunte de personal sin centro (a un proyecto): no es gasto de la operación y no entra (control)
@@ -180,12 +185,14 @@ def esperado(plantilla):
     return salida, factor
 
 
-def escribir_caso(carpeta, estado_indicadores="OK", euro_de_mas=False):
+def escribir_caso(carpeta, estado_indicadores="OK", euro_de_mas=False, enero_2026=False):
     """Escribe el caso pequeño: tablas, transformación con huellas e indicadores.json con lo esperado."""
     if carpeta.exists():
         shutil.rmtree(carpeta)
     (carpeta / "data" / "processed").mkdir(parents=True)
     (carpeta / "informes").mkdir(parents=True)
+    (carpeta / "data" / "parametros").mkdir(parents=True)
+    (carpeta / "data" / "parametros" / "tarifas.csv").write_text(TARIFAS_CSV, encoding="utf-8")
     shutil.copytree(CASO / "assets", carpeta / "assets", ignore=shutil.ignore_patterns("__pycache__"))
     tablas = tablas_pequenas()
     salidas = []
@@ -206,10 +213,14 @@ def escribir_caso(carpeta, estado_indicadores="OK", euro_de_mas=False):
     totales = {e: sum(x["importe"] for x in filas if x["escenario"] == e) for e in HOJAS_ESCENARIO}
     cifras = [{"nombre": "factor_carga", "valor": factor}] + [
         {"nombre": f"total_{e}", "valor": v} for e, v in totales.items()]
+    p6 = {"id": "P6", "cifras": cifras, "detalle": {"cuota_revision": 659166.67}}
+    if enero_2026:
+        # Un cierre de enero: el presupuesto del año siguiente va vacío y con su motivo, como lo deja el script 06
+        p6 = {"id": "P6", "cifras": [{"nombre": x["nombre"], "valor": None} for x in cifras],
+              "sin_calcular": "el presupuesto de 2027 solo se calcula al cerrar diciembre", "detalle": {}}
     (carpeta / "informes" / "indicadores.json").write_text(json.dumps({
-        "fecha_datos": "2025-12-31", "resultado": {"estado": estado_indicadores},
-        "preguntas": [{"id": "P6", "cifras": cifras, "detalle": {"cuota_revision": 659166.67}}],
-        "presupuesto_2026": {"filas": filas}}), encoding="utf-8")
+        "fecha_datos": "2026-01-31" if enero_2026 else "2025-12-31", "resultado": {"estado": estado_indicadores},
+        "preguntas": [p6], "presupuesto_2026": {"filas": [] if enero_2026 else filas}}), encoding="utf-8")
     return {(x["escenario"], x["clase_coste"], int(x["mes"][5:])): x["importe"] for x in filas}
 
 
@@ -228,6 +239,8 @@ def probar_codigo():
     importa = re.findall(r"^\s*(?:import|from)\s+(\S*(?:0[1-6]_|scripts)\S*)", codigo, re.M)
     comprobar(not importa, f"importa otros scripts del caso: {importa}")
     comprobar("if __name__ == \"__main__\":" in codigo, "el trabajo no está dentro de __main__")
+    comprobar("10.2564" not in codigo and "6.65" not in codigo, "las tarifas siguen escritas en el script")
+    comprobar("3250421.05" not in codigo, "el impuesto del combustible gastado sigue tecleado en el script")
     return True
 
 
@@ -325,6 +338,33 @@ def probar_bueno():
                 suma = sum(esperados[(e, c, m)] for c, _, _ in CLASES for m in range(1, 13))
                 comprobar(isinstance(v, (int, float)) and abs(v - suma) < 0.005,
                           f"7 · Escenarios: el total de {e} es {v} y se espera {suma}")
+    # D8: la cuota de la revisión, el impuesto del combustible y el tipo del impuesto del 7 %, como fórmulas
+    def celda(libro, nombre):
+        """La celda de un nombre definido del libro, o None si el nombre no existe."""
+        if nombre not in libro.defined_names:
+            return None
+        hoja, ref = next(libro.defined_names[nombre].destinations)
+        return libro[hoja][ref.replace("$", "")]
+    cuota, coste = celda(formulas, "Cuota_revision"), celda(valores, "Coste_revision")
+    comprobar(cuota is not None and str(cuota.value).startswith("=") and "Coste_revision" in str(cuota.value)
+              and "Meses_revision" in str(cuota.value), f"la cuota de la revisión no es una fórmula: "
+                                                        f"{None if cuota is None else cuota.value}")
+    comprobar(coste is not None and coste.value == 11865000.0, "falta el coste de la revisión, 11.865.000 €")
+    comb, comb_f = celda(valores, "Impuesto_combustible_mes"), celda(formulas, "Impuesto_combustible_mes")
+    comprobar(comb is not None and comb.value == 3250421.05,
+              f"el impuesto del combustible gastado no da 3.250.421,05 €: {None if comb is None else comb.value}")
+    comprobar(comb_f is not None and all(n in str(comb_f.value) for n in ("Elementos_recarga", "Impuesto_eur_kg")),
+              f"el impuesto del combustible gastado no sale de sus kilos: {None if comb_f is None else comb_f.value}")
+    tipos = None
+    if "Tipo_impuesto_7_mes" in formulas.defined_names:
+        hoja, ref = next(formulas.defined_names["Tipo_impuesto_7_mes"].destinations)
+        tipos = [c.value for fila in valores[hoja][ref.replace("$", "")] for c in fila]
+    comprobar(tipos == [0.07] * 12, f"el impuesto del 7 % no lleva un tipo por mes: {tipos}")
+    if HOJAS_ESCENARIO["base"] in formulas.sheetnames:
+        wb = formulas[HOJAS_ESCENARIO["base"]]
+        r3 = next((r for r in range(1, wb.max_row + 1) if wb.cell(r, 5).value == "CL03"), None)
+        comprobar(r3 is not None and "Tipo_impuesto_7_mes" in str(wb[f"F{r3}"].value),
+                  f"el impuesto del 7 % no usa el tipo de su mes: {None if r3 is None else wb[f'F{r3}'].value}")
     # La primera hoja explica qué es el libro
     if "Cómo leer" in valores.sheetnames:
         texto = " ".join(str(c.value) for f in valores["Cómo leer"].iter_rows() for c in f if c.value)
@@ -340,7 +380,7 @@ MUTANTES = {
         ("hoja.cell(fila, columna, formula_de(clase, letra))",
          'hoja.cell(fila, columna, formula_de(clase, letra) + ("*1" if escenario == "prorroga" else ""))')],
     "una celda de mes con el número escrito": [
-        ('"CL05": "=Impuesto_combustible_mes"', '"CL05": IMPUESTO_COMBUSTIBLE_MES')],
+        ('"CL05": "=Impuesto_combustible_mes"', '"CL05": 3250421.05')],
     "LibreOffice en una ruta que no existe": [
         ('SOFFICE = next(', 'SOFFICE = Path("no_existe") / "soffice.exe" or next(')],
 }
@@ -362,14 +402,22 @@ def probar_rojos():
         ejecutar(ruta, carpeta)
         estado = estado_de(carpeta)
         comprobar(estado not in ("OK", None), f"el mutante «{nombre}» termina en {estado}: no está cazado")
-        print(f"  rojo cazado · {nombre}: {estado_de(carpeta, con_motivo=True)}")
+        # Un mutante que revienta no prueba que la comprobación lo vea: cuenta como no cazado
+        motivo = estado_de(carpeta, con_motivo=True) or ""
+        comprobar("Fallo técnico" not in motivo, f"el mutante «{nombre}» revienta en lugar de caer: {motivo}")
+        print(f"  rojo cazado · {nombre}: {motivo}")
     for nombre, opciones in {"un importe de indicadores.json con un euro de más": {"euro_de_mas": True},
-                             "indicadores.json en ERROR": {"estado_indicadores": "ERROR"}}.items():
+                             "indicadores.json en ERROR": {"estado_indicadores": "ERROR"},
+                             "un cierre de enero de 2026": {"enero_2026": True}}.items():
         carpeta = TMP / "v"
         escribir_caso(carpeta, **opciones)
         ejecutar(SCRIPT, carpeta)
         estado = estado_de(carpeta)
         comprobar(estado not in ("OK", None), f"la variante «{nombre}» termina en {estado}: no está cazada")
+        if opciones.get("enero_2026"):
+            motivo = estado_de(carpeta, con_motivo=True) or ""
+            comprobar(motivo.startswith("PARADO") and "al cerrar diciembre" in motivo,
+                      f"el cierre de enero no para con su motivo: {motivo}")
         print(f"  rojo cazado · {nombre}: {estado_de(carpeta, con_motivo=True)}")
 
 
