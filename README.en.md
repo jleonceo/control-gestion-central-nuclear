@@ -68,7 +68,7 @@ the page of the final report (in Spanish) that answers it:
 2. [Are the projects settled, and is depreciation correct?](https://jleonceo.github.io/control-gestion-central-nuclear/informes/informe_final.html#p9)
 3. [Which 2025 variances exceed the threshold? How many euros come from producing a different amount, and how many from paying or consuming differently?](https://jleonceo.github.io/control-gestion-central-nuclear/informes/informe_final.html#p4)
 4. [By how much did the 2025 outage exceed its budget? How much comes from the extra days and how much from the cost per day?](https://jleonceo.github.io/control-gestion-central-nuclear/informes/informe_final.html#p2)
-5. [What does an MWh cost each month, and how much of it is fuel, taxes, operation and maintenance, and depreciation?](https://jleonceo.github.io/control-gestion-central-nuclear/informes/informe_final.html#p6)
+5. [What does a MWh cost each month, and how much of it is fuel, taxes, operation and maintenance, and depreciation?](https://jleonceo.github.io/control-gestion-central-nuclear/informes/informe_final.html#p6)
 6. [How much should be budgeted for 2026 by cost item and month, in each scenario?](https://jleonceo.github.io/control-gestion-central-nuclear/informes/informe_final.html#p7)
 
 Alongside them comes the value metric: [of every €100 of 2025 variance, how many euros depend on the plant's management?](https://jleonceo.github.io/control-gestion-central-nuclear/informes/informe_final.html#p5)
