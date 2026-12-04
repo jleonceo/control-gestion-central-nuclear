@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.0.1 · 04/12/2026
+
+El README ya no dice que no hay datos de personas: con datos ficticios no hace falta decirlo.
+
 ## v1.0 · 04/12/2026
 
 Primera versión publicada, con el cierre de diciembre de 2025.

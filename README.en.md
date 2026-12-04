@@ -2,8 +2,8 @@ Versión en español: [README.md](README.md)
 
 # Management accounting for a nuclear power plant (Central Nuclear Meridiana, 2024-2025)
 
-**A practice case with fictitious data.** Central Nuclear Meridiana does not exist and no data belongs to a person.
-Fees and taxes follow Spanish regulations.
+**A practice case with fictitious data.** Central Nuclear Meridiana does not exist. Fees and
+taxes follow Spanish regulations.
 
 The project runs management accounting for a nuclear power plant from start to finish. Each month it closes the actual
 costs that come from SAP, compares them with the budget and asks the manager of each cost centre to explain each
@@ -130,8 +130,8 @@ The other scripts rebuild the year's outputs and are run the same way:
 
 ## The data
 
-The data are synthetic: they describe a fictitious plant, Central Nuclear Meridiana, with one 1,000 MW reactor. There
-are no personal data: each manager appears by job title. The data simulate what arrives each month from three
+The data are synthetic: they describe a fictitious plant, Central Nuclear Meridiana, with one 1,000 MW reactor. The
+data simulate what arrives each month from three
 systems: the SAP cost extract, the budget template and the plant system, with output and outage days. Tariffs and
 taxes follow Spanish law, cited in [`docs/fuentes/00_fuentes_leidas.md`](docs/fuentes/00_fuentes_leidas.md).
 

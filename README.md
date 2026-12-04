@@ -2,8 +2,8 @@ English version: [README.en.md](README.en.md)
 
 # Control de gestión de una central nuclear (Central Nuclear Meridiana, 2024-2025)
 
-**Caso de práctica con datos ficticios.** La Central Nuclear Meridiana no existe y ningún dato es de una persona. Las
-tarifas y los impuestos siguen la norma española.
+**Caso de práctica con datos ficticios.** La Central Nuclear Meridiana no existe. Las tarifas y los
+impuestos siguen la norma española.
 
 El proyecto lleva el control de gestión de una central nuclear de principio a fin. Cada mes cierra el gasto real que
 llega de SAP, lo compara con el presupuesto y pide la explicación de cada desviación al responsable de su centro. Al
@@ -130,7 +130,7 @@ Los demás scripts rehacen las salidas del año y se ejecutan igual:
 ## Los datos
 
 Los datos son sintéticos: describen una central ficticia, la Central Nuclear Meridiana, con un reactor de 1.000 MW.
-No hay datos de personas: cada responsable va por su cargo. Simulan la información que llega cada mes de tres
+Simulan la información que llega cada mes de tres
 sistemas: el extracto de costes de SAP, la plantilla del presupuesto y el sistema de la planta, con la producción y
 los días de parada. Las tarifas y los impuestos siguen la norma española, citada en
 [`docs/fuentes/00_fuentes_leidas.md`](docs/fuentes/00_fuentes_leidas.md).
