@@ -7,18 +7,19 @@ impuestos siguen la norma española.
 
 El proyecto lleva el control de gestión de una central nuclear de principio a fin. Cada mes cierra el gasto real que
 llega de SAP, lo compara con el presupuesto y pide la explicación de cada desviación al responsable de su centro. Al
-cerrar el año prepara el presupuesto del siguiente. Lo hacen Python, Power BI y Excel. Las cifras de Python y de
-Power BI coinciden al céntimo.
+cerrar el año prepara el presupuesto del siguiente.
 
-**El resultado principal.** En 2025 la parada para recargar el combustible duró 42 días frente a los 35 presupuestados.
+**Construido con Python, Power Query, Power BI y Excel.** Power BI recalcula cada cifra de Python y las dos coinciden al
+céntimo. El presupuesto de 2026 cuadra además celda a celda con su libro de Excel.
+
+**El resultado principal.** En 2025 la parada para recargar el combustible duró 42 días en lugar de los 35 presupuestados.
 Costó 4,48 millones de euros más de lo previsto. De ellos, 3,85 millones vienen de los días de más y 0,63 millones de lo
 que costó cada día. La mitad del coste de la recarga es gasto del año; la otra mitad es una revisión que se activa y se
 amortiza hasta la recarga siguiente.
 
-**Lo que lo limita.** Los datos son sintéticos y no traen errores sembrados: no se sabe si las comprobaciones del
-cierre cazarían uno real. Dan además el mismo coste cada día de parada, así que no se puede separar lo que la recarga
-costó por sus trabajos de lo que costó por sus días. Que Python y Power BI coincidan prueba que cada cifra se
-reproduce; el método podría ser otro.
+**Limitaciones de los datos.** Los datos son sintéticos y dan el mismo coste para cada día de parada. Con ellos no se
+puede separar lo que la recarga costó por sus trabajos de lo que costó por sus días: es un análisis que habría que
+hacer, pero falta el dato que lo permite.
 
 [![CI](https://github.com/jleonceo/control-gestion-central-nuclear/actions/workflows/ci.yml/badge.svg)](https://github.com/jleonceo/control-gestion-central-nuclear/actions/workflows/ci.yml)
 

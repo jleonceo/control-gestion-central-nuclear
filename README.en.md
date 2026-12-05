@@ -7,18 +7,19 @@ taxes follow Spanish regulations.
 
 The project runs management accounting for a nuclear power plant from start to finish. Each month it closes the actual
 costs that come from SAP, compares them with the budget and asks the manager of each cost centre to explain each
-variance. At year end it prepares the next year's budget. Python, Power BI and Excel do the work. The figures from
-Python and Power BI match to the cent.
+variance. At year end it prepares the next year's budget.
 
-**The main result.** In 2025 the refuelling outage lasted 42 days against the 35 budgeted. It cost €4.48 million more
+**Built with Python, Power Query, Power BI and Excel.** Power BI recalculates every Python figure and the two match to
+the cent. The 2026 budget also matches its Excel workbook cell by cell.
+
+**The main result.** In 2025 the refuelling outage lasted 42 days instead of the 35 budgeted. It cost €4.48 million more
 than planned. Of that, €3.85 million comes from the extra days and €0.63 million from the cost of each day. Half of
 the outage cost is an expense of the year; the other half is an overhaul that is capitalised and depreciated until the
 next outage.
 
-**What limits it.** The data are synthetic and contain no planted errors, so it is not known whether the month-end
-checks would catch a real one. They also give the same cost for every outage day, so what the outage cost because of
-its work cannot be separated from what it cost because of its days. Python and Power BI agreeing shows that each
-figure can be reproduced; another method could have been chosen.
+**Data limitations.** The data are synthetic and give the same cost for every outage day. With them, what the outage
+cost because of its work cannot be separated from what it cost because of its days: that analysis should be done, but
+the data needed for it are missing.
 
 [![CI](https://github.com/jleonceo/control-gestion-central-nuclear/actions/workflows/ci.yml/badge.svg)](https://github.com/jleonceo/control-gestion-central-nuclear/actions/workflows/ci.yml)
 
