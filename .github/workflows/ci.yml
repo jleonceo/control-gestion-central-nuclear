@@ -42,6 +42,10 @@ jobs:
         env:
           PYTHONUTF8: "1"
         run: |
+          # El 07 no se rehace aquí (necesita LibreOffice) y los informes leen su JSON. Al clonar, git no conserva
+          # las fechas de los ficheros, así que ese JSON puede parecer anterior al script 07 y el 08 pararía. Se marca
+          # como posterior: la integración continua da por buena la salida del 07 que trae el repositorio.
+          touch informes/presupuesto_2026.json
           for s in 01_diccionario_datos 02_calidad_datos 03_modelado_datos 04_transformacion_datos 06_indicadores \
                    08_informe_ejecutivo 09_informe_final 11_cuadro_de_mando_html 12_diccionario_medidas; do
             echo "== $s"; python -W error scripts/$s.py
