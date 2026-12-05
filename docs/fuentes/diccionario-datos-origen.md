@@ -1,12 +1,12 @@
 # Diccionario de datos del origen · Central Nuclear Meridiana
 
-Generado por `scripts/01_diccionario_datos.py` el 2026-12-04T21:11:58 a partir de `diccionario-datos-origen.json`, que dice lo mismo. Las cifras se recalculan en cada ejecución.
+Generado por `scripts/01_diccionario_datos.py` el 2026-12-05T07:57:19 a partir de `diccionario-datos-origen.json`, que dice lo mismo. Las cifras se recalculan en cada ejecución.
 
 **Estado: AVISO** (riesgo bajo). 12 tablas y 111 columnas descritas; 1 contradicciones con el diccionario de la organización; 0 columnas de decisión de negocio y 2 que no se pueden saber. No existe proteccion-datos.json: los datos no pasaron por la protección.
 
 ## 1. Cabecera
 
-- Fecha de comprobación: 2026-12-04T21:11:58; fecha de los datos: 2025-12-31.
+- Fecha de comprobación: 2026-12-05T07:57:19; fecha de los datos: 2025-12-31.
 - Fuente: 35 ficheros CSV de `data/raw/`, 1.047 filas en total.
 - Python 3.13.15 y pandas 3.0.6; método diccionario-datos, versión 20/11/2026.
 - Diccionario de la organización: `data/raw/diccionario.md`.

@@ -3,7 +3,7 @@
   "version_metodo": "20/11/2026",
   "script": "scripts/04_transformacion_datos.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T21:12:02",
+  "fecha_ejecucion": "2026-12-05T07:57:23",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6",
@@ -1258,16 +1258,16 @@
     "los importes se guardan en euros como número decimal; sus sumas se hacen en céntimos enteros"
   ],
   "segundos": {
-    "lectura": 0.136,
-    "tipos": 0.044,
-    "dimensiones": 0.03,
-    "presupuestos": 0.05,
-    "extracto": 0.018,
-    "operacion_fiscal_calendario": 0.005,
-    "cifras_y_validaciones": 0.041,
-    "guardar": 0.025,
+    "lectura": 0.14,
+    "tipos": 0.045,
+    "dimensiones": 0.035,
+    "presupuestos": 0.035,
+    "extracto": 0.021,
+    "operacion_fiscal_calendario": 0.006,
+    "cifras_y_validaciones": 0.042,
+    "guardar": 0.028,
     "registro": 0.001,
-    "total": 0.351
+    "total": 0.353
   },
   "tipos_diccionario": {
     "iguales": true,

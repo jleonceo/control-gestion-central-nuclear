@@ -1,7 +1,7 @@
 ---
 titulo: Diccionario de las medidas de Power BI del caso, una por una, con su carpeta, su regla, su fórmula y la cifra de Python con la que cuadran
-estado: generado por scripts/12_diccionario_medidas.py el 2026-12-04 desde el modelo; no se edita a mano
-fecha_documento: 2026-12-04
+estado: generado por scripts/12_diccionario_medidas.py el 2026-12-05 desde el modelo; no se edita a mano
+fecha_documento: 2026-12-05
 dueno: persona responsable del proyecto (decide) · equipo de análisis de datos (mantiene el script)
 ---
 
@@ -138,7 +138,7 @@ La tabla `comprobaciones_indicadores` pone cada medida de las carpetas P1 a VALO
 
 ## P1 Cierre del mes
 
-### P1 Meses
+### `P1 Meses`
 
 - Carpeta: P1 Cierre del mes.
 - Qué calcula: Meses cerrados del Calendario (R8).
@@ -151,7 +151,7 @@ La tabla `comprobaciones_indicadores` pone cada medida de las carpetas P1 a VALO
 COUNTROWS(CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes_cerrado] = TRUE(), REMOVEFILTERS())) + 0
 ```
 
-### P1 Total del extracto €
+### `P1 Total del extracto €`
 
 - Carpeta: P1 Cierre del mes.
 - Qué calcula: Suma de todos los apuntes del extracto de SAP.
@@ -164,7 +164,7 @@ COUNTROWS(CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes_cerr
 CALCULATE(SUM(hechos_extracto[importe]), REMOVEFILTERS())
 ```
 
-### P1 Apuntes del extracto
+### `P1 Apuntes del extracto`
 
 - Carpeta: P1 Cierre del mes.
 - Qué calcula: Apuntes del extracto de SAP.
@@ -177,7 +177,7 @@ CALCULATE(SUM(hechos_extracto[importe]), REMOVEFILTERS())
 CALCULATE(COUNTROWS(hechos_extracto), REMOVEFILTERS()) + 0
 ```
 
-### P1 Meses cerrados
+### `P1 Meses cerrados`
 
 - Carpeta: P1 Cierre del mes.
 - Qué calcula: Meses que pasan las seis comprobaciones del cierre de R8: fichero de SAP, devengos, gasto con un objeto, recargas e inversiones liquidadas por su porcentaje y baja de la revisión anterior el mes en que empieza la recarga.
@@ -258,7 +258,7 @@ RETURN COUNTROWS(FILTER(PorMes, [@cerrado])) + 0
 
 ## P2 Proyectos y amortización
 
-### P2 Elementos por mes
+### `P2 Elementos por mes`
 
 - Carpeta: P2 Proyectos y amortización.
 - Qué calcula: Elementos de proyecto por meses cerrados.
@@ -271,7 +271,7 @@ RETURN COUNTROWS(FILTER(PorMes, [@cerrado])) + 0
 CALCULATE(COUNTROWS(dim_elemento_pep), REMOVEFILTERS()) * [P1 Meses]
 ```
 
-### P2 Elementos y meses con saldo
+### `P2 Elementos y meses con saldo`
 
 - Carpeta: P2 Proyectos y amortización.
 - Qué calcula: Combinaciones de elemento y mes cerrado cuyo saldo acumulado a fin de mes no es cero, sumando solo los apuntes de meses cerrados (R8).
@@ -287,7 +287,7 @@ VAR Pares = CROSSJOIN(CALCULATETABLE(VALUES(dim_elemento_pep[elemento_pep]), REM
 RETURN COUNTROWS(FILTER(Pares, VAR e = dim_elemento_pep[elemento_pep] VAR m = Calendario[primer_dia_mes] RETURN ROUND(SUMX(FILTER(Ext, hechos_extracto[elemento_pep] = e && [@m] <= m), hechos_extracto[importe]) + 0, 2) <> 0)) + 0
 ```
 
-### P2 Pares de activo y año
+### `P2 Pares de activo y año`
 
 - Carpeta: P2 Proyectos y amortización.
 - Qué calcula: Filas de la tabla fiscal, una por activo y año.
@@ -300,7 +300,7 @@ RETURN COUNTROWS(FILTER(Pares, VAR e = dim_elemento_pep[elemento_pep] VAR m = Ca
 CALCULATE(COUNTROWS(hechos_amortizacion_fiscal), REMOVEFILTERS()) + 0
 ```
 
-### P2 Pares con contable distinta
+### `P2 Pares con contable distinta`
 
 - Carpeta: P2 Proyectos y amortización.
 - Qué calcula: Pares de activo y año cuya amortización del extracto (CL12 y CL13) difiere medio céntimo o más de la contable de la tabla fiscal.
@@ -313,7 +313,7 @@ CALCULATE(COUNTROWS(hechos_amortizacion_fiscal), REMOVEFILTERS()) + 0
 COUNTROWS(FILTER(CALCULATETABLE(ajuste_fiscal_prorrateo, REMOVEFILTERS()), ABS(ajuste_fiscal_prorrateo[contable_extracto] - ajuste_fiscal_prorrateo[contable_tabla]) >= 0.005)) + 0
 ```
 
-### P2 Ajuste de la tabla €
+### `P2 Ajuste de la tabla €`
 
 - Carpeta: P2 Proyectos y amortización.
 - Qué calcula: Suma del ajuste de la tabla fiscal que llega.
@@ -326,7 +326,7 @@ COUNTROWS(FILTER(CALCULATETABLE(ajuste_fiscal_prorrateo, REMOVEFILTERS()), ABS(a
 CONVERT(CALCULATE(SUM(hechos_amortizacion_fiscal[ajuste]), REMOVEFILTERS()), DOUBLE)
 ```
 
-### P2 Ajuste con prorrateo €
+### `P2 Ajuste con prorrateo €`
 
 - Carpeta: P2 Proyectos y amortización.
 - Qué calcula: Contable del extracto menos la fiscal con el 3 % prorrateado por los meses en servicio hasta la baja (R9). En blanco si un activo no tiene holgura: entonces el techo acumulado podría mandar y esta fórmula no vale.
@@ -340,7 +340,7 @@ VAR T = CALCULATETABLE(ajuste_fiscal_prorrateo, REMOVEFILTERS())
 RETURN IF(ISEMPTY(FILTER(T, ajuste_fiscal_prorrateo[sin_holgura])), SUMX(T, ajuste_fiscal_prorrateo[ajuste_prorrateo]))
 ```
 
-### P2 Subida del ajuste con prorrateo €
+### `P2 Subida del ajuste con prorrateo €`
 
 - Carpeta: P2 Proyectos y amortización.
 - Qué calcula: Ajuste con prorrateo menos el de la tabla, par a par. En blanco si un activo no tiene holgura.
@@ -356,7 +356,7 @@ RETURN IF(ISEMPTY(FILTER(T, ajuste_fiscal_prorrateo[sin_holgura])), SUMX(T, ajus
 
 ## P3 Desviaciones del último año
 
-### P3 Combinaciones
+### `P3 Combinaciones`
 
 - Carpeta: P3 Desviaciones del último año.
 - Qué calcula: Clase, centro y mes cerrado de 2025 con presupuesto base.
@@ -369,7 +369,7 @@ RETURN IF(ISEMPTY(FILTER(T, ajuste_fiscal_prorrateo[sin_holgura])), SUMX(T, ajus
 CALCULATE(COUNTROWS(desviaciones_ultimo_anio), REMOVEFILTERS()) + 0
 ```
 
-### P3 Real €
+### `P3 Real €`
 
 - Carpeta: P3 Desviaciones del último año.
 - Qué calcula: Real de 2025 de los apuntes a centros, en las combinaciones con presupuesto.
@@ -382,7 +382,7 @@ CALCULATE(COUNTROWS(desviaciones_ultimo_anio), REMOVEFILTERS()) + 0
 CALCULATE(SUM(desviaciones_ultimo_anio[real]), REMOVEFILTERS())
 ```
 
-### P3 Presupuesto €
+### `P3 Presupuesto €`
 
 - Carpeta: P3 Desviaciones del último año.
 - Qué calcula: Presupuesto base de 2025 de los meses cerrados.
@@ -395,7 +395,7 @@ CALCULATE(SUM(desviaciones_ultimo_anio[real]), REMOVEFILTERS())
 CALCULATE(SUM(desviaciones_ultimo_anio[presupuesto]), REMOVEFILTERS())
 ```
 
-### P3 Pasan el umbral
+### `P3 Pasan el umbral`
 
 - Carpeta: P3 Desviaciones del último año.
 - Qué calcula: Combinaciones cuya desviación frente al flexible pasa a la vez el 5 % y los 100.000 €, sin signo (R1).
@@ -408,7 +408,7 @@ CALCULATE(SUM(desviaciones_ultimo_anio[presupuesto]), REMOVEFILTERS())
 CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), REMOVEFILTERS()) + 0
 ```
 
-### P3 Pasan con la recarga
+### `P3 Pasan con la recarga`
 
 - Carpeta: P3 Desviaciones del último año.
 - Qué calcula: De las que pasan el umbral, las que van con la recarga (R6).
@@ -421,7 +421,7 @@ CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umb
 CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), desviaciones_ultimo_anio[con_la_recarga] = TRUE(), REMOVEFILTERS()) + 0
 ```
 
-### P3 Pasan al centro
+### `P3 Pasan al centro`
 
 - Carpeta: P3 Desviaciones del último año.
 - Qué calcula: De las que pasan el umbral, las que se piden al responsable del centro (R11).
@@ -434,7 +434,7 @@ CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umb
 CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), desviaciones_ultimo_anio[con_la_recarga] = FALSE(), REMOVEFILTERS()) + 0
 ```
 
-### P3 Precio impuesto del 7 % €
+### `P3 Precio impuesto del 7 % €`
 
 - Carpeta: P3 Desviaciones del último año.
 - Qué calcula: Desviación de precio del impuesto del 7 % (CL03), con signo.
@@ -447,7 +447,7 @@ CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umb
 CALCULATE(SUM(desviaciones_ultimo_anio[precio]), desviaciones_ultimo_anio[clase_coste] = "CL03", REMOVEFILTERS())
 ```
 
-### P3 Precio Enresa y ecotasa €
+### `P3 Precio Enresa y ecotasa €`
 
 - Carpeta: P3 Desviaciones del último año.
 - Qué calcula: Desviación de precio de Enresa y la ecotasa (CL01 y CL02), con signo.
@@ -460,7 +460,7 @@ CALCULATE(SUM(desviaciones_ultimo_anio[precio]), desviaciones_ultimo_anio[clase_
 CALCULATE(SUM(desviaciones_ultimo_anio[precio]), desviaciones_ultimo_anio[clase_coste] IN {"CL01", "CL02"}, REMOVEFILTERS())
 ```
 
-### P3 Precio combustible €
+### `P3 Precio combustible €`
 
 - Carpeta: P3 Desviaciones del último año.
 - Qué calcula: Desviación de precio del combustible (CL04), con signo.
@@ -473,7 +473,7 @@ CALCULATE(SUM(desviaciones_ultimo_anio[precio]), desviaciones_ultimo_anio[clase_
 CALCULATE(SUM(desviaciones_ultimo_anio[precio]), desviaciones_ultimo_anio[clase_coste] = "CL04", REMOVEFILTERS())
 ```
 
-### P3 Volumen €
+### `P3 Volumen €`
 
 - Carpeta: P3 Desviaciones del último año.
 - Qué calcula: Desviación de volumen de las clases variables, con signo (R4).
@@ -488,7 +488,7 @@ CALCULATE(SUM(desviaciones_ultimo_anio[volumen]), REMOVEFILTERS())
 
 ## P4 Recarga del último año
 
-### P4 Coste real del proyecto €
+### `P4 Coste real del proyecto €`
 
 - Carpeta: P4 Recarga del último año.
 - Qué calcula: Cargos CL10 de los elementos del proyecto de la recarga que termina en el último año cerrado.
@@ -505,7 +505,7 @@ VAR Elementos = SELECTCOLUMNS(FILTER(Elem, dim_elemento_pep[proyecto] = Proyecto
 RETURN CALCULATE(SUM(hechos_extracto[importe]), hechos_extracto[clase_coste] = "CL10", TREATAS(Elementos, hechos_extracto[elemento_pep]), REMOVEFILTERS())
 ```
 
-### P4 Presupuesto del proyecto €
+### `P4 Presupuesto del proyecto €`
 
 - Carpeta: P4 Recarga del último año.
 - Qué calcula: Presupuesto de vida del proyecto de la recarga del año, del maestro de elementos.
@@ -522,7 +522,7 @@ VAR Vidas = DISTINCT(SELECTCOLUMNS(FILTER(Elem, dim_elemento_pep[proyecto] = Pro
 RETURN IF(COUNTROWS(Vidas) = 1, MAXX(Vidas, [v]) * 1.0)
 ```
 
-### P4 Días reales
+### `P4 Días reales`
 
 - Carpeta: P4 Recarga del último año.
 - Qué calcula: Días de parada de la operación en el último año cerrado.
@@ -536,7 +536,7 @@ VAR Anio = YEAR(CALCULATE(MAX(Calendario[primer_dia_mes]), Calendario[mes_cerrad
 RETURN SUMX(FILTER(CALCULATETABLE(hechos_operacion, REMOVEFILTERS()), YEAR(hechos_operacion[mes]) = Anio), hechos_operacion[dias_parada]) + 0
 ```
 
-### P4 Días presupuestados
+### `P4 Días presupuestados`
 
 - Carpeta: P4 Recarga del último año.
 - Qué calcula: Días de la parada presupuestada de R3 del último año cerrado, de su primer a su último día ambos incluidos, de data/parametros/paradas_presupuestadas.csv.
@@ -555,7 +555,7 @@ VAR ParPar = CALCULATETABLE(parametros_paradas, REMOVEFILTERS())
 RETURN INT(ParadaFin - ParadaIni) + 1
 ```
 
-### P4 Coste por día presupuestado €
+### `P4 Coste por día presupuestado €`
 
 - Carpeta: P4 Recarga del último año.
 - Qué calcula: Presupuesto del proyecto entre los días presupuestados (R6).
@@ -568,7 +568,7 @@ RETURN INT(ParadaFin - ParadaIni) + 1
 DIVIDE(CONVERT([P4 Presupuesto del proyecto €], DOUBLE), [P4 Días presupuestados])
 ```
 
-### P4 Coste por día real €
+### `P4 Coste por día real €`
 
 - Carpeta: P4 Recarga del último año.
 - Qué calcula: Coste real del proyecto entre los días reales (R6).
@@ -581,7 +581,7 @@ DIVIDE(CONVERT([P4 Presupuesto del proyecto €], DOUBLE), [P4 Días presupuesta
 DIVIDE(CONVERT([P4 Coste real del proyecto €], DOUBLE), [P4 Días reales])
 ```
 
-### P4 Eficiencia €
+### `P4 Eficiencia €`
 
 - Carpeta: P4 Recarga del último año.
 - Qué calcula: Días de más por el coste por día presupuestado (R6).
@@ -594,7 +594,7 @@ DIVIDE(CONVERT([P4 Coste real del proyecto €], DOUBLE), [P4 Días reales])
 ([P4 Días reales] - [P4 Días presupuestados]) * [P4 Coste por día presupuestado €]
 ```
 
-### P4 Coste por día €
+### `P4 Coste por día €`
 
 - Carpeta: P4 Recarga del último año.
 - Qué calcula: Diferencia de coste por día por los días reales (R6).
@@ -607,7 +607,7 @@ DIVIDE(CONVERT([P4 Coste real del proyecto €], DOUBLE), [P4 Días reales])
 ([P4 Coste por día real €] - [P4 Coste por día presupuestado €]) * [P4 Días reales]
 ```
 
-### P4 Desviación de la recarga €
+### `P4 Desviación de la recarga €`
 
 - Carpeta: P4 Recarga del último año.
 - Qué calcula: Eficiencia más coste por día (R6).
@@ -620,7 +620,7 @@ DIVIDE(CONVERT([P4 Coste real del proyecto €], DOUBLE), [P4 Días reales])
 [P4 Eficiencia €] + [P4 Coste por día €]
 ```
 
-### P4 Energía no producida MWh
+### `P4 Energía no producida MWh`
 
 - Carpeta: P4 Recarga del último año.
 - Qué calcula: Días de más de cada mes del último año cerrado (la parada de la operación frente a la presupuestada de data/parametros), por 24 horas, 1.000 MW y el factor presupuestado del 0,90 (R7).
@@ -642,7 +642,7 @@ VAR PorMes = ADDCOLUMNS(Oper, "@de_mas", VAR m = [@m] VAR f = EOMONTH(m, 0) VAR 
 RETURN SUMX(PorMes, [@de_mas]) * 24 * 1000 * 0.9
 ```
 
-### P4 Valor de la energía no producida €
+### `P4 Valor de la energía no producida €`
 
 - Carpeta: P4 Recarga del último año.
 - Qué calcula: Cada día de más, por 24 horas, 1.000 MW y 0,90, al precio real de la energía de su mes (R7).
@@ -666,7 +666,7 @@ RETURN SUMX(PorMes, [@de_mas] * 24 * 1000 * 0.9 * hechos_operacion[precio_eur_mw
 
 ## P5 Coste por MWh
 
-### P5 Coste por MWh del primer año
+### `P5 Coste por MWh del primer año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Gasto de los centros entre los MWh brutos del primer año con meses cerrados.
@@ -679,7 +679,7 @@ RETURN SUMX(PorMes, [@de_mas] * 24 * 1000 * 0.9 * hechos_operacion[precio_eur_mw
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[gasto] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Amortización por MWh del primer año
+### `P5 Amortización por MWh del primer año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Componente de amortización entre los MWh del primer año.
@@ -692,7 +692,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, cost
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[amortizacion] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Combustible por MWh del primer año
+### `P5 Combustible por MWh del primer año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Componente de combustible entre los MWh del primer año.
@@ -705,7 +705,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, cost
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[combustible] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Operación y mantenimiento por MWh del primer año
+### `P5 Operación y mantenimiento por MWh del primer año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Componente de operación y mantenimiento entre los MWh del primer año.
@@ -718,7 +718,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, cost
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[operacion_mantenimiento] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Tributos por MWh del primer año
+### `P5 Tributos por MWh del primer año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Componente de tributos entre los MWh del primer año.
@@ -731,7 +731,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, cost
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[tributos] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Enresa por MWh del primer año
+### `P5 Enresa por MWh del primer año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Prestación a Enresa (CL01) entre los MWh del primer año.
@@ -744,7 +744,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, cost
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[enresa] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Coste por MWh del último año
+### `P5 Coste por MWh del último año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Gasto de los centros entre los MWh brutos del último año con meses cerrados.
@@ -757,7 +757,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MINX(T, cost
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[gasto] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Amortización por MWh del último año
+### `P5 Amortización por MWh del último año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Componente de amortización entre los MWh del último año.
@@ -770,7 +770,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, cost
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[amortizacion] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Combustible por MWh del último año
+### `P5 Combustible por MWh del último año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Componente de combustible entre los MWh del último año.
@@ -783,7 +783,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, cost
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[combustible] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Operación y mantenimiento por MWh del último año
+### `P5 Operación y mantenimiento por MWh del último año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Componente de operación y mantenimiento entre los MWh del último año.
@@ -796,7 +796,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, cost
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[operacion_mantenimiento] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Tributos por MWh del último año
+### `P5 Tributos por MWh del último año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Componente de tributos entre los MWh del último año.
@@ -809,7 +809,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, cost
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[tributos] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Enresa por MWh del último año
+### `P5 Enresa por MWh del último año`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Prestación a Enresa (CL01) entre los MWh del último año.
@@ -822,7 +822,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, cost
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, coste_mwh_por_anio[anio]) VAR F = FILTER(T, coste_mwh_por_anio[anio] = Y) RETURN DIVIDE(SUMX(F, coste_mwh_por_anio[enresa] * 1.0), SUMX(F, coste_mwh_por_anio[mwh]))
 ```
 
-### P5 Subida del coste por MWh
+### `P5 Subida del coste por MWh`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Coste por MWh del último año menos el del primero.
@@ -835,7 +835,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, cost
 [P5 Coste por MWh del último año] - [P5 Coste por MWh del primer año]
 ```
 
-### P5 Subida, parte de Enresa
+### `P5 Subida, parte de Enresa`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Enresa por MWh del último año menos la del primero.
@@ -848,7 +848,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, cost
 [P5 Enresa por MWh del último año] - [P5 Enresa por MWh del primer año]
 ```
 
-### P5 Subida, el resto
+### `P5 Subida, el resto`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: La subida menos la parte de Enresa.
@@ -861,7 +861,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y = MAXX(T, cost
 [P5 Subida del coste por MWh] - [P5 Subida, parte de Enresa]
 ```
 
-### P5 Meses con coste por MWh
+### `P5 Meses con coste por MWh`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: Meses cerrados con MWh: sin MWh no hay coste por MWh.
@@ -875,7 +875,7 @@ VAR Cerrados = CALCULATETABLE(VALUES(Calendario[primer_dia_mes]), Calendario[mes
 RETURN COUNTROWS(FILTER(CALCULATETABLE(hechos_operacion, REMOVEFILTERS()), hechos_operacion[mwh_brutos] > 0 && (EOMONTH(hechos_operacion[mes], -1) + 1) IN Cerrados)) + 0
 ```
 
-### P5 Subida por producir distinto
+### `P5 Subida por producir distinto`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: La parte de la subida que viene de producir distinto, en el orden de R4: el gasto del primer año entre los MWh del último menos el coste por MWh del primero (reglas 1.9, apartado 6).
@@ -888,7 +888,7 @@ RETURN COUNTROWS(FILTER(CALCULATETABLE(hechos_operacion, REMOVEFILTERS()), hecho
 VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y0 = MINX(T, coste_mwh_por_anio[anio]) VAR Y1 = MAXX(T, coste_mwh_por_anio[anio]) VAR G0 = SUMX(FILTER(T, coste_mwh_por_anio[anio] = Y0), coste_mwh_por_anio[gasto] * 1.0) VAR Q0 = SUMX(FILTER(T, coste_mwh_por_anio[anio] = Y0), coste_mwh_por_anio[mwh]) VAR Q1 = SUMX(FILTER(T, coste_mwh_por_anio[anio] = Y1), coste_mwh_por_anio[mwh]) RETURN DIVIDE(G0, Q1) - DIVIDE(G0, Q0)
 ```
 
-### P5 Subida por gastar distinto
+### `P5 Subida por gastar distinto`
 
 - Carpeta: P5 Coste por MWh.
 - Qué calcula: La parte de la subida que viene de gastar distinto, en el orden de R4: la diferencia de gasto entre los MWh del último año (reglas 1.9, apartado 6).
@@ -903,7 +903,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y0 = MINX(T, cos
 
 ## P6 Presupuesto del año siguiente
 
-### P6 Factor de carga
+### `P6 Factor de carga`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: MWh brutos de la operación entre 1.000 MW por sus horas disponibles (R10).
@@ -916,7 +916,7 @@ VAR T = CALCULATETABLE(coste_mwh_por_anio, REMOVEFILTERS()) VAR Y0 = MINX(T, cos
 VAR Oper = CALCULATETABLE(hechos_operacion, REMOVEFILTERS()) RETURN DIVIDE(SUMX(Oper, hechos_operacion[mwh_brutos]), 1000 * SUMX(Oper, hechos_operacion[horas_disponibles]))
 ```
 
-### P6 MWh del año
+### `P6 MWh del año`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Suma de los MWh de cada mes: 1.000 MW por las horas del mes por el factor de carga real.
@@ -929,7 +929,7 @@ VAR Oper = CALCULATETABLE(hechos_operacion, REMOVEFILTERS()) RETURN DIVIDE(SUMX(
 SUMX(CALCULATETABLE(SUMMARIZE(presupuesto_siguiente_anio, presupuesto_siguiente_anio[mes], presupuesto_siguiente_anio[mwh]), REMOVEFILTERS()), presupuesto_siguiente_anio[mwh])
 ```
 
-### P6 MWh de la plantilla
+### `P6 MWh de la plantilla`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Combustible de la plantilla base entre la tarifa del combustible vigente el 1 de enero del año del presupuesto (data/parametros/tarifas.csv).
@@ -944,7 +944,7 @@ VAR Tarifa = MAXX(TOPN(1, FILTER(CALCULATETABLE(parametros_tarifas, REMOVEFILTER
 RETURN DIVIDE(CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio[escenario] = "base", presupuesto_siguiente_anio[clase_coste] = "CL04", REMOVEFILTERS()), Tarifa)
 ```
 
-### P6 Total base €
+### `P6 Total base €`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Presupuesto del caso, escenario base.
@@ -957,7 +957,7 @@ RETURN DIVIDE(CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_
 CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[escenario] = "base", REMOVEFILTERS())
 ```
 
-### P6 Plantilla base €
+### `P6 Plantilla base €`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Plantilla que llega, escenario base.
@@ -970,7 +970,7 @@ CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[e
 CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio[escenario] = "base", REMOVEFILTERS())
 ```
 
-### P6 Diferencia base €
+### `P6 Diferencia base €`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Caso menos plantilla, escenario base.
@@ -983,7 +983,7 @@ CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio
 [P6 Total base €] - [P6 Plantilla base €]
 ```
 
-### P6 Total prórroga €
+### `P6 Total prórroga €`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Presupuesto del caso, escenario de prórroga.
@@ -996,7 +996,7 @@ CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio
 CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[escenario] = "prorroga", REMOVEFILTERS())
 ```
 
-### P6 Plantilla prórroga €
+### `P6 Plantilla prórroga €`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Plantilla que llega, escenario de prórroga.
@@ -1009,7 +1009,7 @@ CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[e
 CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio[escenario] = "prorroga", REMOVEFILTERS())
 ```
 
-### P6 Diferencia prórroga €
+### `P6 Diferencia prórroga €`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Caso menos plantilla, escenario de prórroga.
@@ -1022,7 +1022,7 @@ CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio
 [P6 Total prórroga €] - [P6 Plantilla prórroga €]
 ```
 
-### P6 Total prórroga sin impuesto €
+### `P6 Total prórroga sin impuesto €`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Presupuesto del caso, prórroga sin el impuesto del 7 %.
@@ -1035,7 +1035,7 @@ CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio
 CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[escenario] = "prorroga_sin_ivpee", REMOVEFILTERS())
 ```
 
-### P6 Plantilla prórroga sin impuesto €
+### `P6 Plantilla prórroga sin impuesto €`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Plantilla que llega, prórroga sin el impuesto del 7 %.
@@ -1048,7 +1048,7 @@ CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[e
 CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio[escenario] = "prorroga_sin_ivpee", REMOVEFILTERS())
 ```
 
-### P6 Diferencia prórroga sin impuesto €
+### `P6 Diferencia prórroga sin impuesto €`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Caso menos plantilla, prórroga sin el impuesto del 7 %.
@@ -1061,7 +1061,7 @@ CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio
 [P6 Total prórroga sin impuesto €] - [P6 Plantilla prórroga sin impuesto €]
 ```
 
-### P6 Mantenimiento ordinario base €
+### `P6 Mantenimiento ordinario base €`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Mantenimiento ordinario (CL08) del caso, escenario base.
@@ -1074,7 +1074,7 @@ CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio
 CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[escenario] = "base", presupuesto_siguiente_anio[clase_coste] = "CL08", REMOVEFILTERS())
 ```
 
-### P6 Mantenimiento ordinario plantilla €
+### `P6 Mantenimiento ordinario plantilla €`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Mantenimiento ordinario (CL08) de la plantilla, escenario base.
@@ -1087,7 +1087,7 @@ CALCULATE(SUM(presupuesto_siguiente_anio[importe]), presupuesto_siguiente_anio[e
 CALCULATE(SUM(presupuesto_siguiente_anio[plantilla]), presupuesto_siguiente_anio[escenario] = "base", presupuesto_siguiente_anio[clase_coste] = "CL08", REMOVEFILTERS())
 ```
 
-### P6 Celdas que no cuadran con Python
+### `P6 Celdas que no cuadran con Python`
 
 - Carpeta: P6 Presupuesto del año siguiente.
 - Qué calcula: Celdas del presupuesto de 2026 (escenario, clase, centro y mes) que no tienen pareja en Python o que se separan medio céntimo o más de su importe en presupuesto_2026.filas de indicadores.json, contadas en los dos sentidos. Tiene que dar 0.
@@ -1112,7 +1112,7 @@ RETURN Malas + SinPareja
 
 ## VALOR Cifra que mide valor
 
-### VALOR Volumen sin signo €
+### `VALOR Volumen sin signo €`
 
 - Carpeta: VALOR Cifra que mide valor.
 - Qué calcula: Desviación de volumen de las clases variables que no depende de la gestión, sin signo por clase, centro y mes: sin la de los días de más de la recarga (R5, reglas 1.8).
@@ -1125,7 +1125,7 @@ RETURN Malas + SinPareja
 SUMX(FILTER(CALCULATETABLE(desviaciones_ultimo_anio, REMOVEFILTERS()), desviaciones_ultimo_anio[variable]), ABS(desviaciones_ultimo_anio[volumen_resto]))
 ```
 
-### VALOR Depende de la gestión €
+### `VALOR Depende de la gestión €`
 
 - Carpeta: VALOR Cifra que mide valor.
 - Qué calcula: Sin signo por clase, centro y mes: el precio del combustible y los fijos que no van con la recarga salvo el impuesto del combustible y la tasa del CSN. De la recarga, el coste por día sin signo y sus días de más en neto: su coste menos el gasto que no se hizo al no producir, que tienen la misma causa y cuentan una vez (R5, reglas 1.11, y R6).
@@ -1142,7 +1142,7 @@ VAR VolDiasConSigno = SUMX(FILTER(T, desviaciones_ultimo_anio[variable]), desvia
 RETURN PrecioDepende + FijosDepende + ABS([P4 Eficiencia €] + VolDiasConSigno) + ABS([P4 Coste por día €])
 ```
 
-### VALOR Total sin signo €
+### `VALOR Total sin signo €`
 
 - Carpeta: VALOR Cifra que mide valor.
 - Qué calcula: Lo que depende de la gestión más el volumen, el precio de Enresa, la ecotasa y el impuesto del 7 % y los fijos del impuesto del combustible y la tasa del CSN, todo sin signo (R5).
@@ -1158,7 +1158,7 @@ VAR FijosNoDepende = SUMX(FILTER(T, NOT desviaciones_ultimo_anio[variable] && de
 RETURN [VALOR Depende de la gestión €] + [VALOR Volumen sin signo €] + PrecioNoDepende + FijosNoDepende
 ```
 
-### VALOR Porcentaje que depende de la gestión
+### `VALOR Porcentaje que depende de la gestión`
 
 - Carpeta: VALOR Cifra que mide valor.
 - Qué calcula: El porcentaje de la desviación del último año cerrado, sumada sin signo, que depende de la gestión de la central (R5): lo que depende entre el total sin signo, por 100.
@@ -1171,7 +1171,7 @@ RETURN [VALOR Depende de la gestión €] + [VALOR Volumen sin signo €] + Prec
 100 * DIVIDE([VALOR Depende de la gestión €], [VALOR Total sin signo €])
 ```
 
-### VALOR Volumen de los días de más €
+### `VALOR Volumen de los días de más €`
 
 - Carpeta: VALOR Cifra que mide valor.
 - Qué calcula: Volumen de las clases variables que viene de los días de parada de más de la recarga, sin signo por clase, centro y mes. Depende de la gestión, con la definición del OIEA (R5, reglas 1.8).
@@ -1184,7 +1184,7 @@ RETURN [VALOR Depende de la gestión €] + [VALOR Volumen sin signo €] + Prec
 SUMX(FILTER(CALCULATETABLE(desviaciones_ultimo_anio, REMOVEFILTERS()), desviaciones_ultimo_anio[variable]), ABS(desviaciones_ultimo_anio[volumen_dias_de_mas]))
 ```
 
-### VALOR Rango sin los fijos bajo el umbral
+### `VALOR Rango sin los fijos bajo el umbral`
 
 - Carpeta: VALOR Cifra que mide valor.
 - Qué calcula: La cifra que mide valor sin las desviaciones de los fijos que dependen y no pasan el umbral de R1, quitadas de lo que depende y del total (R5, reglas 1.9).
@@ -1199,7 +1199,7 @@ VAR T = CALCULATETABLE(desviaciones_ultimo_anio, REMOVEFILTERS()) VAR Bajo = SUM
 
 ## 07 Cuadro de mando
 
-### Gasto real €
+### `Gasto real €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Gasto de los meses cerrados: los apuntes a los tres centros; lo cargado a un proyecto no es gasto hasta que se liquida (reglas de negocio §5). Responde a los filtros de mes, centro y partida. Comprobada en comprobaciones_cuadro.
@@ -1212,7 +1212,7 @@ VAR T = CALCULATETABLE(desviaciones_ultimo_anio, REMOVEFILTERS()) VAR Bajo = SUM
 CALCULATE(SUM(hechos_extracto[importe]), KEEPFILTERS(NOT ISBLANK(hechos_extracto[centro_coste])), KEEPFILTERS(Calendario[mes_cerrado] = TRUE()))
 ```
 
-### Presupuesto €
+### `Presupuesto €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Presupuesto base de los meses cerrados; solo 2025 lo tiene. Responde a los filtros de mes, centro y partida.
@@ -1225,7 +1225,7 @@ CALCULATE(SUM(hechos_extracto[importe]), KEEPFILTERS(NOT ISBLANK(hechos_extracto
 CALCULATE(SUM(hechos_presupuesto_gasto[importe]), KEEPFILTERS(hechos_presupuesto_gasto[escenario] = "base"), KEEPFILTERS(Calendario[mes_cerrado] = TRUE()))
 ```
 
-### Gasto real con presupuesto €
+### `Gasto real con presupuesto €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. El gasto de los meses que tienen presupuesto: el de 2024 no se compara con nada (reglas de negocio §5).
@@ -1237,7 +1237,7 @@ CALCULATE(SUM(hechos_presupuesto_gasto[importe]), KEEPFILTERS(hechos_presupuesto
 SUMX(VALUES(Calendario[primer_dia_mes]), IF(NOT ISBLANK([Presupuesto €]), [Gasto real €]))
 ```
 
-### Desviación €
+### `Desviación €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Real menos presupuesto en los meses con presupuesto; positiva es gastar de más, desfavorable (reglas de negocio §6).
@@ -1250,7 +1250,7 @@ SUMX(VALUES(Calendario[primer_dia_mes]), IF(NOT ISBLANK([Presupuesto €]), [Gas
 VAR p = [Presupuesto €] RETURN IF(NOT ISBLANK(p), [Gasto real con presupuesto €] - p)
 ```
 
-### Ejecución del presupuesto
+### `Ejecución del presupuesto`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Real entre presupuesto de los mismos meses cerrados (reglas de negocio §6, ejecución).
@@ -1263,7 +1263,7 @@ VAR p = [Presupuesto €] RETURN IF(NOT ISBLANK(p), [Gasto real con presupuesto 
 DIVIDE([Gasto real con presupuesto €], [Presupuesto €])
 ```
 
-### Color de la desviación
+### `Color de la desviación`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Naranja si el real pasa del presupuesto (desfavorable), verde si queda por debajo (favorable) y gris si no hay desviación.
@@ -1274,7 +1274,7 @@ DIVIDE([Gasto real con presupuesto €], [Presupuesto €])
 VAR d = [Desviación €] RETURN SWITCH(TRUE(), d > 0, "#eb6834", d < 0, "#1baf7a", "#52514e")
 ```
 
-### Flexible €
+### `Flexible €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Presupuesto flexible de 2025 (R3) de las combinaciones que dejan los filtros de mes, centro y partida.
@@ -1286,7 +1286,7 @@ VAR d = [Desviación €] RETURN SWITCH(TRUE(), d > 0, "#eb6834", d < 0, "#1baf7
 CALCULATE(SUM(desviaciones_ultimo_anio[flexible]), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes]))
 ```
 
-### Desviación frente al flexible €
+### `Desviación frente al flexible €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Real menos flexible de 2025 (R3 y R4), con los filtros de mes, centro y partida. Redondeada al céntimo porque solo se enseña: sin redondeo, las partidas sin desviación salían como 1E-9 por la coma flotante (revisión del 03/12).
@@ -1299,7 +1299,7 @@ CALCULATE(SUM(desviaciones_ultimo_anio[flexible]), TREATAS(VALUES(dim_clase_cost
 ROUND(CALCULATE(SUM(desviaciones_ultimo_anio[desviacion_flexible]), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes])), 2)
 ```
 
-### Combinaciones revisadas
+### `Combinaciones revisadas`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Combinaciones de partida, centro y mes de 2025 revisadas frente al flexible, con los filtros.
@@ -1312,7 +1312,7 @@ ROUND(CALCULATE(SUM(desviaciones_ultimo_anio[desviacion_flexible]), TREATAS(VALU
 CALCULATE(COUNTROWS(desviaciones_ultimo_anio), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes])) + 0
 ```
 
-### Sobre el umbral
+### `Sobre el umbral`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Combinaciones que pasan el umbral de explicación (R1), con los filtros.
@@ -1325,7 +1325,7 @@ CALCULATE(COUNTROWS(desviaciones_ultimo_anio), TREATAS(VALUES(dim_clase_coste[cl
 CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes])) + 0
 ```
 
-### Sobre el umbral, a sus responsables
+### `Sobre el umbral, a sus responsables`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. De las que pasan el umbral, las que se piden al responsable del centro: las de la recarga se explican en su proyecto (R6 y R11).
@@ -1338,7 +1338,7 @@ CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umb
 CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), desviaciones_ultimo_anio[con_la_recarga] = FALSE(), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes])) + 0
 ```
 
-### Real sobre el umbral €
+### `Real sobre el umbral €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Real de las combinaciones que pasan el umbral; en blanco en las demás, para que la tabla solo enseñe las que pasan.
@@ -1350,7 +1350,7 @@ CALCULATE(COUNTROWS(desviaciones_ultimo_anio), desviaciones_ultimo_anio[pasa_umb
 CALCULATE(SUM(desviaciones_ultimo_anio[real]), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes]))
 ```
 
-### Flexible sobre el umbral €
+### `Flexible sobre el umbral €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Flexible de las combinaciones que pasan el umbral; en blanco en las demás.
@@ -1362,7 +1362,7 @@ CALCULATE(SUM(desviaciones_ultimo_anio[real]), desviaciones_ultimo_anio[pasa_umb
 CALCULATE(SUM(desviaciones_ultimo_anio[flexible]), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes]))
 ```
 
-### Desviación sobre el umbral €
+### `Desviación sobre el umbral €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Real menos flexible de las combinaciones que pasan el umbral; en blanco en las demás.
@@ -1374,7 +1374,7 @@ CALCULATE(SUM(desviaciones_ultimo_anio[flexible]), desviaciones_ultimo_anio[pasa
 CALCULATE(SUM(desviaciones_ultimo_anio[desviacion_flexible]), desviaciones_ultimo_anio[pasa_umbral] = TRUE(), TREATAS(VALUES(dim_clase_coste[clase_coste]), desviaciones_ultimo_anio[clase_coste]), TREATAS(VALUES(dim_centro_coste[centro_coste]), desviaciones_ultimo_anio[centro_coste]), TREATAS(VALUES(Calendario[primer_dia_mes]), desviaciones_ultimo_anio[mes]))
 ```
 
-### A quién se pide
+### `A quién se pide`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. A quién se pide la explicación de una combinación que pasa el umbral: al proyecto de la recarga o al responsable del centro de las combinaciones que pasan (R6 y R11). Sale en las 16 filas aunque la tabla no lleve el centro.
@@ -1391,7 +1391,7 @@ VAR Responsables = CALCULATETABLE(VALUES(dim_centro_coste[responsable]), TREATAS
 RETURN IF(Pasan > 0, IF(ConRecarga > 0, "Proyecto de la recarga", CONCATENATEX(Responsables, dim_centro_coste[responsable], ", ")))
 ```
 
-### Color del umbral
+### `Color del umbral`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. En las partidas con alguna combinación que pasa el umbral, naranja si su desviación frente al flexible es desfavorable y verde si es favorable; gris en las que no pasan, que no piden explicación.
@@ -1402,7 +1402,7 @@ RETURN IF(Pasan > 0, IF(ConRecarga > 0, "Proyecto de la recarga", CONCATENATEX(R
 VAR d = [Desviación frente al flexible €] RETURN IF([Sobre el umbral] > 0, IF(d > 0, "#eb6834", "#1baf7a"), "#52514e")
 ```
 
-### MWh producidos
+### `MWh producidos`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. MWh brutos de la operación en los meses cerrados. La producción es de toda la central: no cambia con el centro ni con la partida.
@@ -1415,7 +1415,7 @@ VAR d = [Desviación frente al flexible €] RETURN IF([Sobre el umbral] > 0, IF
 CALCULATE(SUM(hechos_operacion[mwh_brutos]), KEEPFILTERS(Calendario[mes_cerrado] = TRUE()))
 ```
 
-### MWh presupuestados
+### `MWh presupuestados`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. MWh presupuestados de cada mes de 2025 (R3): 1.000 MW por las horas sin la parada presupuestada por 0,90, de la tabla de desviaciones.
@@ -1428,7 +1428,7 @@ CALCULATE(SUM(hechos_operacion[mwh_brutos]), KEEPFILTERS(Calendario[mes_cerrado]
 SUMX(VALUES(Calendario[primer_dia_mes]), VAR m = Calendario[primer_dia_mes] RETURN MAXX(FILTER(ALL(desviaciones_ultimo_anio), desviaciones_ultimo_anio[mes] = m), desviaciones_ultimo_anio[mwh_presupuestados]))
 ```
 
-### Días de parada
+### `Días de parada`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Días de parada de la central en los meses cerrados, de la operación.
@@ -1441,7 +1441,7 @@ SUMX(VALUES(Calendario[primer_dia_mes]), VAR m = Calendario[primer_dia_mes] RETU
 CALCULATE(SUM(hechos_operacion[dias_parada]), KEEPFILTERS(Calendario[mes_cerrado] = TRUE())) + 0
 ```
 
-### Factor de carga
+### `Factor de carga`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. MWh brutos entre 1.000 MW por las horas sin parada (reglas de negocio §6).
@@ -1454,7 +1454,7 @@ CALCULATE(SUM(hechos_operacion[dias_parada]), KEEPFILTERS(Calendario[mes_cerrado
 DIVIDE([MWh producidos], 1000 * CALCULATE(SUM(hechos_operacion[horas_disponibles]), KEEPFILTERS(Calendario[mes_cerrado] = TRUE())))
 ```
 
-### Coste por MWh €
+### `Coste por MWh €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Gasto entre MWh brutos del mismo periodo (reglas de negocio §6); un mes sin MWh no tiene coste por MWh. El gasto pasa a número decimal antes de dividir: en tipo moneda el cociente se quedaba en cuatro decimales (comprobaciones_cuadro del 03/12).
@@ -1467,7 +1467,7 @@ DIVIDE([MWh producidos], 1000 * CALCULATE(SUM(hechos_operacion[horas_disponibles
 DIVIDE(CONVERT([Gasto real €], DOUBLE), [MWh producidos])
 ```
 
-### Coste de la recarga €
+### `Coste de la recarga €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Cargos de los trabajos de la recarga (CL10) a los elementos de los proyectos de recarga, en los meses cerrados (R6). Responde a los filtros de proyecto y de mes.
@@ -1480,7 +1480,7 @@ DIVIDE(CONVERT([Gasto real €], DOUBLE), [MWh producidos])
 CALCULATE(SUM(hechos_extracto[importe]), KEEPFILTERS(hechos_extracto[clase_coste] = "CL10"), KEEPFILTERS(dim_elemento_pep[tipo_proyecto] = "recarga"), KEEPFILTERS(Calendario[mes_cerrado] = TRUE()))
 ```
 
-### Presupuesto de la recarga €
+### `Presupuesto de la recarga €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Presupuesto por mes de los elementos de los proyectos de recarga; en blanco donde es cero. La recarga anterior tiene presupuesto de proyecto, pero no repartido por meses.
@@ -1493,7 +1493,7 @@ CALCULATE(SUM(hechos_extracto[importe]), KEEPFILTERS(hechos_extracto[clase_coste
 VAR s = CALCULATE(SUM(hechos_presupuesto_proyectos[importe]), KEEPFILTERS(dim_elemento_pep[tipo_proyecto] = "recarga")) RETURN IF(s <> 0, s)
 ```
 
-### Desviación de la recarga €
+### `Desviación de la recarga €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Coste menos presupuesto, solo en los elementos que tienen presupuesto por meses: la recarga anterior no lo tiene repartido y no se compara mes a mes (R6).
@@ -1506,7 +1506,7 @@ VAR s = CALCULATE(SUM(hechos_presupuesto_proyectos[importe]), KEEPFILTERS(dim_el
 SUMX(VALUES(dim_elemento_pep[elemento_pep]), VAR p = CALCULATE(SUM(hechos_presupuesto_proyectos[importe]), KEEPFILTERS(dim_elemento_pep[tipo_proyecto] = "recarga")) VAR c = [Coste de la recarga €] RETURN IF(ISBLANK(p) || (p = 0 && ISBLANK(c)), BLANK(), c - p))
 ```
 
-### Coste por MWh acumulado del año €
+### `Coste por MWh acumulado del año €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Gasto del año hasta el mes entre sus MWh (reglas de negocio §6: un mes sin MWh no tiene coste por MWh y se usa el acumulado).
@@ -1519,7 +1519,7 @@ SUMX(VALUES(dim_elemento_pep[elemento_pep]), VAR p = CALCULATE(SUM(hechos_presup
 VAR m = MAX(Calendario[primer_dia_mes]) VAR y = YEAR(m) RETURN CALCULATE(DIVIDE(CONVERT([Gasto real €], DOUBLE), [MWh producidos]), REMOVEFILTERS(Calendario), Calendario[anio] = y, Calendario[primer_dia_mes] <= m)
 ```
 
-### Días de parada de la recarga
+### `Días de parada de la recarga`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Los días de parada solo en los meses con coste de la recarga, para que la tabla de la recarga no traiga los meses sin ella.
@@ -1531,7 +1531,7 @@ VAR m = MAX(Calendario[primer_dia_mes]) VAR y = YEAR(m) RETURN CALCULATE(DIVIDE(
 IF(NOT ISBLANK([Coste de la recarga €]), [Días de parada])
 ```
 
-### Color de la desviación de la recarga
+### `Color de la desviación de la recarga`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Naranja si la recarga cuesta más de lo presupuestado (desfavorable), verde si cuesta menos (favorable) y gris si no hay desviación.
@@ -1542,7 +1542,7 @@ IF(NOT ISBLANK([Coste de la recarga €]), [Días de parada])
 VAR d = [Desviación de la recarga €] RETURN SWITCH(TRUE(), d > 0, "#eb6834", d < 0, "#1baf7a", "#52514e")
 ```
 
-### Color de la desviación frente al flexible
+### `Color de la desviación frente al flexible`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. Naranja si la desviación frente al flexible es desfavorable, verde si es favorable y gris si es cero.
@@ -1553,7 +1553,7 @@ VAR d = [Desviación de la recarga €] RETURN SWITCH(TRUE(), d > 0, "#eb6834", 
 VAR d = [Desviación frente al flexible €] RETURN SWITCH(TRUE(), d > 0, "#eb6834", d < 0, "#1baf7a", "#52514e")
 ```
 
-### Puente del presupuesto al real €
+### `Puente del presupuesto al real €`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. El importe de cada paso del puente del presupuesto al real del último año cerrado, con los filtros de mes, centro y partida: producir distinto de lo previsto (el flexible menos el presupuesto, R3 y R4) y lo que queda frente al flexible en las partidas variables, en las de la recarga (escalonadas) y en las fijas. Los cuatro pasos suman el real menos el presupuesto.
@@ -1573,7 +1573,7 @@ RETURN
         SUMX(FILTER(T, desviaciones_ultimo_anio[clase_coste] IN Clases), desviaciones_ultimo_anio[real] - desviaciones_ultimo_anio[flexible]))
 ```
 
-### Color del paso del puente
+### `Color del paso del puente`
 
 - Carpeta: 07 Cuadro de mando.
 - Qué calcula: Cuadro de mando. El color de cada paso del puente: naranja si sube el gasto (desfavorable), verde si lo baja (favorable) y gris si es cero.

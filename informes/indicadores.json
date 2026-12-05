@@ -3,7 +3,7 @@
   "version_metodo": "27/11/2026",
   "script": "scripts/06_indicadores.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T21:12:08",
+  "fecha_ejecucion": "2026-12-05T07:57:25",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6",
@@ -10312,5 +10312,5 @@
     "el reparto del gasto entre centros y el de la recarga, mitad gasto y mitad revisión, son supuestos sin fuente (reglas de negocio §13)",
     "las cifras del JSON van sin redondear; el informe las redondea la mitad hacia arriba"
   ],
-  "segundos": 1.487
+  "segundos": 1.553
 }

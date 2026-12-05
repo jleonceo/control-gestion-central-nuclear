@@ -7,7 +7,7 @@
 - Entrada: los 35 ficheros CSV de data/raw/, leídos como texto en UTF-8, sin la carpeta excel/. Sus huellas son las de informes/calidad-datos.json: sí.
 - Salida: 10 tablas en Parquet en data/processed/.
 - Contexto: reglas de transformación 1.0, diseño del modelo aprobado (informes/modelado-datos.json), reglas de negocio 1.4 y diagnóstico de calidad.
-- Ejecución: 2026-12-04T21:12:02, Python 3.13.15 y pandas 3.0.6.
+- Ejecución: 2026-12-05T07:57:23, Python 3.13.15 y pandas 3.0.6.
 - Fecha de los datos: 2025-12-31.
 
 ## Objetivo

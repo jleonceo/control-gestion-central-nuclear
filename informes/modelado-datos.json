@@ -3,7 +3,7 @@
   "version_metodo": "20/11/2026",
   "script": "scripts/03_modelado_datos.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T21:12:01",
+  "fecha_ejecucion": "2026-12-05T07:57:23",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6",

@@ -3,7 +3,7 @@
 ## Fuente analizada
 
 - Doce tablas de `data/raw/` en 35 ficheros CSV; el extracto son 24 ficheros leídos como una sola tabla, con el nombre de su fichero en la columna `fichero`.
-- Fecha de ejecución: 2026-12-04T21:11:59. Fecha de los datos: 2025-12-31.
+- Fecha de ejecución: 2026-12-05T07:57:20. Fecha de los datos: 2025-12-31.
 - Python 3.13.15 y pandas 3.0.6.
 - Se partió del diccionario del origen: sí, con las mismas huellas que los ficheros.
 - Plan aprobado por la persona responsable del proyecto el 2026-12-01.

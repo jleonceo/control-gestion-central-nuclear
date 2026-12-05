@@ -3,7 +3,7 @@
   "version_metodo": "20/11/2026",
   "script": "scripts/01_diccionario_datos.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T21:11:58",
+  "fecha_ejecucion": "2026-12-05T07:57:19",
   "entorno": {
     "python": "3.13.15",
     "pandas": "3.0.6"
@@ -268,11 +268,11 @@
   "fuentes_de_contexto": [
     {
       "ruta": "docs/negocio/reglas-negocio.md",
-      "sha256": "38710019e95db1c577f355c2c405080fbdb89131d52cbb06049b4b2bd5a45ee5"
+      "sha256": "f67395c76fc09b0dd4c0fcc0ad832c87a7389968fe58f8cfac149aee92fd45b2"
     },
     {
       "ruta": "docs/negocio/01_ficha_del_caso.md",
-      "sha256": "bca347c1aae5bbcc38ebfbf0393eb861a4cdcf043d4ccc97b32f90b34ab91eeb"
+      "sha256": "6b4756451d8c0c1f221430912b279b8d1bed74192b2e12fb128007b63eac8bfc"
     },
     {
       "ruta": "data/raw/README.md",
@@ -6496,5 +6496,5 @@
     "Un cero que no aparece no se pregunta: si llega en un extracto nuevo, su columna pasa a decisión de negocio.",
     "Una categoría rara que la documentación nombra no pasa a decisión de negocio; se lista igual."
   ],
-  "segundos": 0.47
+  "segundos": 0.5
 }

@@ -1,7 +1,7 @@
 {
   "script": "scripts/11_cuadro_de_mando_html.py",
   "fecha_datos": "2025-12-31",
-  "fecha_ejecucion": "2026-12-04T21:12:52",
+  "fecha_ejecucion": "2026-12-05T07:57:35",
   "artefactos": [
     "informes/cuadro_de_mando.html",
     "informes/cuadro_de_mando_desviaciones.csv"

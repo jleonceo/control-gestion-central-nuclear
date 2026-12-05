@@ -1,6 +1,6 @@
 # Modelado de datos · comprobación del diseño
 
-Generado por `scripts/03_modelado_datos.py` el 2026-12-04T21:12:01 a partir de `informes/modelado-datos.json`. Fecha de los datos: 2025-12-31. El diseño está en `docs/modelo/modelo-datos.md`.
+Generado por `scripts/03_modelado_datos.py` el 2026-12-05T07:57:23 a partir de `informes/modelado-datos.json`. Fecha de los datos: 2025-12-31. El diseño está en `docs/modelo/modelo-datos.md`.
 
 ## Resumen
 

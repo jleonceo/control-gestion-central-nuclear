@@ -1,6 +1,6 @@
 # Indicadores · Central Nuclear Meridiana
 
-Datos al 31/12/2025. Generado por `scripts/06_indicadores.py` el 2026-12-04T21:12:08. Estado: OK.
+Datos al 31/12/2025. Generado por `scripts/06_indicadores.py` el 2026-12-05T07:57:25. Estado: OK.
 
 Seis preguntas y la cifra que mide valor calculadas por dos vías que coinciden: 24 meses cerrados, 16 combinaciones sobre el umbral y el 46,0 % de la desviación sin signo que depende de la gestión.
 
