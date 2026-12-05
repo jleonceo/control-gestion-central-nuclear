@@ -4,7 +4,6 @@ titulo: "Datos necesarios del caso: qué tablas llegan de SAP, de la plantilla d
 version: "1.1"
 fecha: 2026-12-01
 estado: aprobado por la persona responsable el 01/12/2026: entran las doce tablas, sin reserva de validación
-clasificacion: uso interno
 elabora: equipo de análisis de datos
 revisa: control de gestión
 aprueba: dirección económico-financiera

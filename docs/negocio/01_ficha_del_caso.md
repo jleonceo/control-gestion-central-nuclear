@@ -4,7 +4,6 @@ titulo: "Ficha del caso: qué pide la dirección de la Central Nuclear Meridiana
 version: "1.11"
 fecha: 2026-12-02
 estado: aprobada entera por la persona responsable el 01/12/2026: la ficha y «El problema»; la 1.6 alinea el umbral con R1; la 1.7, por la cascada de las reglas 1.5; la 1.8, por la de las reglas 1.6 (prorrateo fiscal); la 1.9, por la de las reglas 1.7; la 1.10, por la de las reglas 1.8; la 1.11, por la de las reglas 1.9
-clasificacion: uso interno
 elabora: equipo de análisis de datos
 revisa: control de gestión
 aprueba: dirección económico-financiera

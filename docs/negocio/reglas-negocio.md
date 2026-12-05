@@ -4,7 +4,6 @@ titulo: "Reglas de negocio de la Central Nuclear Meridiana para el cierre, el co
 version: "1.11"
 fecha: 2026-12-04
 estado: vigente (v1.11, con el impuesto del 7 % de 2024 y los días de más en neto; la v1.10, con la fecha de referencia del último extracto y lo de un año entero al cerrar diciembre); aprobado por la persona responsable el 01/12/2026; la 1.1, con los cuatro criterios del paso 1; la 1.2, con las doce reglas de los datos; la 1.3, con la regla 13 de los datos; la 1.4, sin las ocho comprobaciones básicas; la 1.5, con las dos decisiones de la auditoría del cierre del ETL; la 1.6, con el prorrateo fiscal; la 1.7, con la cifra del prorrateo corregida; la 1.8, con el volumen de los días de más de la recarga; la 1.9, con el reparto de la subida del coste por MWh y el rango de la cifra que mide valor; la 1.11, con el impuesto del 7 % de 2024 y los días de más de la recarga en neto
-clasificacion: uso interno
 elabora: equipo de análisis de datos
 revisa: control de gestión
 aprueba: dirección económico-financiera

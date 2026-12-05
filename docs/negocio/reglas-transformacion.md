@@ -4,7 +4,6 @@ titulo: "Reglas de transformación del caso: las tablas del modelo de Power BI r
 version: "1.1"
 fecha: 2026-12-04
 estado: vigente (v1.1, con la fecha de referencia del último extracto, aprobada por la persona responsable el 04/12/2026); aprobado por la persona responsable el 01/12/2026
-clasificacion: uso interno
 elabora: equipo de análisis de datos
 revisa: control de gestión
 aprueba: dirección económico-financiera
@@ -59,8 +58,8 @@ del caso el 01/12/2026:
 
 - `componente_mwh`, sobre los 801 apuntes a centros: amortización, 82 apuntes y 193.097.222,26 €; combustible, 23 y
   85.988.508,48 €;
-- operación y mantenimiento, 579 apuntes y 243.114.997,62 €; tributos, 117 y 375.605.440,81 €;
-- ningún apunte a un centro queda sin componente; los cuatro suman 897.806.169,17 €.
+- operación y mantenimiento, 579 apuntes y 243.114.997,62 €; tributos, 117 y 371.185.282,34 €;
+- ningún apunte a un centro queda sin componente; los cuatro suman 893.386.010,70 €. Rehecho el 05/12/2026 con los datos de la versión 1.1: solo cambian los tributos, por el impuesto del 7 % de 2024.
 
 ### 2. El extracto (una fila por apunte)
 
@@ -81,7 +80,7 @@ por el equipo de análisis el 01/12/2026:
 - vacíos: `centro_coste` 110, `elemento_pep` 829, `activo` 801; `proyecto` llegaba con 829 antes de quitarlo;
 - `elemento_pep_liquidado` lleno en 4 apuntes: los documentos 4900000101 y 4900000141 con REC2024-MANT; los
   4900000699 y 4900000739 con REC2025-MANT;
-- 801 apuntes a centros, que suman 897.806.169,17 €.
+- 801 apuntes a centros, que suman 893.386.010,70 € con los datos de la versión 1.1 (897.806.169,17 € con los de la 1.0).
 
 ### 3. Los presupuestos pasan a un mes por fila
 

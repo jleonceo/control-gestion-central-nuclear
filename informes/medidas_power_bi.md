@@ -60,7 +60,7 @@ El apartado 11.4 del diseño del modelo (`docs/modelo/modelo-datos.md`) las desc
 
   Una cifra que falte en un lado sale como «falta», no como cero.
 - **El resultado:** las 70 filas dicen «cuadra». La diferencia más grande, medida contra su tolerancia, es 62 veces
-  menor que ella: 0,00008 € en el total sin signo de la cifra que mide valor, que suma 18,7 millones de euros.
+  menor que ella: 0,00008 € en el total sin signo de la cifra que mide valor, que suma 11,05 millones de euros.
 - **El presupuesto celda a celda:** la medida «P6 Celdas que no cuadran con Python» da 0. Cuenta las celdas que se
   separan medio céntimo o más, en los dos sentidos.
 - **Las comprobaciones del ETL,** las 42 de la fase 4, siguen cuadrando.

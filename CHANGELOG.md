@@ -10,7 +10,7 @@ dos revisiones externas de la versión 1.0.
   el gasto baja 4.420.158,47 €. Marzo no cambia porque la central estuvo parada. Los extractos de la versión 1.0 quedan
   en la etiqueta `v1.0`.
 - **Las cifras que cambian.** El MWh de 2025 cuesta 4,07 € más que el de 2024, frente a los 3,45 € de la 1.0, porque
-  2024 sale más barato. La cifra que mide valor pasa de 68,18 € a 46,0 € de cada 100: los días de más de la recarga se
+  2024 sale más barato. La cifra que mide valor pasa de 68,18 € de cada 100 al 46,0 %: los días de más de la recarga se
   contaban dos veces, una desfavorable y otra favorable, y ahora se cuentan en neto. Las reglas de negocio pasan a la
   versión 1.11.
 - **El cierre de 2026.** Las tarifas y las paradas se leen de `data/parametros/` y no del código, con un ensayo del

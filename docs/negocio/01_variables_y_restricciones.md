@@ -4,7 +4,6 @@ titulo: "Variables y restricciones del caso: qué entra en el presupuesto de la 
 version: "1.7"
 fecha: 2026-12-04
 estado: horizonte aprobado por la persona responsable el 01/12/2026; lo que recogen las reglas de negocio (CN-09), aprobado con ellas el mismo día; el resto, pendiente de su revisión
-clasificacion: uso interno
 elabora: equipo de análisis de datos
 revisa: control de gestión
 aprueba: dirección económico-financiera

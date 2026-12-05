@@ -4,7 +4,6 @@ titulo: "Lo que controla el control de gestión de una central nuclear: centros 
 version: "1.0"
 fecha: 2026-11-30
 estado: borrador, pendiente de revisión de la persona responsable
-clasificacion: uso interno
 elabora: equipo de análisis de datos
 revisa: control de gestión
 aprueba: dirección económico-financiera

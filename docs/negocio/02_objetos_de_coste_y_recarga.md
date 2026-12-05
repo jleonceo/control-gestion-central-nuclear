@@ -4,7 +4,6 @@ titulo: "Dónde se imputa cada gasto de la central: centros de coste, órdenes y
 version: "1.2"
 fecha: 2026-12-01
 estado: aprobado por la persona responsable el 01/12/2026; aplicado a CN-06
-clasificacion: uso interno
 elabora: equipo de análisis de datos
 revisa: control de gestión
 aprueba: dirección económico-financiera

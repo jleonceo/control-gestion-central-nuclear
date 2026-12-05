@@ -4,7 +4,6 @@ titulo: "Los procesos de una central nuclear que mueven el gasto: el ciclo de op
 version: "1.2"
 fecha: 2026-12-01
 estado: borrador, pendiente de revisión de la persona responsable
-clasificacion: uso interno
 elabora: equipo de análisis de datos
 revisa: control de gestión
 aprueba: dirección económico-financiera
