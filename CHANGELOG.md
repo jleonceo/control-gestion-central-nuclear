@@ -1,9 +1,11 @@
 # Cambios
 
-## v1.1 · 04/12/2026
+## v1.1 · 05/12/2026
 
 Corrige los datos de 2024, cambia cómo se cuenta la cifra que mide valor y deja el cierre preparado para 2026. Sale de
-dos revisiones externas de la versión 1.0.
+dos revisiones externas de la versión 1.0. Una tercera revisión, sobre esta versión antes de publicarla, encontró
+tres fallos más que ya van arreglados: una huella vieja que habría dejado en rojo la integración continua, una función
+de pandas obsoleta en la 3.1 que paraba el cierre con `environment.yml`, y cifras de la 1.0 en dos documentos.
 
 - **Los datos de 2024.** El impuesto del 7 % se calculaba sobre la base entera. El Real Decreto-ley 8/2023 la redujo
   a la mitad de enero a marzo y en una cuarta parte de abril a junio. Los extractos de 2024 se rehicieron con esa base:
@@ -24,8 +26,8 @@ dos revisiones externas de la versión 1.0.
   con sus respuestas y cómo está hecho el repositorio. El total del extracto se separa en gasto y activaciones. El
   comando de ejecución para si falla un script.
 
-Commits: c19f13a, 8afc69f, 02a81a7, 7d93f40, f29f8fc, 8e93a39, c98a144, 15c6fef, 442e44c, el de los restos de la 1.0
-en `docs/metodo/` y el de esta entrada.
+Commits: c19f13a, 8afc69f, 02a81a7, 7d93f40, f29f8fc, 8e93a39, c98a144, 15c6fef, 442e44c, ea2fa87, 5a9fdd4, 344e379,
+a476d66, 897e35b, a7b6159 y el de esta entrada.
 
 ## v1.0.1 · 04/12/2026
 
