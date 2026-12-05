@@ -1,5 +1,11 @@
 # Cambios
 
+## v1.1.1 · 05/12/2026
+
+La integración continua de la 1.1 salió en rojo en GitHub: el informe ejecutivo paraba porque la salida del script 07,
+que allí no se rehace, parecía anterior a su script. Al clonar, git no conserva las fechas de los ficheros. Ahora el
+flujo marca esa salida como posterior antes de rehacer la cadena. No cambia ninguna cifra.
+
 ## v1.1 · 05/12/2026
 
 Corrige los datos de 2024, cambia cómo se cuenta la cifra que mide valor y deja el cierre preparado para 2026. Sale de
