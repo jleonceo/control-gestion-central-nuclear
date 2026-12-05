@@ -167,7 +167,8 @@ def diccionario(medidas, mapa, cuadro, python, power_bi, fecha):
 
     def ficha(m):
         """La ficha de una medida: carpeta, qué calcula, regla, cuadre, formato y fórmula."""
-        partes = [f"### {m['nombre']}", "", f"- Carpeta: {m['carpeta']}."]
+        # El nombre va literal entre acentos graves: con coma («P5 Subida, el resto») se leería como un título partido
+        partes = [f"### `{m['nombre']}`", "", f"- Carpeta: {m['carpeta']}."]
         partes.append(f"- Qué calcula: {m['descripcion'] or 'sin descripción en el modelo'}")
         reglas = reglas_citadas(m["descripcion"])
         partes.append(f"- Regla: {', '.join(reglas)}." if reglas else "- Regla: no cita ninguna en su descripción.")

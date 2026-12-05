@@ -319,6 +319,8 @@ def probar_codigo():
     comprobar('if __name__ == "__main__":' in codigo, "el trabajo del script va dentro de __main__")
     comprobar("filterwarnings" not in codigo, "ningún aviso tapado")
     comprobar("errors=\"replace\"" not in codigo and "errors='replace'" not in codigo, "nunca errors=replace")
+    # pandas 3.1 marca .dt.dayofweek como obsoleto: con -W error y environment.yml el cierre para (revisión del 05/12)
+    comprobar(".dt.dayofweek" not in codigo, "nada obsoleto en pandas 3.1: .dt.day_of_week y no .dt.dayofweek")
 
 
 # =====================================================================================================================

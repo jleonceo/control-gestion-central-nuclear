@@ -1311,10 +1311,10 @@ def cuestiones_reconocimiento(t, outliers, R):
               "apuntes_con_ese_codigo_como_proyecto": {p: int(ex["proyecto"].eq(p).sum()) for p in ("INV2024", "INV2025")}})
 
     fecha = fec(ex["fecha_contabilizacion"])
-    finde = fecha.dt.dayofweek >= 5
+    finde = fecha.dt.day_of_week >= 5
     C.append({"id": "CR-05", "cuestion": "apuntes contabilizados en sábado o domingo", "apuntes": int(finde.sum()),
               "pct": pct(int(finde.sum()), len(ex)),
-              "por_dia": {"sábado": int((fecha.dt.dayofweek == 5).sum()), "domingo": int((fecha.dt.dayofweek == 6).sum())},
+              "por_dia": {"sábado": int((fecha.dt.day_of_week == 5).sum()), "domingo": int((fecha.dt.day_of_week == 6).sum())},
               "por_origen": {k: int(v) for k, v in ex.loc[finde, "origen"].value_counts().items()},
               "fuera_del_mes_de_su_fichero": int((finde & ex["fichero"].str[-6:].ne(fecha.dt.strftime("%Y%m"))).sum())})
 

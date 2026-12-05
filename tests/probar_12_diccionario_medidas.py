@@ -102,7 +102,12 @@ def probar():
     python = m.cifras_python(JSON)
     texto = m.diccionario(medidas, mapa, cuadro, python, {"P1 Meses": 24.0, "P4 Energía no producida MWh": 151200.5},
                           fecha="2026-12-04")
-    comprobar(texto.count("\n### P4 Energía no producida MWh\n") == 1, "una ficha por medida")
+    comprobar(texto.count("\n### `P4 Energía no producida MWh`\n") == 1, "una ficha por medida")
+    # El título de la ficha es el nombre literal de la medida entre acentos graves: un nombre con coma
+    # («P5 Subida, el resto») no se lee como un título partido
+    con_coma = [dict(medidas[0], nombre="P5 Subida, el resto")]
+    comprobar("\n### `P5 Subida, el resto`\n" in m.diccionario(con_coma, {}, [], python, None, fecha="2026-12-04"),
+              "el nombre con coma, entre acentos graves en el título")
     comprobar("Son 3 medidas" in texto, "el recuento sale de las medidas leídas")
     comprobar("| P4 Energía no producida MWh | P4 Recarga del último año | P4 energia_no_producida_mwh | 151.200 | 0,5 |"
               in texto, "la fila del cuadre con Python y la diferencia")
