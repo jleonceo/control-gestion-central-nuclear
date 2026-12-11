@@ -37,16 +37,18 @@ mismo presupuesto rehecho con la actividad real: los gastos variables se recalcu
 producción que hubo de verdad; los fijos se quedan como estaban. Comparar con el flexible separa lo que viene de
 producir distinto de lo que viene de gastar distinto. En la central la actividad son los MWh producidos.
 
-### Desviación en cantidad o de volumen
+### Desviación de volumen o de actividad
 
-La parte de la desviación que viene de producir más o menos de lo previsto.
-Se calcula como presupuesto flexible menos presupuesto. En 2025 la central produjo menos MWh de los presupuestados: el
-gasto que sigue a la producción quedó 3.682.684 € por debajo, una desviación favorable que no depende de la gestión.
+La parte de la desviación que viene de producir más o menos de lo previsto. No es la desviación en cantidad, que es
+consumir más o menos de lo que tocaba para lo que de verdad se produjo. Se calcula como presupuesto flexible menos presupuesto. En 2025
+la central produjo menos MWh de los presupuestados: el gasto que sigue a la producción quedó 3.682.684 € por debajo, una desviación favorable que no depende de la gestión.
 
 ### Desviación en precio o de tarifa
 
-La parte de la desviación que viene de pagar cada unidad a otro precio. Se
-calcula como real menos presupuesto flexible. En 2025 el impuesto del 7 % sobre el valor de la producción pagó 297.383 €
+La parte de la desviación que viene de pagar cada unidad a otro precio: la diferencia entre el precio real y el
+presupuestado, por la cantidad real. En general, el real menos el presupuesto flexible junta dos cosas, el precio y la
+cantidad. En la central coincide con la de precio porque las cuatro partidas variables son una tarifa por los MWh
+producidos: no hay un consumo que separar. En 2025 el impuesto del 7 % sobre el valor de la producción pagó 297.383 €
 más porque el precio de la energía fue más alto de lo previsto. Las tarifas que fija la norma, como la de Enresa, la empresa
 pública de los residuos radiactivos, no tuvieron desviación de precio: se pagó la tarifa presupuestada.
 
@@ -182,8 +184,9 @@ tablas a sus meses.
 
 ## 5 · Lo que este proyecto no usa
 
-- Comprometido, disponible y control de disponibilidad. El comprometido es el gasto ya pedido a un proveedor que
-  todavía no está facturado. El disponible es lo que queda del presupuesto después del real y del comprometido. El
+- Comprometido, disponible y control de disponibilidad. El comprometido es lo pedido a un proveedor
+  que todavía no se ha recibido. Lo recibido sin factura ya es gasto real: contarlo como comprometido lo sumaría dos
+  veces. El disponible es lo que queda del presupuesto del año después del real y del comprometido. El
   control de disponibilidad avisa o bloquea un pedido que no cabe. Los datos de la central no traen pedidos de compra,
   así que no hay comprometido que medir. El proyecto de control presupuestario del grupo industrial ficticio Coureval
   sí los trabaja (repositorio `control-presupuestario-gestion`).

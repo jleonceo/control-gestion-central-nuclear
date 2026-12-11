@@ -1,5 +1,17 @@
 # Cambios
 
+## v1.1.2 · 11/12/2026
+
+Corrige dos definiciones del glosario y explica mejor la cifra que mide valor. No cambia ninguna cifra.
+
+- **El comprometido.** El glosario decía que es lo pedido que todavía no está facturado. Es lo pedido que todavía no se
+  ha recibido: lo recibido sin factura ya es gasto real y se contaría dos veces.
+- **El precio y el volumen.** La desviación de volumen se llamaba también «en cantidad», que es otra cosa: consumir más
+  de lo que tocaba para lo producido. Y el real menos el presupuesto flexible se daba por precio sin decir que, en
+  general, junta precio y cantidad. En la central coincide porque no hay un consumo que separar.
+- **La cifra que mide valor.** El 46,0 % resta al coste de los días de más de la recarga lo que se ahorró al no
+  producir. Ahora se dice cuánto daría sin esa resta: el 59,4 %. También se dice que el retraso no salió gratis.
+
 ## v1.1.1 · 05/12/2026
 
 La integración continua de la 1.1 salió en rojo en GitHub: el informe ejecutivo paraba porque la salida del script 07,

@@ -1,9 +1,9 @@
 ---
 codigo: CN-09
 titulo: "Reglas de negocio de la Central Nuclear Meridiana para el cierre, el control del presupuesto y el presupuesto siguiente: qué es cada objeto de coste, cada importe y cada fecha; las decisiones que se toman antes de mirar los datos"
-version: "1.11"
-fecha: 2026-12-04
-estado: vigente (v1.11, con el impuesto del 7 % de 2024 y los días de más en neto; la v1.10, con la fecha de referencia del último extracto y lo de un año entero al cerrar diciembre); aprobado por la persona responsable el 01/12/2026; la 1.1, con los cuatro criterios del paso 1; la 1.2, con las doce reglas de los datos; la 1.3, con la regla 13 de los datos; la 1.4, sin las ocho comprobaciones básicas; la 1.5, con las dos decisiones de la auditoría del cierre del ETL; la 1.6, con el prorrateo fiscal; la 1.7, con la cifra del prorrateo corregida; la 1.8, con el volumen de los días de más de la recarga; la 1.9, con el reparto de la subida del coste por MWh y el rango de la cifra que mide valor; la 1.11, con el impuesto del 7 % de 2024 y los días de más de la recarga en neto
+version: "1.12"
+fecha: 2026-12-11
+estado: vigente (v1.12, con la diferencia entre precio y cantidad explicada; la v1.11, con el impuesto del 7 % de 2024 y los días de más en neto; la v1.10, con la fecha de referencia del último extracto y lo de un año entero al cerrar diciembre); aprobado por la persona responsable el 01/12/2026; la 1.1, con los cuatro criterios del paso 1; la 1.2, con las doce reglas de los datos; la 1.3, con la regla 13 de los datos; la 1.4, sin las ocho comprobaciones básicas; la 1.5, con las dos decisiones de la auditoría del cierre del ETL; la 1.6, con el prorrateo fiscal; la 1.7, con la cifra del prorrateo corregida; la 1.8, con el volumen de los días de más de la recarga; la 1.9, con el reparto de la subida del coste por MWh y el rango de la cifra que mide valor; la 1.11, con el impuesto del 7 % de 2024 y los días de más de la recarga en neto
 elabora: equipo de análisis de datos
 revisa: control de gestión
 aprueba: dirección económico-financiera
@@ -294,10 +294,13 @@ Todas restan lo real menos lo presupuestado o lo flexible.
 | Desviación | Fórmula | Dónde sale |
 |---|---|---|
 | total | real − presupuesto | todas las partidas |
-| volumen | presupuesto flexible − presupuesto | las cuatro variables |
+| volumen, o actividad | presupuesto flexible − presupuesto | las cuatro variables |
 | precio | real − presupuesto flexible, en las variables | Enresa, ecotasa y combustible por la tarifa; el impuesto del 7 % por el precio de la energía |
 | eficiencia | días reales − días presupuestados, por el coste por día presupuestado | la recarga (R6) |
 | gasto de los fijos | real − presupuesto, en las escalonadas y las fijas | personal, mantenimiento ordinario, servicios y seguros, CSN, impuesto sobre el combustible gastado y amortización |
+
+En general, real − presupuesto flexible junta el precio y la cantidad consumida. Aquí toda es de precio: las cuatro
+variables son una tarifa por los MWh reales, sin un consumo aparte que se pueda desviar.
 
 Comprobación: volumen + precio = total en cada variable. En la recarga, eficiencia + coste por día = total del proyecto.
 
@@ -547,3 +550,4 @@ La documentación técnica que se genere durante el proyecto se mantiene separad
 | 1.9 | 02/12/2026 | apartado 6: la subida del coste por MWh se parte en producir distinto y gastar distinto, en el orden de R4 (primero el volumen con el gasto anterior, después el gasto con los MWh nuevos); antes no se decía y el otro orden daba otro reparto. R5: la cifra va con su rango (sin los fijos que no pasan el umbral) y con la desviación neta; antes solo con el volumen. Lo pidió el auditor del análisis | persona responsable | apartado 6 y R5; la ficha, los planteamientos, el script 06 y su prueba, el modelo de Power BI y el borrador de hallazgos, por la cascada |
 | 1.10 | 04/12/2026 | apartado 5: la fecha de referencia sale del último extracto que ha llegado y un mes está cerrado si es el de esa fecha o anterior; antes los dos fijaban el 31/12/2025, y el cierre no se podía repetir con otro mes. Lo de un año entero (presupuesto del año siguiente, conciliación fiscal y subida del coste por MWh) se calcula al cerrar diciembre o con los mismos meses de los dos años. R5 suma los meses cerrados de 2025, antes «los doce». Apartado 13, punto 11 | persona responsable; lo de un año entero sale de la práctica (CP-003) | apartados 5, 7 (R5 y población), 12 y 13; las reglas de transformación, los planteamientos, los scripts 01 a 04 y 06 y sus pruebas, la guía del cierre y el registro de transformaciones, por la cascada |
 | 1.11 | 04/12/2026 | apartado 6: el impuesto del 7 % de enero a junio de 2024 va sobre la base reducida del Real Decreto-ley 8/2023 (la mitad hasta marzo, una cuarta parte de abril a junio); antes, sobre el valor entero, y los datos de 2024 lo llevaban así: la entrega del 04/12/2026 los corrige. R5: la eficiencia de la recarga y el volumen de sus días de más se suman con su signo por recarga y entran sin signo; antes cada uno sin signo por separado, que contaba dos veces los mismos días. Lo señalaron las revisiones externas del 04/12/2026 | persona responsable, con la tabla de la cascada | apartado 6 y R5; la ficha, las variables, los gastos, las fuentes leídas, los planteamientos, los textos de los informes, la memoria, la entrega, el glosario, el modelo de datos, las reglas de transformación, el script 06 y su prueba, las cifras de referencia, el modelo de Power BI, las medidas y el registro de transformaciones, por la cascada |
+| 1.12 | 11/12/2026 | R4: se explica por qué real − presupuesto flexible es aquí solo precio, cuando en general junta precio y cantidad. Ninguna cifra cambia | persona responsable | apartado 7, R4; glosario |

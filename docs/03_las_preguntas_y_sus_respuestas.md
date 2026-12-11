@@ -231,7 +231,9 @@ gestión de la central: el 46,0 %. Se suman sin signo para que un mes favorable 
 
 - **Dependen de la gestión** 4.232.904 € de los gastos fijos y 849.472 € de la recarga. En la recarga, los
   3.850.000 € de los días de más se compensan con los 4.069.472 € que no se gastaron al no producir esos días: tienen
-  la misma causa y cuentan una sola vez, en neto. A eso se suman los 630.000 € del coste por día.
+  la misma causa y cuentan una sola vez, en neto. A eso se suman los 630.000 € del coste por día. Es una elección que
+  mueve la cifra: contando solo lo que costaron los días de más, sin restar lo que se ahorró, sería el 59,4 %. La
+  compensación tampoco quiere decir que el retraso saliera gratis: la energía que no se produjo valía 8.130.024 €.
 - **No dependen** 5.200.070 € de producir una cantidad distinta de la prevista y 766.689 € de las tarifas y el precio
   de mercado.
 
