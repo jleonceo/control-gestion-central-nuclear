@@ -24,7 +24,7 @@ coste por MWh. El equipo directivo pidió seis respuestas sobre 2024 y 2025 más
 
 - **Cierre de cada mes.** Los 24 meses de 2024 y 2025 cuadran con los ficheros de SAP. Los 911 apuntes suman
   975.891.011 €: 893.386.011 € de gasto y 82.505.000 € de activaciones, que no son gasto.
-- **Proyectos y amortización.** Ningún proyecto queda con saldo a fin de mes y la amortización cuadra con la tabla
+- **Proyectos y amortización.** Ningún proyecto queda con saldo a fin de mes y la amortización contable coincide con la de la tabla
   fiscal. Con el prorrateo por meses, el ajuste a la base del impuesto sube 699.387,50 €, mientras sigan abiertos tres
   puntos fiscales.
 - **Desviaciones de 2025.** Pasan el umbral 16 de las 156 combinaciones de partida, centro y mes. Se piden 13 a sus

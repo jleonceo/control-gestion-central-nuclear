@@ -359,14 +359,14 @@ def apartados(j, P, pres):
         f"la parte de la gestión baja al {g.numero(rango, 1, ' %')}.</li>"
         f"<li><b>El MWh sube por las dos vías.</b> La central produjo {num(mwh25)} MWh, menos que los {num(mwh24)} de "
         f"{anio - 1}. Gastar más explica {g.numero(sub_gasto, 2, ' €')} de la subida y producir menos, el "
-        f"resto. Dentro de lo segundo está la tarifa de Enresa: pasó de "
+        f"resto. Dentro de gastar más está la tarifa de Enresa: pasó de "
         f"{num(en24, 2)} a {num(en25, 2)} € por MWh con el cambio de julio de 2024.</li>"
         f"<li><b>El presupuesto de {anio + 1} parte del real de {anio}.</b> El mantenimiento ordinario queda en "
         f"{eur(mo26)} frente a {eur(mo26_pl)} de la plantilla del presupuesto. {anio + 1} no tiene recarga; se prevén "
         f"{num(mwh26)} MWh.</li>"
         "<li><b>El cierre se hace con los ficheros que llegan.</b> Hay seis comprobaciones: tres se pasan todos los meses "
-        "y las otras tres, en los meses en que se aplican. Ningún proyecto queda con saldo y la amortización cuadra con "
-        "la tabla fiscal.</li></ul>")
+        "y las otras tres, en los meses en que se aplican. Ningún proyecto queda con saldo y la amortización contable "
+        "coincide con la tabla fiscal.</li></ul>")
     A["limites"] = (
         "<h3>Límites</h3><ul>"
         "<li>Los datos no dicen por qué se alargó la recarga: se toma como causa propia.</li>"

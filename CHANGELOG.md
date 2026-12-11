@@ -1,5 +1,14 @@
 # Cambios
 
+## v1.1.4 · 11/12/2026
+
+Revisión del concepto de cada cifra, pregunta a pregunta. Ninguna cifra cambia; se corrigen dos frases.
+
+- **La tarifa de Enresa.** El informe ejecutivo la ponía dentro de la subida por producir menos. Está dentro de la
+  subida por gastar más, como ya decía el informe final.
+- **La amortización.** Los informes decían que «cuadra con la tabla fiscal». La que coincide es la contable; la fiscal es
+  menor, porque la ley limita la deducción al 3 % del coste cada año.
+
 ## v1.1.3 · 11/12/2026
 
 La integración continua de la 1.1.2 salió en rojo en GitHub: el diccionario de los datos de origen guarda la huella de

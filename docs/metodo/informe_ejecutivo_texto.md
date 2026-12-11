@@ -46,12 +46,12 @@ Se pide a la dirección económico-financiera que decida cuatro acciones:
   producir. Las desviaciones de producir una cantidad distinta de la prevista suman 5.200.070 €. Sin las
   desviaciones pequeñas de los gastos fijos, las que no pasan el umbral, la parte de la gestión baja al 39,2 %.
 - **El MWh sube por las dos vías.** La central produjo 6.989.844 MWh, menos que los 7.106.633 de 2024. Gastar más
-  explica 3,05 € de la subida y producir menos, el resto. Dentro de lo segundo está la tarifa de Enresa:
+  explica 3,05 € de la subida y producir menos, el resto. Dentro de gastar más está la tarifa de Enresa:
   pasó de 9,22 a 10,26 € por MWh con el cambio de julio de 2024.
 - **El presupuesto de 2026 parte del real de 2025.** El mantenimiento ordinario queda en 38.760.327 € frente a
   35.700.000 € de la plantilla del presupuesto. 2026 no tiene recarga; se prevén 7.903.555 MWh.
 - **El cierre se hace con los ficheros que llegan.** Hay seis comprobaciones: tres se pasan todos los meses y las otras
-  tres, en los meses en que se aplican. Ningún proyecto queda con saldo y la amortización cuadra con la tabla fiscal.
+  tres, en los meses en que se aplican. Ningún proyecto queda con saldo y la amortización contable coincide con la tabla fiscal.
 
 ### Límites
 

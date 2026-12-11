@@ -197,17 +197,18 @@ inversión terminada.
 
 ## 9 · Proyectos y amortización
 
-### Ningún proyecto queda con saldo y la amortización cuadra con la tabla fiscal
+### Ningún proyecto queda con saldo y la amortización contable está bien registrada
 
 **Cifras clave**
 
 - **0 de 168** combinaciones de elemento de proyecto y mes quedan con saldo a fin de mes.
-- **11 de 11** pares de activo y año cuadran con la tabla de amortización fiscal.
+- **11 de 11** pares de activo y año con la misma amortización contable en SAP y en la tabla fiscal.
 - **699.387,50 €** más de ajuste fiscal en 2024 y 2025 al prorratear las revisiones por meses. Sobre 30.662.456 € de la tabla.
 
 Gráfico: subida del ajuste fiscal por revisión y año, en euros.
 
-**Análisis ejecutivo:** La tabla fiscal aplica el 3 % del año entero a las revisiones que solo están unos meses en
+**Análisis ejecutivo:** La amortización fiscal es menor que la contable: la ley limita la deducción al 3 % del coste
+cada año. La tabla fiscal aplica ese 3 % del año entero a las revisiones que solo están unos meses en
 servicio. Con el prorrateo por meses, el ajuste sube; la tabla no se toca. La cifra vale mientras sigan sin resolver tres
 puntos fiscales: si el 3 % vale para las revisiones, si cabe otro método de la ley y cómo se deduce lo que queda de una
 revisión al darla de baja.

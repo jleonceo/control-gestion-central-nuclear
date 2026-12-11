@@ -47,8 +47,8 @@ porque no hay modelo (`../fuentes/02_datos_necesarios.md`).
   fiscal.
 - Método: las comprobaciones 4 a 6 del cierre (R8) y la amortización contable y fiscal (R9).
 - Lo que exige y lo medido: el saldo de cada elemento de proyecto a fin de mes y la amortización de cada activo. Ningún
-  elemento queda con saldo: 0 de 168 combinaciones de elemento y mes. Las amortizaciones del extracto cuadran con la
-  tabla fiscal en los 11 pares de activo y año.
+  elemento queda con saldo: 0 de 168 combinaciones de elemento y mes. Las amortizaciones del extracto coinciden con
+  la contable de la tabla fiscal en los 11 pares de activo y año.
 - Veredicto: **se contesta.** El ajuste fiscal lleva escritos sus dos límites (reglas, apartado 13). La tabla fiscal
   que llega aplica el 3 % del año entero a las revisiones que solo están unos meses en servicio. Con el prorrateo por
   meses de R9, el ajuste sube 699.387,50 € entre 2024 y 2025; se da como hallazgo, sin tocar la tabla. La cifra vale

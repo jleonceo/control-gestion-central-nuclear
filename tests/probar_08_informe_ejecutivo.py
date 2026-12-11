@@ -167,7 +167,7 @@ def parte_b():
     comprobar("combinaciones de elemento y mes" in html and "de activaciones" in html,
               "B10 el anexo dice de qué son los 168 y separa el gasto de las activaciones en el extracto")
     comprobar("doce de mantenimiento y una del impuesto del 7 %" in html, "B10 el anexo explica las 13 que van a su centro")
-    comprobar("5 % del presupuesto flexible" in html and "Dentro de lo segundo está la tarifa de Enresa" in html,
+    comprobar("5 % del presupuesto flexible" in html and "Dentro de gastar más está la tarifa de Enresa" in html,
               "B10 el umbral dice sobre qué se mide y Enresa va dentro de gastar más, no como otra subida")
     comprobar(" del caso" not in plano and "plantilla del presupuesto es la hoja de Excel" in html
               and "El escenario base supone" in html, "B10 sin «del caso»; la plantilla y el escenario base, definidos")

@@ -693,12 +693,12 @@ def pagina_cierre(inf, c, pos, filas):
 
 def pagina_proyectos(inf, c, pos, filas):
     """Página 9: proyectos y amortización."""
-    p = inf.pagina("Ningún proyecto queda con saldo y la amortización cuadra con la tabla fiscal", "resultado",
+    p = inf.pagina("Ningún proyecto queda con saldo y la amortización contable está bien registrada", "resultado",
                    panel="Proyectos y amortización")
     p.cifra_clave(f"{c['con_saldo']} de {c['elem']}", "combinaciones de elemento de proyecto y mes quedan con saldo a "
                                                       "fin de mes")
-    p.cifra_clave(f"{c['pares'] - c['pares_mal']} de {c['pares']}", "pares de activo y año cuadran con la tabla de "
-                                                                     "amortización fiscal")
+    p.cifra_clave(f"{c['pares'] - c['pares_mal']} de {c['pares']}", "pares de activo y año con la misma "
+                                                                     "amortización contable en SAP y en la tabla fiscal")
     p.cifra_clave(eur(c["subida_aj"], 2), f"más de ajuste fiscal en {c['anio'] - 1} y {c['anio']} al prorratear las "
                                           "revisiones por meses", f"Sobre {eur(c['ajuste_tabla'])} de la tabla")
     exigir(abs(sum(f["subida"] for f in c["por_revision"]) - c["subida_aj"]) < 0.01,
@@ -710,7 +710,8 @@ def pagina_proyectos(inf, c, pos, filas):
     p.grafico(g.barras_ordenadas(etiquetas, valores, decimales=0, unidad=" €", ordenar=False, medida="subida del ajuste"),
               "", f"Subida del ajuste fiscal por revisión y año, en euros. Fuente: {c['fuente']}")
     p.apartado("Análisis ejecutivo",
-               "La tabla fiscal aplica el 3 % del año entero a las revisiones que solo están unos meses en servicio. "
+               "La amortización fiscal es menor que la contable: la ley limita la deducción al 3 % del coste cada año. "
+               "La tabla fiscal aplica ese 3 % del año entero a las revisiones que solo están unos meses en servicio. "
                "Con el prorrateo por meses, el ajuste sube; la tabla no se toca. "
                "La cifra vale mientras sigan sin resolver tres puntos fiscales: si el 3 % vale para las revisiones, si "
                "cabe otro método de la ley y cómo se deduce lo que queda de una revisión al darla de baja.")
