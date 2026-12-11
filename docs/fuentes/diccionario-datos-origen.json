@@ -268,7 +268,7 @@
   "fuentes_de_contexto": [
     {
       "ruta": "docs/negocio/reglas-negocio.md",
-      "sha256": "f67395c76fc09b0dd4c0fcc0ad832c87a7389968fe58f8cfac149aee92fd45b2"
+      "sha256": "9b11c27264035dd45f0a7903a507e4b178c30e0c4418052ab32edbe2ee71fa13"
     },
     {
       "ruta": "docs/negocio/01_ficha_del_caso.md",

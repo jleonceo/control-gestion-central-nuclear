@@ -1,5 +1,10 @@
 # Cambios
 
+## v1.1.3 · 11/12/2026
+
+La integración continua de la 1.1.2 salió en rojo en GitHub: el diccionario de los datos de origen guarda la huella de
+las reglas de negocio y conservaba la anterior al cambio de definiciones. Se pone al día. No cambia ninguna cifra.
+
 ## v1.1.2 · 11/12/2026
 
 Corrige dos definiciones del glosario y explica mejor la cifra que mide valor. No cambia ninguna cifra.
