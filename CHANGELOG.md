@@ -1,5 +1,10 @@
 # Cambios
 
+## v1.1.5 · 20/12/2026
+
+El README, en español y en inglés, empieza por lo que hace el proyecto. Después dice que la central y sus cifras son
+inventadas. No cambia ninguna cifra.
+
 ## v1.1.4 · 11/12/2026
 
 Revisión del concepto de cada cifra, pregunta a pregunta. Ninguna cifra cambia; se corrigen dos frases.
