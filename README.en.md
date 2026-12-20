@@ -2,12 +2,12 @@ Versión en español: [README.md](README.md)
 
 # Management accounting for a nuclear power plant (Central Nuclear Meridiana, 2024-2025)
 
-**A practice case with fictitious data.** Central Nuclear Meridiana does not exist. Fees and
-taxes follow Spanish regulations.
-
 The project runs management accounting for a nuclear power plant from start to finish. Each month it closes the actual
 costs that come from SAP, compares them with the budget and asks the manager of each cost centre to explain each
 variance. At year end it prepares the next year's budget.
+
+**A practice case with fictitious data.** The plant and its figures are invented. Fees and taxes follow Spanish
+regulations.
 
 **Built with Python, Power Query, Power BI and Excel.** Power BI recalculates every Python figure and the two match to
 the cent. The 2026 budget also matches its Excel workbook cell by cell.

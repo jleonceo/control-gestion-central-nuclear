@@ -2,12 +2,12 @@ English version: [README.en.md](README.en.md)
 
 # Control de gestión de una central nuclear (Central Nuclear Meridiana, 2024-2025)
 
-**Caso de práctica con datos ficticios.** La Central Nuclear Meridiana no existe. Las tarifas y los
-impuestos siguen la norma española.
-
 El proyecto lleva el control de gestión de una central nuclear de principio a fin. Cada mes cierra el gasto real que
 llega de SAP, lo compara con el presupuesto y pide la explicación de cada desviación al responsable de su centro. Al
 cerrar el año prepara el presupuesto del siguiente.
+
+**Caso de práctica con datos ficticios.** La central y sus cifras son inventadas. Las tarifas y los impuestos siguen la
+norma española.
 
 **Construido con Python, Power Query, Power BI y Excel.** Power BI recalcula cada cifra de Python y las dos coinciden al
 céntimo. El presupuesto de 2026 cuadra además celda a celda con su libro de Excel.
